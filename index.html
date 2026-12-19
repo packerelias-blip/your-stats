@@ -56,14 +56,11 @@ th{color:var(--muted);font-size:11px}
 .stat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .stat-box{background:var(--panel2);border-radius:10px;padding:14px}
 .stat-box strong{font-size:22px;display:block;margin-top:7px}
-.mode-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
-.mode-card{background:#0c1422;border:1px solid var(--line);border-radius:10px;padding:14px}
-.mode-card h3{margin:0 0 12px}
 .mode-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:15px 0}
 .mode-tabs button.selected{background:var(--blue);color:#07111e}
 footer{text-align:center;border-top:1px solid var(--line);padding:25px;color:var(--muted);font-size:12px}
 a{color:var(--cyan)}
-@media(max-width:700px){.grid{grid-template-columns:1fr 1fr}.form-grid,.mode-grid{grid-template-columns:1fr}main{padding:22px 4%}.hero{padding:22px}header{padding:0 4%}}
+@media(max-width:700px){.grid{grid-template-columns:1fr 1fr}.form-grid{grid-template-columns:1fr}main{padding:22px 4%}.hero{padding:22px}header{padding:0 4%}}
 @media(max-width:430px){.grid{grid-template-columns:1fr}.stat-grid{grid-template-columns:1fr 1fr}}
 </style>
 </head>
@@ -126,19 +123,13 @@ a{color:var(--cyan)}
 <section id="stats" class="page">
  <div class="section-title"><h2>Import Fortnite statistics</h2></div>
  <div class="card">
-  <div class="notice">Search by Epic username or paste a Fortnite Tracker profile URL. The importer retrieves statistics from API-Fortnite.com. You must be logged in to import statistics to your profile.</div>
+  <div class="notice">Search by Epic username or paste a Fortnite Tracker profile URL. Statistics are retrieved from API-Fortnite.com. You must be logged in to search and save statistics using this version.</div>
   <label>Epic username or Fortnite Tracker profile URL</label>
   <input id="importName" placeholder="Epic username or https://fortnitetracker.com/fortnite/profile/epic/...">
-  <div class="actions">
-   <button id="searchImportButton" onclick="fetchFortniteStats()">SEARCH PLAYER</button>
-  </div>
-  <div id="importMessage"></div>
-  <div id="importPreview"></div>
+  <div class="actions"><button id="searchImportButton" onclick="fetchFortniteStats()">SEARCH PLAYER</button></div>
+  <div id="importMessage"></div><div id="importPreview"></div>
  </div>
- <div class="card">
-  <h3>Your saved statistics</h3>
-  <div id="statsPreview" class="muted">No statistics loaded yet.</div>
- </div>
+ <div class="card"><h3>Your saved statistics</h3><div id="statsPreview" class="muted">No statistics loaded yet.</div></div>
 </section>
 
 <section id="players" class="page">
@@ -163,7 +154,7 @@ a{color:var(--cyan)}
   </div>
   <div class="table-wrap"><table><thead><tr><th>#</th><th>Player</th><th>Matches</th><th>Wins</th><th>Kills</th><th>K/D</th><th>Win rate</th></tr></thead><tbody id="leaderboardBody"><tr><td colspan="7">Loading…</td></tr></tbody></table></div>
  </div>
- <p class="small">Statistics are provided by API-Fortnite.com. Figures may depend on the data available from Epic Games.</p>
+ <p class="small">Statistics are provided by API-Fortnite.com. Figures depend on the data available from Epic Games.</p>
 </section>
 
 <section id="submit" class="page">
@@ -266,36 +257,61 @@ a{color:var(--cyan)}
 <footer>YOUR STATS · Independent Fortnite community platform · Not affiliated with Epic Games</footer>
 
 <script>
+"use strict";
+
 const SUPABASE_URL="https://tlbbclagtyjwceqyvhtg.supabase.co";
 const SUPABASE_KEY="sb_publishable_4TfLb-2nruQyldRt1ryF0A_it36wyEP";
 const FORTNITE_FUNCTION=SUPABASE_URL+"/functions/v1/Fortnite-player-stats-";
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
-let currentUser=null,isAdmin=false,leaderboardMode="combined",lastImported=null;
+
+let currentUser=null;
+let isAdmin=false;
+let leaderboardMode="combined";
+let lastImported=null;
+
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const note=(id,s,ok=false)=>$(id).innerHTML='<div class="notice '+(ok?'success':'error')+'">'+esc(s)+'</div>';
-const val=(obj,key)=>Number(obj?.[key]||0);
-const round=(n,d=2)=>Number(Number(n||0).toFixed(d));
-const fmt=n=>Number(n||0).toLocaleString("en-US");
+
+function num(v){
+ const n=typeof v==="number"?v:Number(String(v??"").replace(/,/g,""));
+ return Number.isFinite(n)?n:0;
+}
+function round(n,d=2){
+ n=Number(n);
+ return Number.isFinite(n)?Number(n.toFixed(d)):null;
+}
+function fmt(n){
+ return Number.isFinite(Number(n))?Number(n).toLocaleString("en-US"):"—";
+}
+function safeRate(wins,matches){
+ return matches>0?round(wins/matches*100):0;
+}
 
 function showPage(id){
  if(id==="admin"&&!isAdmin){alert("Admin access required.");return}
  document.querySelectorAll(".page").forEach(x=>x.classList.toggle("active",x.id===id));
  document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("active",x.dataset.page===id));
- const actions={players:loadPlayers,leaderboard:loadLeaderboard,profile:loadProfile,stats:loadStats,submit:loadSubmissions,community:loadCommunity,admin:loadAdmin};
+ const actions={
+  players:loadPlayers,leaderboard:loadLeaderboard,profile:loadProfile,
+  stats:loadStats,submit:loadSubmissions,community:loadCommunity,admin:loadAdmin
+ };
  if(actions[id])actions[id]();
  window.scrollTo(0,0);
 }
+
 async function logActivity(action,details={}){
  if(!currentUser)return;
  const {error}=await db.rpc("log_site_activity",{p_action:action,p_details:details});
  if(error)console.warn("Activity log failed:",error.message);
 }
+
 async function checkAdmin(){
  if(!currentUser){isAdmin=false;return}
  const {data,error}=await db.rpc("is_site_admin");
  isAdmin=!error&&data===true;
 }
+
 async function refresh(){
  const {data}=await db.auth.getSession();
  currentUser=data.session?.user||null;
@@ -307,6 +323,7 @@ async function refresh(){
  $("logoutButton").classList.toggle("hidden",!currentUser);
  await loadHome();
 }
+
 db.auth.onAuthStateChange((event,session)=>{
  currentUser=session?.user||null;
  setTimeout(async()=>{
@@ -323,27 +340,40 @@ async function oauthLogin(provider){
 function epicLogin(){
  note("accountMessage","Epic Games sign-in is not enabled yet. Epic OAuth must be configured separately.",false);
 }
+
 $("registerForm").onsubmit=async e=>{
  e.preventDefault();
- const {data,error}=await db.auth.signUp({email:$("registerEmail").value.trim(),password:$("registerPassword").value});
+ const {data,error}=await db.auth.signUp({
+  email:$("registerEmail").value.trim(),
+  password:$("registerPassword").value
+ });
  if(error)return note("accountMessage",error.message);
  note("accountMessage",data.session?"Account created.":"Check your email to confirm your account.",true);
  if(data.user)await logActivity("registration",{method:"email"});
  await refresh();
 };
+
 $("loginForm").onsubmit=async e=>{
  e.preventDefault();
- const {error}=await db.auth.signInWithPassword({email:$("loginEmail").value.trim(),password:$("loginPassword").value});
+ const {error}=await db.auth.signInWithPassword({
+  email:$("loginEmail").value.trim(),
+  password:$("loginPassword").value
+ });
  if(error)return note("accountMessage",error.message);
  note("accountMessage","Successfully logged in.",true);
  await refresh();
 };
+
 async function logout(){
  await logActivity("logout",{method:"user_action"});
  const {error}=await db.auth.signOut();
  if(error)return alert(error.message);
- currentUser=null;isAdmin=false;await refresh();showPage("home");
+ currentUser=null;
+ isAdmin=false;
+ await refresh();
+ showPage("home");
 }
+
 async function resetPassword(){
  const email=$("resetEmail").value.trim();
  if(!email)return note("accountMessage","Enter your email first.");
@@ -353,26 +383,37 @@ async function resetPassword(){
 
 async function loadHome(){
  const [{data:profiles},{data:results,error:resultError}]=await Promise.all([
-  db.from("player_profiles").select("id"),
+  db.from("player_profiles").select("user_id"),
   db.from("approved_results").select("id")
  ]);
  $("totalPlayers").textContent=profiles?.length??"—";
- $("totalResults").textContent=resultError?"—":results.length;
- const {data,error}=await db.from("player_stats").select("epic_username,total_matches,total_wins,total_kills").order("total_wins",{ascending:false}).limit(5);
- $("homePlayers").innerHTML=error?"Could not load players: "+esc(error.message):data?.length?data.map((p,i)=>`<div class="feed-item"><strong>#${i+1} ${esc(p.epic_username)}</strong><p class="small">${fmt(p.total_matches)} matches · ${fmt(p.total_wins)} wins · ${fmt(p.total_kills)} eliminations</p></div>`).join(""):"No player stats uploaded yet.";
+ $("totalResults").textContent=resultError?"—":results?.length??0;
+ const {data,error}=await db.from("player_stats")
+  .select("epic_username,total_matches,total_wins,total_kills")
+  .order("total_wins",{ascending:false}).limit(5);
+ $("homePlayers").innerHTML=error
+  ?"Could not load players: "+esc(error.message)
+  :data?.length?data.map((p,i)=>`<div class="feed-item"><strong>#${i+1} ${esc(p.epic_username)}</strong><p class="small">${fmt(p.total_matches)} matches · ${fmt(p.total_wins)} wins · ${fmt(p.total_kills)} eliminations</p></div>`).join("")
+  :"No player stats uploaded yet.";
 }
 
 $("profileForm").onsubmit=async e=>{
  e.preventDefault();
  if(!currentUser)return note("profileMessage","Log in first.");
  const epic=$("profileEpic").value.trim();
- const record={user_id:currentUser.id,epic_username:epic,platform:$("profilePlatform").value,region:$("profileRegion").value,bio:$("profileBio").value.trim(),updated_at:new Date().toISOString()};
+ const record={
+  user_id:currentUser.id,epic_username:epic,
+  platform:$("profilePlatform").value,region:$("profileRegion").value,
+  bio:$("profileBio").value.trim(),updated_at:new Date().toISOString()
+ };
  const {error}=await db.from("player_profiles").upsert(record,{onConflict:"user_id"});
  if(error)return note("profileMessage",error.message);
  await logActivity("profile_updated",{epic_username:epic});
  note("profileMessage","Your player profile has been saved.",true);
- loadProfile();loadHome();
+ loadProfile();
+ loadHome();
 };
+
 async function loadProfile(){
  if(!currentUser){$("ownProfilePreview").textContent="Log in to create your profile.";return}
  const {data,error}=await db.from("player_profiles").select("*").eq("user_id",currentUser.id).maybeSingle();
@@ -385,79 +426,110 @@ async function loadProfile(){
  $("ownProfilePreview").innerHTML=`<div class="profile-heading"><div class="avatar">${esc((data.epic_username||"?").slice(0,1).toUpperCase())}</div><div><h2>${esc(data.epic_username)}</h2><span class="pill">${esc(data.region)} · ${esc(data.platform)}</span></div></div><p class="muted">${esc(data.bio||"No biography added.")}</p>`;
 }
 
-/* Fortnite Tracker URL or Epic username parser */
+/* Accept an Epic username or a Fortnite Tracker profile URL. */
 function parseEpicName(input){
- let value=input.trim();
+ const value=String(input||"").trim();
  if(!value)return "";
  try{
   if(value.includes("fortnitetracker.com")){
    const u=new URL(value);
    const parts=u.pathname.split("/").filter(Boolean);
-   const profileIndex=parts.findIndex(x=>x.toLowerCase()==="profile");
-   if(profileIndex>=0&&parts[profileIndex+2])return decodeURIComponent(parts[profileIndex+2]);
+   const i=parts.findIndex(x=>x.toLowerCase()==="profile");
+   if(i>=0&&parts[i+2])return decodeURIComponent(parts[i+2]);
   }
  }catch(e){}
  return value;
 }
 
-/* API fields use the current lifetime playlist identifiers.
-   BR fields are Build; nobuildbr fields are Zero Build. */
-function extractMode(raw,prefix,mode){
- const suffix=mode==="trio"?"trio":mode;
- const key=prefix+"_"+suffix;
+/*
+ API-Fortnite lifetime playlist IDs.
+ Build:
+   defaultsolo, defaultduo, trios, defaultsquad
+ Zero Build:
+   nobuildbr_solo, nobuildbr_duo, nobuildbr_trio, nobuildbr_squad
+
+ Input type is part of the API key. This parser adds the available
+ keyboard/mouse, gamepad and touch values for each playlist.
+*/
+const PLAYLISTS={
+ br:{solo:"defaultsolo",duo:"defaultduo",trio:"trios",squad:"defaultsquad"},
+ zb:{solo:"nobuildbr_solo",duo:"nobuildbr_duo",trio:"nobuildbr_trio",squad:"nobuildbr_squad"}
+};
+
+function playlistStat(raw,metric,playlist){
+ const marker="_m0_playlist_"+playlist;
+ let total=0;
+ for(const [key,value] of Object.entries(raw)){
+  if(key.startsWith("br_"+metric+"_")&&key.includes(marker)){
+   total+=num(value);
+  }
+ }
+ return total;
+}
+
+function extractMode(raw,playlist){
+ const matches=playlistStat(raw,"matchesplayed",playlist);
+ const wins=playlistStat(raw,"placetop1",playlist);
+ const kills=playlistStat(raw,"kills",playlist);
+ const deaths=playlistStat(raw,"deaths",playlist);
+ const minutes=playlistStat(raw,"minutesplayed",playlist);
  return {
-  matches:val(raw,"br_matchesplayed_keyboardmouse_m0_playlist_"+key),
-  wins:val(raw,"br_placetop1_keyboardmouse_m0_playlist_"+key),
-  kills:val(raw,"br_kills_keyboardmouse_m0_playlist_"+key),
-  minutes:val(raw,"br_minutesplayed_keyboardmouse_m0_playlist_"+key)
+  matches,wins,kills,deaths,minutes,
+  kd:deaths>0?round(kills/deaths):null,
+  winRate:safeRate(wins,matches)
  };
 }
+
 function extractStats(response){
  const raw=response?.stats?.stats;
  if(!raw||typeof raw!=="object")throw Error("The API response did not contain a stats object.");
+
  const modes=["solo","duo","trio","squad"];
  const br={},zb={};
+
  modes.forEach(mode=>{
-  br[mode]=extractMode(raw,"default",mode);
-  zb[mode]=extractMode(raw,"nobuildbr",mode);
+  br[mode]=extractMode(raw,PLAYLISTS.br[mode]);
+  zb[mode]=extractMode(raw,PLAYLISTS.zb[mode]);
  });
- // The trio and squad API keys are named "trios" and "squad" in some playlists.
- // Use the known current API identifiers when the exact field is available.
- br.trio.matches=val(raw,"br_matchesplayed_keyboardmouse_m0_playlist_trios");
- br.trio.wins=val(raw,"br_placetop1_keyboardmouse_m0_playlist_trios");
- br.trio.kills=val(raw,"br_kills_keyboardmouse_m0_playlist_trios");
- br.trio.minutes=val(raw,"br_minutesplayed_keyboardmouse_m0_playlist_trios");
- zb.trio.matches=val(raw,"br_matchesplayed_keyboardmouse_m0_playlist_nobuildbr_trio");
- zb.trio.wins=val(raw,"br_placetop1_keyboardmouse_m0_playlist_nobuildbr_trio");
- zb.trio.kills=val(raw,"br_kills_keyboardmouse_m0_playlist_nobuildbr_trio");
- zb.trio.minutes=val(raw,"br_minutesplayed_keyboardmouse_m0_playlist_nobuildbr_trio");
- const sum=o=>modes.reduce((n,m)=>n+o[m].matches,0);
- const sumWins=o=>modes.reduce((n,m)=>n+o[m].wins,0);
- const sumKills=o=>modes.reduce((n,m)=>n+o[m].kills,0);
- const totalMatches=sum(br)+sum(zb),totalWins=sumWins(br)+sumWins(zb),totalKills=sumKills(br)+sumKills(zb);
- const minutesBR=modes.reduce((n,m)=>n+br[m].minutes,0);
- const minutesZB=modes.reduce((n,m)=>n+zb[m].minutes,0);
- return {br,zb,totalMatches,totalWins,totalKills,playHours:round((minutesBR+minutesZB)/60)};
+
+ const all=[...modes.map(m=>br[m]),...modes.map(m=>zb[m])];
+ const totalMatches=all.reduce((n,x)=>n+x.matches,0);
+ const totalWins=all.reduce((n,x)=>n+x.wins,0);
+ const totalKills=all.reduce((n,x)=>n+x.kills,0);
+ const totalDeaths=all.reduce((n,x)=>n+x.deaths,0);
+ const totalMinutes=all.reduce((n,x)=>n+x.minutes,0);
+
+ return {
+  br,zb,totalMatches,totalWins,totalKills,totalDeaths,
+  totalKD:totalDeaths>0?round(totalKills/totalDeaths):null,
+  playHours:round(totalMinutes/60)
+ };
 }
+
 function statCards(data){
+ const winRate=safeRate(num(data.totalWins),num(data.totalMatches))+"%";
+ const kd=Number.isFinite(Number(data.kdRatio))?round(data.kdRatio):"N/A";
+ const playtime=Number.isFinite(Number(data.playHours))?fmt(data.playHours)+"h":"N/A";
  return `<div class="stat-grid">${[
   ["Matches",data.totalMatches],["Wins",data.totalWins],["Kills",data.totalKills],
-  ["K/D",round(data.totalKills/Math.max(data.totalMatches-data.totalWins,1))],
-  ["Win rate",round(data.totalWins/Math.max(data.totalMatches,1)*100)+"%"],
-  ["Playtime",data.playHours+"h"]
- ].map(([k,v])=>`<div class="stat-box"><span class="small">${k}</span><strong>${fmt(v)}</strong></div>`).join("")}</div>`;
+  ["K/D",kd],["Win rate",winRate],["Playtime",playtime]
+ ].map(([k,v])=>`<div class="stat-box"><span class="small">${k}</span><strong>${typeof v==="number"?fmt(v):esc(v)}</strong></div>`).join("")}</div>`;
 }
+
 function modeTable(title,obj){
  return `<h3>${title}</h3><div class="table-wrap"><table><thead><tr><th>Mode</th><th>Matches</th><th>Wins</th><th>Kills</th><th>K/D</th><th>Win rate</th></tr></thead><tbody>`+
  ["solo","duo","trio","squad"].map(m=>{
-  const x=obj[m],kd=round(x.kills/Math.max(x.matches-x.wins,1)),wr=round(x.wins/Math.max(x.matches,1)*100);
+  const x=obj[m]||{matches:0,wins:0,kills:0,kd:null};
+  const kd=Number.isFinite(Number(x.kd))?round(x.kd):"N/A";
+  const wr=safeRate(num(x.wins),num(x.matches));
   return `<tr><td>${m.toUpperCase()}</td><td>${fmt(x.matches)}</td><td>${fmt(x.wins)}</td><td>${fmt(x.kills)}</td><td>${kd}</td><td>${wr}%</td></tr>`;
  }).join("")+"</tbody></table></div>";
 }
+
 function renderImport(data,username){
  $("importPreview").innerHTML=`
   <div class="section-title"><h3>${esc(username)}</h3><span class="pill">API DATA</span></div>
-  ${statCards(data)}
+  ${statCards({totalMatches:data.totalMatches,totalWins:data.totalWins,totalKills:data.totalKills,kdRatio:data.totalKD,playHours:data.playHours})}
   ${modeTable("Battle Royale · Build",data.br)}
   ${modeTable("Zero Build",data.zb)}
   <p class="small">Source: API-Fortnite.com · Retrieved ${new Date().toLocaleString()}</p>
@@ -468,14 +540,17 @@ async function fetchFortniteStats(){
  if(!currentUser)return note("importMessage","Please log in before importing statistics.");
  const username=parseEpicName($("importName").value);
  if(!username||username.length>64)return note("importMessage","Enter a valid Epic username or Fortnite Tracker profile URL.");
+
  $("searchImportButton").disabled=true;
  $("searchImportButton").textContent="SEARCHING…";
  $("importPreview").innerHTML="";
  note("importMessage","Looking up player and retrieving statistics…",true);
+
  try{
   const {data:sessionData}=await db.auth.getSession();
   const token=sessionData.session?.access_token;
   if(!token)throw Error("Your login session has expired. Please log in again.");
+
   const response=await fetch(FORTNITE_FUNCTION,{
    method:"POST",
    headers:{
@@ -485,10 +560,20 @@ async function fetchFortniteStats(){
    },
    body:JSON.stringify({username})
   });
-  const result=await response.json();
-  if(!response.ok||!result.success)throw Error(result.error||result.message||"Player lookup failed. HTTP "+response.status);
+
+  let result;
+  try{result=await response.json()}catch(e){throw Error("The stats service returned an invalid response.");}
+  if(!response.ok||!result.success){
+   throw Error(result.error||result.message||"Player lookup failed. HTTP "+response.status);
+  }
+
   const data=extractStats(result);
-  lastImported={username:result.player?.username||username,accountId:result.player?.accountId||"",data,fetchedAt:result.fetchedAt||new Date().toISOString()};
+  lastImported={
+   username:result.player?.username||username,
+   accountId:result.player?.accountId||"",
+   data,
+   fetchedAt:result.fetchedAt||new Date().toISOString()
+  };
   renderImport(data,lastImported.username);
   note("importMessage","Player found. Review the statistics and save them to your profile.",true);
  }catch(error){
@@ -502,6 +587,7 @@ async function fetchFortniteStats(){
 async function saveImportedStats(){
  if(!currentUser)return note("importMessage","Log in first.");
  if(!lastImported)return note("importMessage","Search for a player first.");
+
  const {username,accountId,data,fetchedAt}=lastImported;
  const record={
   user_id:currentUser.id,
@@ -509,8 +595,9 @@ async function saveImportedStats(){
   total_matches:data.totalMatches,
   total_wins:data.totalWins,
   total_kills:data.totalKills,
-  win_rate:round(data.totalWins/Math.max(data.totalMatches,1)*100),
-  kd_ratio:round(data.totalKills/Math.max(data.totalMatches-data.totalWins,1)),
+  total_deaths:data.totalDeaths,
+  win_rate:safeRate(data.totalWins,data.totalMatches),
+  kd_ratio:data.totalKD,
   play_time_hours:data.playHours,
   stats_source:"API-Fortnite.com",
   stats_source_url:"https://www.api-fortnite.com/",
@@ -518,40 +605,56 @@ async function saveImportedStats(){
   api_fetched_at:fetchedAt,
   stats_updated_at:new Date().toISOString()
  };
+
  ["solo","duo","trio","squad"].forEach(mode=>{
   const b=data.br[mode],z=data.zb[mode];
   record["br_"+mode+"_matches"]=b.matches;
   record["br_"+mode+"_wins"]=b.wins;
   record["br_"+mode+"_kills"]=b.kills;
+  record["br_"+mode+"_kd"]=b.kd;
+
   record["zb_"+mode+"_matches"]=z.matches;
   record["zb_"+mode+"_wins"]=z.wins;
   record["zb_"+mode+"_kills"]=z.kills;
-  // Existing mode fields retain Build values for compatibility.
+  record["zb_"+mode+"_kd"]=z.kd;
+
   record[mode+"_matches"]=b.matches;
   record[mode+"_wins"]=b.wins;
   record[mode+"_kills"]=b.kills;
-  record[mode+"_kd"]=round(b.kills/Math.max(b.matches-b.wins,1));
-  record[mode+"_win_rate"]=round(b.wins/Math.max(b.matches,1)*100);
+  record[mode+"_kd"]=b.kd;
+  record[mode+"_win_rate"]=b.winRate;
  });
+
  const button=$("saveImportedButton");
  if(button){button.disabled=true;button.textContent="SAVING…"}
+
  const {error}=await db.from("player_stats").upsert(record,{onConflict:"user_id"});
  if(error){
   if(button){button.disabled=false;button.textContent="SAVE TO MY PROFILE"}
-  return note("importMessage",error.message);
+  return note("importMessage","Database save failed: "+error.message);
  }
- const {data:existingProfile}=await db.from("player_profiles").select("user_id").eq("user_id",currentUser.id).maybeSingle();
- let profileError;
- if(existingProfile){
-  const r=await db.from("player_profiles").update({epic_username:username,updated_at:new Date().toISOString()}).eq("user_id",currentUser.id);
-  profileError=r.error;
+
+ const {data:existingProfile,error:profileLookupError}=await db.from("player_profiles")
+  .select("user_id").eq("user_id",currentUser.id).maybeSingle();
+
+ if(profileLookupError){
+  note("importMessage","Stats saved, but profile lookup failed: "+profileLookupError.message,true);
+ }else if(existingProfile){
+  const {error:profileError}=await db.from("player_profiles")
+   .update({epic_username:username,updated_at:new Date().toISOString()})
+   .eq("user_id",currentUser.id);
+  if(profileError)note("importMessage","Stats saved, but profile update failed: "+profileError.message,true);
+  else note("importMessage","Fortnite statistics successfully imported and saved to your profile.",true);
  }else{
-  const r=await db.from("player_profiles").insert({user_id:currentUser.id,epic_username:username,platform:"PC",region:"EU",bio:""});
-  profileError=r.error;
+  const {error:profileError}=await db.from("player_profiles").insert({
+   user_id:currentUser.id,epic_username:username,platform:"PC",region:"EU",bio:""
+  });
+  if(profileError)note("importMessage","Stats saved, but profile creation failed: "+profileError.message,true);
+  else note("importMessage","Fortnite statistics successfully imported and saved to your profile.",true);
  }
+
  await logActivity("fortnite_stats_imported",{epic_username:username,source:"API-Fortnite.com"});
- note("importMessage",profileError?"Statistics saved, but profile update failed: "+profileError.message:"Fortnite statistics successfully imported and saved to your profile.",!profileError);
- loadStats();loadLeaderboard();loadHome();
+ await Promise.all([loadStats(),loadLeaderboard(),loadHome()]);
  if(button){button.disabled=false;button.textContent="SAVED"}
 }
 
@@ -560,17 +663,26 @@ async function loadStats(){
  const {data,error}=await db.from("player_stats").select("*").eq("user_id",currentUser.id).maybeSingle();
  if(error){$("statsPreview").textContent=error.message;return}
  if(!data){$("statsPreview").textContent="No statistics imported yet.";return}
- const modes={};
+
+ const modes={},zb={};
  ["solo","duo","trio","squad"].forEach(m=>{
-  modes[m]={matches:data["br_"+m+"_matches"]??data[m+"_matches"]??0,wins:data["br_"+m+"_wins"]??data[m+"_wins"]??0,kills:data["br_"+m+"_kills"]??data[m+"_kills"]??0};
+  modes[m]={
+   matches:data["br_"+m+"_matches"]??data[m+"_matches"]??0,
+   wins:data["br_"+m+"_wins"]??data[m+"_wins"]??0,
+   kills:data["br_"+m+"_kills"]??data[m+"_kills"]??0,
+   kd:data["br_"+m+"_kd"]??data[m+"_kd"]??null
+  };
+  zb[m]={
+   matches:data["zb_"+m+"_matches"]??0,
+   wins:data["zb_"+m+"_wins"]??0,
+   kills:data["zb_"+m+"_kills"]??0,
+   kd:data["zb_"+m+"_kd"]??null
+  };
  });
- const zb={};
- ["solo","duo","trio","squad"].forEach(m=>{
-  zb[m]={matches:data["zb_"+m+"_matches"]||0,wins:data["zb_"+m+"_wins"]||0,kills:data["zb_"+m+"_kills"]||0};
- });
+
  $("statsPreview").innerHTML=`
   <h3>${esc(data.epic_username)}</h3>
-  ${statCards({totalMatches:data.total_matches,totalWins:data.total_wins,totalKills:data.total_kills,playHours:data.play_time_hours||0})}
+  ${statCards({totalMatches:data.total_matches,totalWins:data.total_wins,totalKills:data.total_kills,kdRatio:data.kd_ratio,playHours:data.play_time_hours})}
   ${modeTable("Battle Royale · Build",modes)}
   ${modeTable("Zero Build",zb)}
   <p class="small">Source: ${esc(data.stats_source||"Unknown")}</p>
@@ -580,133 +692,240 @@ async function loadStats(){
 async function loadLeaderboard(){
  const {data,error}=await db.from("player_stats").select("*").order("total_wins",{ascending:false}).limit(100);
  if(error){$("leaderboardBody").innerHTML=`<tr><td colspan="7">${esc(error.message)}</td></tr>`;return}
+
  const rows=(data||[]).map(p=>{
-  let matches=Number(p.total_matches||0),wins=Number(p.total_wins||0),kills=Number(p.total_kills||0);
+  let matches=num(p.total_matches),wins=num(p.total_wins),kills=num(p.total_kills);
+  let kd=p.kd_ratio??"N/A";
+
   if(leaderboardMode==="br"||leaderboardMode==="zb"){
    const prefix=leaderboardMode==="br"?"br_":"zb_";
    matches=0;wins=0;kills=0;
    ["solo","duo","trio","squad"].forEach(m=>{
-    matches+=Number(p[prefix+m+"_matches"]||0);
-    wins+=Number(p[prefix+m+"_wins"]||0);
-    kills+=Number(p[prefix+m+"_kills"]||0);
+    matches+=num(p[prefix+m+"_matches"]);
+    wins+=num(p[prefix+m+"_wins"]);
+    kills+=num(p[prefix+m+"_kills"]);
    });
+   kd="N/A";
   }
-  return {...p,_matches:matches,_wins:wins,_kills:kills,_kd:round(kills/Math.max(matches-wins,1)),_wr:round(wins/Math.max(matches,1)*100)};
+
+  return {...p,_matches:matches,_wins:wins,_kills:kills,_kd:kd,_wr:safeRate(wins,matches)};
  }).sort((a,b)=>b._wins-a._wins||b._kills-a._kills);
- $("leaderboardBody").innerHTML=rows.length?rows.map((p,i)=>`<tr><td>${i+1}</td><td><strong>${esc(p.epic_username)}</strong></td><td>${fmt(p._matches)}</td><td>${fmt(p._wins)}</td><td>${fmt(p._kills)}</td><td>${p._kd}</td><td>${p._wr}%</td></tr>`).join(""):'<tr><td colspan="7">No player statistics uploaded yet.</td></tr>';
+
+ $("leaderboardBody").innerHTML=rows.length?rows.map((p,i)=>`<tr>
+  <td>${i+1}</td><td><strong>${esc(p.epic_username)}</strong></td>
+  <td>${fmt(p._matches)}</td><td>${fmt(p._wins)}</td><td>${fmt(p._kills)}</td>
+  <td>${p._kd===null?"N/A":esc(p._kd)}</td><td>${p._wr}%</td>
+ </tr>`).join(""):'<tr><td colspan="7">No player statistics uploaded yet.</td></tr>';
 }
+
 function setLeaderboardMode(mode){
  leaderboardMode=mode;
  ["Combined","BR","ZB"].forEach(k=>{
   const id=k==="Combined"?"lbCombined":k==="BR"?"lbBR":"lbZB";
-  $(id).classList.toggle("selected",mode===({Combined:"combined",BR:"br",ZB:"zb"}[k]));
-  $(id).classList.toggle("secondary",mode!==({Combined:"combined",BR:"br",ZB:"zb"}[k]));
+  const active=mode===({Combined:"combined",BR:"br",ZB:"zb"}[k]);
+  $(id).classList.toggle("selected",active);
+  $(id).classList.toggle("secondary",!active);
  });
  loadLeaderboard();
 }
 
 async function loadPlayers(){
- const {data,error}=await db.from("player_profiles").select("user_id,epic_username,platform,region,bio").order("epic_username").limit(100);
+ const {data,error}=await db.from("player_profiles")
+  .select("user_id,epic_username,platform,region,bio")
+  .order("epic_username").limit(100);
  if(error){$("allPlayers").textContent=error.message;return}
  if(!data?.length){$("allPlayers").textContent="No profiles created yet.";return}
- $("allPlayers").innerHTML=data.map(p=>`<div class="feed-item"><strong>${esc(p.epic_username)}</strong> <span class="pill">${esc(p.region||"")}</span><p class="small">${esc(p.platform||"")} · ${esc(p.bio||"")}</p><button class="secondary" onclick="viewPlayer('${p.user_id}')">VIEW PROFILE</button></div>`).join("");
+ $("allPlayers").innerHTML=data.map(p=>`<div class="feed-item">
+  <strong>${esc(p.epic_username)}</strong> <span class="pill">${esc(p.region||"")}</span>
+  <p class="small">${esc(p.platform||"")} · ${esc(p.bio||"")}</p>
+  <button class="secondary" onclick="viewPlayer('${esc(p.user_id)}')">VIEW PROFILE</button>
+ </div>`).join("");
 }
+
 async function searchPlayers(){
- const name=$("searchName").value.trim();if(!name)return;
- const {data,error}=await db.from("player_profiles").select("user_id,epic_username,platform,region,bio").ilike("epic_username","%"+name+"%").limit(30);
+ const name=$("searchName").value.trim();
+ if(!name)return;
+ const {data,error}=await db.from("player_profiles")
+  .select("user_id,epic_username,platform,region,bio")
+  .ilike("epic_username","%"+name+"%").limit(30);
  if(error){$("searchResults").textContent=error.message;return}
- $("searchResults").innerHTML=data?.length?data.map(p=>`<div class="feed-item"><strong>${esc(p.epic_username)}</strong><p>${esc(p.region)} · ${esc(p.platform)}</p><button class="secondary" onclick="viewPlayer('${p.user_id}')">VIEW PROFILE</button></div>`).join(""):"No matching profiles found.";
+ $("searchResults").innerHTML=data?.length?data.map(p=>`<div class="feed-item">
+  <strong>${esc(p.epic_username)}</strong><p>${esc(p.region)} · ${esc(p.platform)}</p>
+  <button class="secondary" onclick="viewPlayer('${esc(p.user_id)}')">VIEW PROFILE</button>
+ </div>`).join(""):"No matching profiles found.";
 }
+
 async function viewPlayer(id){
  const [{data:p,error},{data:s}]=await Promise.all([
   db.from("player_profiles").select("*").eq("user_id",id).maybeSingle(),
   db.from("player_stats").select("*").eq("user_id",id).maybeSingle()
  ]);
  if(error||!p){alert(error?.message||"Profile not found.");return}
- let html=`<div class="profile-heading"><div class="avatar">${esc((p.epic_username||"?").slice(0,1).toUpperCase())}</div><div><h2>${esc(p.epic_username)}</h2><span class="pill">${esc(p.region)} · ${esc(p.platform)}</span></div></div><p>${esc(p.bio||"")}</p>`;
+
+ let html=`<div class="profile-heading"><div class="avatar">${esc((p.epic_username||"?").slice(0,1).toUpperCase())}</div>
+  <div><h2>${esc(p.epic_username)}</h2><span class="pill">${esc(p.region)} · ${esc(p.platform)}</span></div></div>
+  <p>${esc(p.bio||"")}</p>`;
+
  if(s){
-  html+=statCards({totalMatches:s.total_matches,totalWins:s.total_wins,totalKills:s.total_kills,playHours:s.play_time_hours||0});
+  html+=statCards({
+   totalMatches:s.total_matches,totalWins:s.total_wins,totalKills:s.total_kills,
+   kdRatio:s.kd_ratio,playHours:s.play_time_hours
+  });
   const b={},z={};
   ["solo","duo","trio","squad"].forEach(m=>{
-   b[m]={matches:s["br_"+m+"_matches"]??s[m+"_matches"]??0,wins:s["br_"+m+"_wins"]??s[m+"_wins"]??0,kills:s["br_"+m+"_kills"]??s[m+"_kills"]??0};
-   z[m]={matches:s["zb_"+m+"_matches"]||0,wins:s["zb_"+m+"_wins"]||0,kills:s["zb_"+m+"_kills"]||0};
+   b[m]={
+    matches:s["br_"+m+"_matches"]??s[m+"_matches"]??0,
+    wins:s["br_"+m+"_wins"]??s[m+"_wins"]??0,
+    kills:s["br_"+m+"_kills"]??s[m+"_kills"]??0,
+    kd:s["br_"+m+"_kd"]??s[m+"_kd"]??null
+   };
+   z[m]={
+    matches:s["zb_"+m+"_matches"]??0,
+    wins:s["zb_"+m+"_wins"]??0,
+    kills:s["zb_"+m+"_kills"]??0,
+    kd:s["zb_"+m+"_kd"]??null
+   };
   });
   html+=modeTable("Battle Royale · Build",b)+modeTable("Zero Build",z);
   html+=`<p class="small">Source: ${esc(s.stats_source||"Unknown")}</p>`;
+  html+=`<p class="small">Last updated: ${s.api_fetched_at?new Date(s.api_fetched_at).toLocaleString():"Not available"}</p>`;
  }else html+="<p>No lifetime stats imported.</p>";
+
  $("searchResults").innerHTML=html;
 }
 
 $("submissionForm").onsubmit=async e=>{
- e.preventDefault();if(!currentUser)return note("prMessage","Log in first.");
- const {error}=await db.from("result_submissions").insert({user_id:currentUser.id,epic_username:$("prEpic").value.trim(),event_name:$("prEvent").value.trim(),region:$("prRegion").value,placement:Number($("prPlacement").value),pr_claimed:Number($("prValue").value),evidence_url:$("prEvidence").value.trim(),status:"pending"});
+ e.preventDefault();
+ if(!currentUser)return note("prMessage","Log in first.");
+ const {error}=await db.from("result_submissions").insert({
+  user_id:currentUser.id,epic_username:$("prEpic").value.trim(),
+  event_name:$("prEvent").value.trim(),region:$("prRegion").value,
+  placement:Number($("prPlacement").value),pr_claimed:Number($("prValue").value),
+  evidence_url:$("prEvidence").value.trim(),status:"pending"
+ });
  if(error)return note("prMessage",error.message);
  await logActivity("pr_submitted",{event:$("prEvent").value.trim()});
- note("prMessage","Tournament result sent for review.",true);e.target.reset();loadSubmissions();
+ note("prMessage","Tournament result sent for review.",true);
+ e.target.reset();
+ loadSubmissions();
 };
+
 async function loadSubmissions(){
  if(!currentUser){$("mySubmissions").textContent="Log in to view submissions.";return}
- const {data,error}=await db.from("result_submissions").select("*").eq("user_id",currentUser.id).order("created_at",{ascending:false});
+ const {data,error}=await db.from("result_submissions").select("*")
+  .eq("user_id",currentUser.id).order("created_at",{ascending:false});
  if(error){$("mySubmissions").textContent=error.message;return}
- $("mySubmissions").innerHTML=data?.length?data.map(r=>`<div class="feed-item"><strong>${esc(r.event_name)}</strong><p>${esc(r.epic_username)} · #${esc(r.placement)}</p><span class="pill">${esc(r.status)}</span></div>`).join(""):"No submissions yet.";
+ $("mySubmissions").innerHTML=data?.length?data.map(r=>`<div class="feed-item">
+  <strong>${esc(r.event_name)}</strong><p>${esc(r.epic_username)} · #${esc(r.placement)}</p>
+  <span class="pill">${esc(r.status)}</span>
+ </div>`).join(""):"No submissions yet.";
 }
+
 $("postForm").onsubmit=async e=>{
- e.preventDefault();if(!currentUser)return note("postMessage","Log in first.");
- const {error}=await db.from("community_posts").insert({user_id:currentUser.id,author_name:(currentUser.email||"Player").split("@")[0],post_type:$("postType").value,title:$("postTitle").value,body:$("postBody").value});
+ e.preventDefault();
+ if(!currentUser)return note("postMessage","Log in first.");
+ const {error}=await db.from("community_posts").insert({
+  user_id:currentUser.id,
+  author_name:(currentUser.email||"Player").split("@")[0],
+  post_type:$("postType").value,
+  title:$("postTitle").value,
+  body:$("postBody").value
+ });
  if(error)return note("postMessage",error.message);
  await logActivity("community_post_created",{title:$("postTitle").value});
- note("postMessage","Post published.",true);e.target.reset();loadCommunity();
+ note("postMessage","Post published.",true);
+ e.target.reset();
+ loadCommunity();
 };
+
 async function loadCommunity(){
- const {data,error}=await db.from("community_posts").select("*").order("created_at",{ascending:false}).limit(50);
+ const {data,error}=await db.from("community_posts").select("*")
+  .order("created_at",{ascending:false}).limit(50);
  if(error){$("communityFeed").textContent=error.message;return}
- $("communityFeed").innerHTML=data?.length?data.map(p=>`<div class="feed-item"><span class="pill">${esc(p.post_type)}</span><h3>${esc(p.title)}</h3><p>${esc(p.body)}</p><span class="small">By ${esc(p.author_name||"Player")} · ${p.created_at?new Date(p.created_at).toLocaleString():""}</span></div>`).join(""):"No community posts yet.";
+ $("communityFeed").innerHTML=data?.length?data.map(p=>`<div class="feed-item">
+  <span class="pill">${esc(p.post_type)}</span><h3>${esc(p.title)}</h3><p>${esc(p.body)}</p>
+  <span class="small">By ${esc(p.author_name||"Player")} · ${p.created_at?new Date(p.created_at).toLocaleString():""}</span>
+ </div>`).join(""):"No community posts yet.";
 }
+
 async function loadNews(){
  $("newsFeed").textContent="Loading…";
  try{
   const r=await fetch("https://fortnite-api.com/v2/news?language=en");
   if(!r.ok)throw Error("Provider returned "+r.status);
-  const j=await r.json(),items=[...(j.data?.br?.motds||[]),...(j.data?.stw?.motds||[])];
+  const j=await r.json();
+  const items=[...(j.data?.br?.motds||[]),...(j.data?.stw?.motds||[])];
   if(!items.length)throw Error("No news items available.");
-  $("newsFeed").innerHTML=items.slice(0,15).map(x=>`<div class="feed-item"><h3>${esc(x.title)}</h3><p>${esc(x.body||"")}</p>${x.image?`<img src="${esc(x.image)}" style="width:100%;max-height:220px;object-fit:cover;border-radius:9px" alt="">`:""}</div>`).join("");
+  $("newsFeed").innerHTML=items.slice(0,15).map(x=>`<div class="feed-item">
+   <h3>${esc(x.title)}</h3><p>${esc(x.body||"")}</p>
+   ${x.image?`<img src="${esc(x.image)}" style="width:100%;max-height:220px;object-fit:cover;border-radius:9px" alt="">`:""}
+  </div>`).join("");
  }catch(e){
-  $("newsFeed").innerHTML=`<div class="notice error">News unavailable: ${esc(e.message)}</div><a href="https://www.fortnite.com/news" target="_blank" rel="noopener">Fortnite news ↗</a>`;
+  $("newsFeed").innerHTML=`<div class="notice error">News unavailable: ${esc(e.message)}</div>
+  <a href="https://www.fortnite.com/news" target="_blank" rel="noopener">Fortnite news ↗</a>`;
  }
 }
+
 async function loadAdmin(){
  if(!isAdmin){$("adminStatus").textContent="ACCESS DENIED";return}
  $("adminStatus").textContent="ADMIN VERIFIED";
- const {data,error}=await db.from("result_submissions").select("*").order("created_at",{ascending:false}).limit(100);
+ const {data,error}=await db.from("result_submissions").select("*")
+  .order("created_at",{ascending:false}).limit(100);
  if(error){$("adminResults").textContent=error.message;return}
  const pending=data.filter(x=>x.status==="pending");
  $("pendingCount").textContent=pending.length;
  $("approvedCount").textContent=data.filter(x=>x.status==="approved").length;
  $("rejectedCount").textContent=data.filter(x=>x.status==="rejected").length;
- $("adminResults").innerHTML=pending.length?pending.map(r=>`<div class="feed-item"><h3>${esc(r.epic_username)} · ${esc(r.event_name)}</h3><p>Placement #${esc(r.placement)} · ${esc(r.pr_claimed)} PR · ${esc(r.region)}</p><a href="${esc(r.evidence_url)}" target="_blank" rel="noopener">OPEN PROOF ↗</a><div class="actions"><button onclick="review('${r.id}','approve')">APPROVE</button><button class="danger" onclick="review('${r.id}','reject')">REJECT</button></div></div>`).join(""):"No pending submissions.";
+ $("adminResults").innerHTML=pending.length?pending.map(r=>`<div class="feed-item">
+  <h3>${esc(r.epic_username)} · ${esc(r.event_name)}</h3>
+  <p>Placement #${esc(r.placement)} · ${esc(r.pr_claimed)} PR · ${esc(r.region)}</p>
+  <a href="${esc(r.evidence_url)}" target="_blank" rel="noopener">OPEN PROOF ↗</a>
+  <div class="actions">
+   <button onclick="review('${esc(r.id)}','approve')">APPROVE</button>
+   <button class="danger" onclick="review('${esc(r.id)}','reject')">REJECT</button>
+  </div>
+ </div>`).join(""):"No pending submissions.";
  await loadActivity();
 }
+
 async function review(id,decision){
  if(!isAdmin)return;
  if(!confirm("Confirm "+decision+"?"))return;
  const {error}=await db.rpc("review_result_submission",{submission_id:id,decision});
  if(error)return alert(error.message);
  await logActivity("pr_reviewed",{submission_id:id,decision});
- alert("Review completed.");loadAdmin();loadHome();
+ alert("Review completed.");
+ loadAdmin();
+ loadHome();
 }
+
 async function moderateUser(){
  if(!isAdmin)return note("modMessage","Admin only.");
- const {error}=await db.rpc("admin_moderate_user",{target_user_id:$("modUser").value.trim(),moderation_action:$("modAction").value,moderation_reason:$("modReason").value.trim()});
+ const {error}=await db.rpc("admin_moderate_user",{
+  target_user_id:$("modUser").value.trim(),
+  moderation_action:$("modAction").value,
+  moderation_reason:$("modReason").value.trim()
+ });
  if(error)return note("modMessage",error.message);
- await logActivity("user_moderated",{target_user_id:$("modUser").value.trim(),action:$("modAction").value});
- note("modMessage","Moderation record saved.",true);loadActivity();
+ await logActivity("user_moderated",{
+  target_user_id:$("modUser").value.trim(),
+  action:$("modAction").value
+ });
+ note("modMessage","Moderation record saved.",true);
+ loadActivity();
 }
+
 async function loadActivity(){
  if(!isAdmin)return;
  const {data,error}=await db.rpc("admin_list_activity",{limit_count:50});
  if(error){$("activityFeed").textContent=error.message;return}
- $("activityFeed").innerHTML=data?.length?data.map(a=>`<div class="feed-item"><strong>${esc(a.action)}</strong><p class="small">User: ${esc(a.user_id||"Unknown")} · ${esc(JSON.stringify(a.details||{}))}</p><span class="small">${a.created_at?new Date(a.created_at).toLocaleString():""}</span></div>`).join(""):"No activity yet.";
+ $("activityFeed").innerHTML=data?.length?data.map(a=>`<div class="feed-item">
+  <strong>${esc(a.action)}</strong>
+  <p class="small">User: ${esc(a.user_id||"Unknown")} · ${esc(JSON.stringify(a.details||{}))}</p>
+  <span class="small">${a.created_at?new Date(a.created_at).toLocaleString():""}</span>
+ </div>`).join(""):"No activity yet.";
 }
+
 loadNews();
 refresh();
 </script>
