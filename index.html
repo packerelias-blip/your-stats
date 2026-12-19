@@ -138,21 +138,31 @@ main{padding:27px 16px}
 </section>
 
 <section class="page" id="tournaments">
-<div class="tag">COMPETITIVE EVENTS</div>
-<h1>Tournament <span>Center.</span></h1>
-<div class="card"><p>Upcoming Fortnite tournaments</p><p>Event calendar</p><p>Player placements</p><p>Track your tournaments</p></div>
+<div class="tag">FORTNITE COMPETITIVE</div>
+<h1>Live <span>Tournaments.</span></h1>
+<p class="sub">Find upcoming events and check official tournament schedules.</p>
+
+<div class="card">
+<h2>Official Tournament Calendar</h2>
+<p class="sub">View Fortnite tournaments, dates, regions and competitive events.</p>
+<a class="btn" href="https://www.fortnite.com/competitive?region=EU&lang=en" target="_blank" rel="noopener">
+Open EU Tournament Calendar
+</a>
+</div>
 </section>
 
 <section class="page" id="shop">
-<div class="tag">COSMETIC TRACKER</div>
-<h1>Item <span>Shop.</span></h1>
-<div class="card">
-<p>Daily Item Shop</p>
-<p>Rare skin tracker</p>
-<p>Last appearance</p>
-<p>Your wishlist</p>
-<p class="sub">Live shop data is not connected yet.</p>
+<div class="tag">LIVE COSMETIC TRACKER</div>
+<h1>Fortnite <span>Item Shop.</span></h1>
+<p class="sub" id="shopUpdated">Loading today's shop...</p>
+
+<div class="heading">TODAY'S ITEMS</div>
+<div id="shopItems" class="grid">
+<div class="card">Loading shop items...</div>
 </div>
+<p class="sub">
+<a href="https://itemshop.gg/fortnite" target="_blank" rel="noopener">Data from itemshop.gg</a>
+</p>
 </section>
 
 <section class="page" id="news">
@@ -193,6 +203,8 @@ document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
 document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
 document.getElementById(id).classList.add('active');
 button.classList.add('active');
+
+if(id==='shop') loadShop();
 }
 
 const SUPABASE_URL='https://tlbbclagtyjwceqyvhtg.supabase.co';
@@ -217,7 +229,79 @@ return Number(value||0).toLocaleString('en-US');
 function escapeHTML(value){
 return String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 }
+let shopLoaded=false;
+let shopLoading=false;
 
+async function loadShop(){
+if(shopLoaded||shopLoading)return;
+
+shopLoading=true;
+byId('shopUpdated').textContent="Loading live Fortnite Item Shop...";
+byId('shopItems').innerHTML='<div class="card">Loading items...</div>';
+
+try{
+const response=await fetch('https://itemshop.gg/api/v1/shop/fortnite');
+
+if(!response.ok)throw new Error('Shop API returned '+response.status);
+
+const result=await response.json();
+const shop=result.data;
+
+if(!shop||!Array.isArray(shop.sections)){
+throw new Error('Invalid shop data received.');
+}
+
+let html='';
+
+shop.sections.forEach(section=>{
+const items=section.items||[];
+if(!items.length)return;
+
+html+=`<section style="grid-column:1/-1">
+<div class="heading">${escapeHTML(section.title||'FORTNITE ITEMS')}</div>
+<div class="grid">`;
+
+items.forEach(item=>{
+const name=item.name||'Unknown item';
+const image=item.images?.card||item.images?.render||'';
+const price=item.price?.amount!=null
+?Number(item.price.amount).toLocaleString('en-US')+' '+(item.price.currency||'V-Bucks')
+:(item.price?.label||'Price unavailable');
+
+html+=`<div class="card">
+${image
+?`<img src="${escapeHTML(image)}" alt="${escapeHTML(name)}" loading="lazy" style="width:100%;height:150px;object-fit:contain;background:#080f1b;border-radius:8px;margin-bottom:12px">`
+:'<div style="height:150px"></div>'}
+<strong>${escapeHTML(name)}</strong>
+<p class="sub">${escapeHTML(item.type||'Cosmetic')}</p>
+<p class="blue"><strong>${escapeHTML(price)}</strong></p>
+${item.rarity?.name?`<small>${escapeHTML(item.rarity.name)}</small>`:''}
+</div>`;
+});
+
+html+='</div></section>';
+});
+
+byId('shopItems').innerHTML=html||'<div class="card">No items found in the current shop.</div>';
+
+byId('shopUpdated').textContent=
+'Shop date: '+(shop.shopDate||'Today')+
+(shop.updatedAt?' · Updated: '+new Date(shop.updatedAt).toLocaleString():'')+
+(shop.stale?' · Data may be outdated':'');
+
+shopLoaded=true;
+
+}catch(error){
+byId('shopUpdated').textContent='Could not load the live shop.';
+byId('shopItems').innerHTML=
+'<div class="card">Shop loading failed: '+escapeHTML(error.message)+
+'<p class="sub">Tap Item Shop again to retry.</p></div>';
+console.error('Item Shop:',error);
+
+}finally{
+shopLoading=false;
+}
+}
 function renderStats(){
 const totals=savedRows.reduce((a,r)=>({
 wins:a.wins+Number(r.wins||0),
