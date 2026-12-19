@@ -1,291 +1,627 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#080b12">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#070a12">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>YOUR STATS | Fortnite Competitive Hub</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <style>
-:root {
-  --bg:#080b12;
-  --panel:#111827;
-  --panel2:#182337;
-  --line:#28364d;
-  --blue:#56a9ff;
-  --cyan:#50e3dc;
-  --text:#f5f7fc;
-  --muted:#91a0b6;
-  --green:#4cdaa0;
-  --red:#ff6478;
+:root{
+ --bg:#070a12;
+ --bg2:#0b1020;
+ --panel:#101827;
+ --panel2:#151f32;
+ --panel3:#1b2940;
+ --line:#253550;
+ --blue:#278cff;
+ --blue2:#57b5ff;
+ --cyan:#4de8ed;
+ --red:#ff365f;
+ --green:#42dca0;
+ --text:#f4f7ff;
+ --muted:#8494ad;
+ --shadow:0 12px 35px #0007;
+ --glow:0 0 24px #278cff24;
 }
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-serif}
+html{scroll-behavior:smooth;scroll-padding-top:130px}
+body{
+ margin:0;
+ background:
+ radial-gradient(ellipse at 15% -10%,#12336a35,transparent 38%),
+ radial-gradient(ellipse at 100% 30%,#52152a18,transparent 35%),
+ var(--bg);
+ color:var(--text);
+ font-family:Inter,Arial,Helvetica,sans-serif;
+ min-height:100vh;
+}
+body:before{
+ content:"";
+ position:fixed;
+ inset:0;
+ pointer-events:none;
+ z-index:-1;
+ opacity:.12;
+ background-image:linear-gradient(#263b5b22 1px,transparent 1px),linear-gradient(90deg,#263b5b22 1px,transparent 1px);
+ background-size:42px 42px;
+}
 button,input,select,textarea{font:inherit}
-button{background:var(--blue);color:#07111e;border:0;padding:11px 15px;border-radius:9px;font-weight:800;cursor:pointer}
-button.secondary{background:var(--panel2);border:1px solid var(--line);color:white}
-button.danger{background:#542331;color:white}
-button:disabled{opacity:.5;cursor:not-allowed}
-header{display:flex;justify-content:space-between;align-items:center;padding:18px 5%;border-bottom:1px solid var(--line);position:sticky;top:0;background:#080b12ed;z-index:5}
-.logo{font-size:22px;font-weight:1000}
-.logo span{color:var(--blue)}
-nav{display:flex;gap:7px;padding:12px 5%;overflow:auto;border-bottom:1px solid var(--line)}
-nav button{background:transparent;color:var(--muted);white-space:nowrap}
-nav button.active{background:var(--panel2);color:white}
-main{max-width:1250px;margin:auto;padding:28px 5% 70px}
-.page{display:none}
+button{
+ background:linear-gradient(135deg,var(--blue),#1766d7);
+ color:white;
+ border:1px solid #65b5ff55;
+ padding:12px 17px;
+ border-radius:9px;
+ font-weight:900;
+ font-size:11px;
+ letter-spacing:.8px;
+ cursor:pointer;
+ transition:.2s ease;
+ box-shadow:0 4px 15px #147bff20;
+}
+button:hover{transform:translateY(-2px);filter:brightness(1.15);box-shadow:0 7px 22px #278cff35}
+button:active{transform:scale(.98)}
+button.secondary{
+ background:#131e31;
+ border:1px solid var(--line);
+ color:#d8e7ff;
+ box-shadow:none;
+}
+button.secondary:hover{border-color:var(--blue);background:#192b46}
+button.danger{
+ background:linear-gradient(135deg,#b82143,#74172e);
+ border-color:#ff557655;
+ color:white;
+}
+button:disabled{opacity:.5;cursor:not-allowed;transform:none}
+header{
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ gap:15px;
+ padding:15px max(5%,calc((100% - 1450px)/2));
+ border-bottom:1px solid #283a58;
+ position:sticky;
+ top:0;
+ background:#080c16ed;
+ backdrop-filter:blur(18px);
+ -webkit-backdrop-filter:blur(18px);
+ z-index:10;
+}
+.logo{
+ display:flex;
+ align-items:center;
+ gap:11px;
+ font-size:19px;
+ font-weight:1000;
+ letter-spacing:2px;
+}
+.logo-mark{
+ width:39px;
+ height:39px;
+ display:grid;
+ place-items:center;
+ border:1px solid #3b9fff;
+ border-radius:10px;
+ background:linear-gradient(145deg,#173d72,#0a1428);
+ color:white;
+ font-size:19px;
+ font-weight:1000;
+ box-shadow:0 0 20px #278cff30,inset 0 0 15px #278cff20;
+ position:relative;
+}
+.logo-mark:after{
+ content:"";
+ position:absolute;
+ width:7px;
+ height:7px;
+ border-radius:50%;
+ background:var(--red);
+ right:-3px;
+ top:-3px;
+ box-shadow:0 0 12px var(--red);
+}
+.logo span{color:var(--blue2)}
+.header-right{display:flex;align-items:center;gap:12px}
+#userLabel{max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+nav{
+ display:flex;
+ gap:6px;
+ padding:11px 5%;
+ overflow-x:auto;
+ scrollbar-width:none;
+ border-bottom:1px solid #253550;
+ background:#0a0f1bdc;
+ position:sticky;
+ top:69px;
+ z-index:9;
+}
+nav::-webkit-scrollbar{display:none}
+nav button{
+ background:transparent;
+ color:#8192ad;
+ border:1px solid transparent;
+ box-shadow:none;
+ padding:11px 14px;
+ white-space:nowrap;
+ font-size:10px;
+}
+nav button:hover{background:#17243a;color:white;border-color:#263c5c}
+nav button.active{
+ background:linear-gradient(135deg,#173d70,#122744);
+ border-color:#338fff75;
+ color:white;
+ box-shadow:inset 0 -2px var(--blue),0 0 16px #278cff18;
+}
+main{max-width:1450px;margin:auto;padding:32px 5% 80px;min-height:70vh}
+.page{display:none;animation:pageIn .25s ease}
 .page.active{display:block}
-.hero{padding:34px;border:1px solid var(--line);border-radius:18px;background:linear-gradient(135deg,#151f32,#0d121d);margin-bottom:20px}
-.hero h1{font-size:clamp(35px,6vw,60px);margin:12px 0}
-.eyebrow{font-size:11px;color:var(--cyan);letter-spacing:2px;font-weight:900}
+@keyframes pageIn{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+.hero{
+ position:relative;
+ overflow:hidden;
+ padding:clamp(25px,5vw,55px);
+ border:1px solid #31517b;
+ border-radius:18px;
+ background:
+ radial-gradient(ellipse at 85% 15%,#287cff28,transparent 42%),
+ radial-gradient(ellipse at 100% 100%,#ff365f15,transparent 35%),
+ linear-gradient(125deg,#14243d,#0b1220 70%);
+ margin-bottom:22px;
+ box-shadow:var(--shadow),var(--glow);
+}
+.hero:after{
+ content:"YS";
+ position:absolute;
+ right:5%;
+ top:50%;
+ transform:translateY(-50%) rotate(-8deg);
+ font-size:clamp(100px,19vw,250px);
+ line-height:1;
+ font-weight:1000;
+ color:#ffffff08;
+ letter-spacing:-15px;
+ pointer-events:none;
+}
+.hero>*{position:relative;z-index:1}
+.hero h1{
+ font-size:clamp(38px,7vw,76px);
+ line-height:.98;
+ letter-spacing:-2px;
+ margin:18px 0;
+ font-weight:1000;
+}
+.hero h1 span{color:var(--blue2);text-shadow:0 0 30px #278cff55}
+.hero p{color:#aabbd4;max-width:620px;line-height:1.7;font-size:14px}
+.eyebrow{
+ display:inline-flex;
+ align-items:center;
+ gap:8px;
+ font-size:10px;
+ color:var(--cyan);
+ letter-spacing:2.2px;
+ font-weight:1000;
+}
+.eyebrow:before{
+ content:"";
+ width:17px;
+ height:2px;
+ background:var(--red);
+ box-shadow:0 0 10px var(--red);
+}
 .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:19px;margin-bottom:14px}
-.stat{font-size:30px;font-weight:900;margin-top:9px}
-.section-title{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:25px 0 14px}
-.section-title h2{margin:0}
-input,select,textarea{width:100%;padding:12px;background:#0b1220;border:1px solid var(--line);border-radius:9px;color:white;margin:6px 0 13px}
-textarea{min-height:100px}
-label{font-size:12px;color:var(--muted);font-weight:bold}
-.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.notice{background:#192c43;padding:13px;border-radius:9px;color:#c6e1ff;margin:12px 0;font-size:13px;line-height:1.5}
-.error{background:#411e29;color:#ffc2cc}
-.success{background:#15392d;color:#b0f4d2}
-.pill{display:inline-block;background:#20314a;color:#b5d8ff;padding:5px 9px;border-radius:20px;font-size:11px;font-weight:bold}
-.table-wrap{overflow:auto}
+.card{
+ position:relative;
+ background:linear-gradient(145deg,#121d30,#0d1523);
+ border:1px solid var(--line);
+ border-radius:13px;
+ padding:20px;
+ margin-bottom:15px;
+ box-shadow:0 7px 22px #0002;
+ min-width:0;
+}
+.card:hover{border-color:#36547b}
+.stat{
+ font-size:clamp(27px,4vw,39px);
+ font-weight:1000;
+ margin-top:12px;
+ letter-spacing:-1px;
+ color:white;
+ text-shadow:0 0 18px #278cff20;
+ overflow-wrap:anywhere;
+}
+.section-title{
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ gap:12px;
+ margin:29px 0 15px;
+}
+.section-title h2{margin:0;font-size:20px;letter-spacing:-.4px}
+.section-title h2:before{
+ content:"";
+ display:inline-block;
+ width:4px;
+ height:19px;
+ border-radius:4px;
+ background:var(--blue);
+ margin-right:10px;
+ vertical-align:-3px;
+ box-shadow:0 0 12px var(--blue);
+}
+h3{font-size:16px}
+input,select,textarea{
+ width:100%;
+ padding:13px 14px;
+ background:#080f1c;
+ border:1px solid #2a3b58;
+ border-radius:8px;
+ color:white;
+ margin:7px 0 15px;
+ outline:none;
+ transition:.2s;
+}
+input:focus,select:focus,textarea:focus{
+ border-color:var(--blue);
+ box-shadow:0 0 0 3px #278cff18;
+}
+input::placeholder,textarea::placeholder{color:#63738c}
+select{cursor:pointer}
+select option{background:#101827;color:white}
+textarea{min-height:105px;resize:vertical}
+label{
+ display:block;
+ font-size:10px;
+ color:#a0b1ca;
+ font-weight:900;
+ letter-spacing:1px;
+ text-transform:uppercase;
+ margin-top:7px;
+}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.notice{
+ background:#142b48;
+ border:1px solid #2d5a8c;
+ padding:13px 15px;
+ border-radius:9px;
+ color:#c9e5ff;
+ margin:13px 0;
+ font-size:12px;
+ line-height:1.65;
+}
+.error{background:#351925;border-color:#7e2c45;color:#ffc2d0}
+.success{background:#123427;border-color:#246c4e;color:#b5f4d3}
+.pill{
+ display:inline-flex;
+ align-items:center;
+ background:#172b47;
+ border:1px solid #31517b;
+ color:#b9d9ff;
+ padding:5px 10px;
+ border-radius:30px;
+ font-size:10px;
+ font-weight:900;
+ letter-spacing:.4px;
+}
+.table-wrap{overflow:auto;width:100%;border-radius:9px}
 table{width:100%;border-collapse:collapse;min-width:540px}
-td,th{text-align:left;padding:13px;border-bottom:1px solid var(--line);font-size:13px}
-th{color:var(--muted);font-size:11px}
-.feed-item{padding:14px 0;border-bottom:1px solid var(--line)}
-.small{font-size:12px;color:var(--muted)}
+td,th{text-align:left;padding:14px 13px;border-bottom:1px solid #24334b;font-size:12px}
+th{color:#8fa3c1;font-size:10px;letter-spacing:1px;text-transform:uppercase;background:#101a2a}
+tbody tr:hover{background:#17243a}
+tbody tr:last-child td{border-bottom:0}
+.feed-item{
+ padding:15px 0;
+ border-bottom:1px solid #253550;
+ overflow-wrap:anywhere;
+}
+.feed-item:last-child{border-bottom:0}
+.feed-item h3{margin:9px 0}
+.small{font-size:11px;color:var(--muted);line-height:1.6}
 .actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .hidden{display:none!important}
-.stat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-.stat-box{background:var(--panel2);border-radius:10px;padding:14px}
-.stat-box strong{font-size:22px;display:block;margin-top:7px}
-.mode-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:15px 0}
-.mode-tabs button.selected{background:var(--blue);color:#07111e}
-footer{text-align:center;border-top:1px solid var(--line);padding:25px;color:var(--muted);font-size:12px}
-a{color:var(--cyan)}
-@media(max-width:700px){
- .grid{grid-template-columns:1fr 1fr}
- .form-grid{grid-template-columns:1fr}
- main{padding:22px 4%}
- .hero{padding:22px}
+.stat-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0}
+.stat-box{
+ background:linear-gradient(145deg,#192a43,#111c2d);
+ border:1px solid #2b405e;
+ border-radius:10px;
+ padding:15px;
+ min-width:0;
 }
-@media(max-width:430px){
- .grid,.stat-grid{grid-template-columns:1fr}
+.stat-box strong{
+ font-size:clamp(18px,3vw,25px);
+ display:block;
+ margin-top:8px;
+ color:white;
+ overflow-wrap:anywhere;
+}
+.mode-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:15px 0}
+.mode-tabs button.selected{background:linear-gradient(135deg,var(--blue),#1766d7);color:white;border-color:#66baff}
+#newsFeed img{border:1px solid var(--line);margin-top:8px}
+a{color:var(--cyan);text-decoration:none}
+a:hover{text-decoration:underline}
+#ownProfilePreview h2{margin-top:0}
+#accountStatus{font-size:13px;color:#c9d9ee;margin:12px 0}
+footer{
+ text-align:center;
+ border-top:1px solid #263650;
+ padding:27px 15px;
+ color:#73849e;
+ font-size:10px;
+ letter-spacing:1px;
+ background:#080d17;
+}
+footer:before{
+ content:"YS";
+ display:block;
+ color:#3d9cff;
+ font-size:20px;
+ font-weight:1000;
+ margin-bottom:7px;
+ letter-spacing:2px;
+}
+@media(max-width:850px){
+ header{padding:13px 4%}
+ nav{padding:9px 4%;top:65px}
+ main{padding:25px 4% 65px}
+ .hero:after{right:1%;opacity:.7}
+}
+@media(max-width:600px){
+ header{padding:11px 4%;min-height:63px}
+ .logo{font-size:15px;gap:8px;letter-spacing:1.5px}
+ .logo-mark{width:34px;height:34px;font-size:16px}
+ .header-right{gap:7px}
+ #userLabel{max-width:85px;font-size:10px}
+ .header-right button{padding:9px 10px;font-size:9px}
+ nav{top:62px;padding:8px 3%;gap:4px}
+ nav button{padding:10px 12px;font-size:9px}
+ main{padding:20px 4% 55px}
+ .hero{padding:24px 19px;border-radius:13px}
+ .hero h1{font-size:clamp(37px,11vw,57px);letter-spacing:-1.5px}
+ .hero p{font-size:12px}
+ .hero:after{font-size:120px;right:-5%;opacity:.6}
+ .grid{grid-template-columns:1fr 1fr;gap:9px}
+ .card{padding:15px;margin-bottom:11px;border-radius:11px}
+ .grid .card{padding:14px}
+ .stat{font-size:27px}
+ .section-title{margin:23px 0 12px;align-items:center}
+ .section-title h2{font-size:17px}
+ .section-title button{padding:9px 10px;font-size:9px}
+ .form-grid{grid-template-columns:1fr;gap:0}
+ .stat-grid{grid-template-columns:1fr 1fr;gap:8px}
+ .stat-box{padding:12px}
+ .stat-box strong{font-size:21px}
+ button{padding:11px 13px;font-size:10px}
+ .actions{gap:7px}
+ .mode-tabs{gap:6px}
+ .mode-tabs button{flex:1;padding:10px 7px}
+ td,th{padding:11px 10px}
+}
+@media(max-width:370px){
+ .grid{grid-template-columns:1fr}
+ .logo{font-size:13px}
+ #userLabel{max-width:65px}
+ .stat-grid{grid-template-columns:1fr 1fr}
 }
 </style>
 </head>
+
 <body>
 
 <header>
-  <div class="logo">YOUR<span>STATS</span></div>
-  <div class="actions">
-    <span class="small" id="userLabel">Guest</span>
-    <button class="secondary" onclick="showPage('account')">ACCOUNT</button>
-  </div>
+ <div class="logo">
+  <div class="logo-mark">YS</div>
+  <div>YOUR<span>STATS</span></div>
+ </div>
+ <div class="header-right">
+  <span class="small" id="userLabel">Guest</span>
+  <button class="secondary" onclick="showPage('account')">ACCOUNT</button>
+ </div>
 </header>
 
 <nav>
-  <button class="active" data-page="home" onclick="showPage('home')">Overview</button>
-  <button data-page="players" onclick="showPage('players')">Players</button>
-  <button data-page="leaderboard" onclick="showPage('leaderboard')">Leaderboard</button>
-  <button data-page="profile" onclick="showPage('profile')">My profile</button>
-  <button data-page="stats" onclick="showPage('stats')">Import stats</button>
-  <button data-page="submit" onclick="showPage('submit')">Submit PR</button>
-  <button data-page="community" onclick="showPage('community')">Community</button>
-  <button data-page="news" onclick="showPage('news')">News</button>
-  <button data-page="account" onclick="showPage('account')">Account</button>
-  <button id="adminNav" class="hidden" data-page="admin" onclick="showPage('admin')">Admin HQ</button>
+ <button class="active" data-page="home" onclick="showPage('home')">Overview</button>
+ <button data-page="players" onclick="showPage('players')">Players</button>
+ <button data-page="leaderboard" onclick="showPage('leaderboard')">Leaderboard</button>
+ <button data-page="profile" onclick="showPage('profile')">My profile</button>
+ <button data-page="stats" onclick="showPage('stats')">Import stats</button>
+ <button data-page="submit" onclick="showPage('submit')">Submit PR</button>
+ <button data-page="community" onclick="showPage('community')">Community</button>
+ <button data-page="news" onclick="showPage('news')">News</button>
+ <button data-page="account" onclick="showPage('account')">Account</button>
+ <button id="adminNav" class="hidden" data-page="admin" onclick="showPage('admin')">Admin HQ</button>
 </nav>
 
 <main>
 
 <section id="home" class="page active">
-  <div class="hero">
-    <div class="eyebrow">FORTNITE COMPETITIVE PLATFORM</div>
-    <h1>YOUR STATS.<br><span style="color:var(--blue)">YOUR GAME.</span></h1>
-    <p>Search Fortnite players, import lifetime statistics and track competitive progress.</p>
-    <div class="actions">
-      <button onclick="showPage('stats')">IMPORT YOUR STATS</button>
-      <button class="secondary" onclick="showPage('leaderboard')">LEADERBOARD</button>
-      <button class="secondary" onclick="showPage('players')">FIND PLAYERS</button>
-    </div>
+ <div class="hero">
+  <div class="eyebrow">FORTNITE COMPETITIVE PLATFORM</div>
+  <h1>YOUR STATS.<br><span>YOUR GAME.</span></h1>
+  <p>Search Fortnite players, import lifetime statistics and track competitive progress. Your competitive journey starts here.</p>
+  <div class="actions">
+   <button onclick="showPage('stats')">IMPORT YOUR STATS</button>
+   <button class="secondary" onclick="showPage('leaderboard')">LEADERBOARD</button>
+   <button class="secondary" onclick="showPage('players')">FIND PLAYERS</button>
   </div>
+ </div>
 
-  <div class="grid">
-    <div class="card"><div class="eyebrow">REGISTERED PLAYERS</div><div class="stat" id="totalPlayers">—</div></div>
-    <div class="card"><div class="eyebrow">APPROVED PR RESULTS</div><div class="stat" id="totalResults">—</div></div>
-    <div class="card"><div class="eyebrow">YOUR ACCOUNT</div><div class="stat" id="accountState">Guest</div></div>
-  </div>
+ <div class="grid">
+  <div class="card"><div class="eyebrow">REGISTERED PLAYERS</div><div class="stat" id="totalPlayers">—</div></div>
+  <div class="card"><div class="eyebrow">APPROVED PR RESULTS</div><div class="stat" id="totalResults">—</div></div>
+  <div class="card"><div class="eyebrow">YOUR ACCOUNT</div><div class="stat" id="accountState">Guest</div></div>
+ </div>
 
-  <div class="section-title"><h2>Top players</h2><button class="secondary" onclick="showPage('leaderboard')">VIEW ALL</button></div>
-  <div class="card" id="homePlayers">Loading players…</div>
+ <div class="section-title"><h2>Top players</h2><button class="secondary" onclick="showPage('leaderboard')">VIEW ALL</button></div>
+ <div class="card" id="homePlayers">Loading players…</div>
 </section>
 
 <section id="profile" class="page">
-  <div class="section-title"><h2>My player profile</h2></div>
-  <div class="card">
-    <form id="profileForm">
-      <label>Epic username</label>
-      <input id="profileEpic" maxlength="40" required>
-      <div class="form-grid">
-        <div><label>Platform</label><select id="profilePlatform"><option>PC</option><option>PlayStation</option><option>Xbox</option><option>Nintendo Switch</option><option>Mobile</option></select></div>
-        <div><label>Region</label><select id="profileRegion"><option>EU</option><option>NAC</option><option>NAW</option><option>BR</option><option>ASIA</option><option>ME</option><option>OCE</option></select></div>
-      </div>
-      <label>About you</label>
-      <textarea id="profileBio" maxlength="500"></textarea>
-      <button type="submit">SAVE PROFILE</button>
-      <div id="profileMessage"></div>
-    </form>
-  </div>
-  <div class="card" id="ownProfilePreview">Your profile preview will appear here.</div>
+ <div class="section-title"><h2>My player profile</h2></div>
+ <div class="card">
+  <form id="profileForm">
+   <label>Epic username</label>
+   <input id="profileEpic" maxlength="40" required>
+   <div class="form-grid">
+    <div><label>Platform</label><select id="profilePlatform"><option>PC</option><option>PlayStation</option><option>Xbox</option><option>Nintendo Switch</option><option>Mobile</option></select></div>
+    <div><label>Region</label><select id="profileRegion"><option>EU</option><option>NAC</option><option>NAW</option><option>BR</option><option>ASIA</option><option>ME</option><option>OCE</option></select></div>
+   </div>
+   <label>About you</label>
+   <textarea id="profileBio" maxlength="500"></textarea>
+   <button type="submit">SAVE PROFILE</button>
+   <div id="profileMessage"></div>
+  </form>
+ </div>
+ <div class="card" id="ownProfilePreview">Your profile preview will appear here.</div>
 </section>
 
 <section id="stats" class="page">
-  <div class="section-title"><h2>Import Fortnite statistics</h2></div>
-  <div class="card">
-    <div class="notice">Search by Epic username or paste a Fortnite Tracker profile URL. Statistics are retrieved from API-Fortnite.com.</div>
-    <label>Epic username or Fortnite Tracker profile URL</label>
-    <input id="importName" placeholder="Epic username or Fortnite Tracker profile URL">
-    <button id="searchImportButton" onclick="fetchFortniteStats()">SEARCH PLAYER</button>
-    <div id="importMessage"></div>
-    <div id="importPreview"></div>
-  </div>
-  <div class="card">
-    <h3>Your saved statistics</h3>
-    <div id="statsPreview" class="small">No statistics loaded yet.</div>
-  </div>
+ <div class="section-title"><h2>Import Fortnite statistics</h2></div>
+ <div class="card">
+  <div class="notice">Search by Epic username or paste a Fortnite Tracker profile URL. Statistics are retrieved from API-Fortnite.com.</div>
+  <label>Epic username or Fortnite Tracker profile URL</label>
+  <input id="importName" placeholder="Epic username or Fortnite Tracker profile URL">
+  <button id="searchImportButton" onclick="fetchFortniteStats()">SEARCH PLAYER</button>
+  <div id="importMessage"></div>
+  <div id="importPreview"></div>
+ </div>
+ <div class="card">
+  <h3>Your saved statistics</h3>
+  <div id="statsPreview" class="small">No statistics loaded yet.</div>
+ </div>
 </section>
 
 <section id="players" class="page">
-  <div class="section-title"><h2>Find players</h2></div>
-  <div class="card">
-    <label>Search YOUR STATS profiles</label>
-    <input id="searchName" placeholder="Enter Epic username">
-    <button onclick="searchPlayers()">SEARCH PROFILES</button>
-  </div>
-  <div id="searchResults" class="card">Search for a player.</div>
-  <div class="section-title"><h2>All registered players</h2><button class="secondary" onclick="loadPlayers()">REFRESH</button></div>
-  <div class="card" id="allPlayers">Loading…</div>
+ <div class="section-title"><h2>Find players</h2></div>
+ <div class="card">
+  <label>Search YOUR STATS profiles</label>
+  <input id="searchName" placeholder="Enter Epic username">
+  <button onclick="searchPlayers()">SEARCH PROFILES</button>
+ </div>
+ <div id="searchResults" class="card">Search for a player.</div>
+ <div class="section-title"><h2>All registered players</h2><button class="secondary" onclick="loadPlayers()">REFRESH</button></div>
+ <div class="card" id="allPlayers">Loading…</div>
 </section>
 
 <section id="leaderboard" class="page">
-  <div class="section-title"><h2>Lifetime leaderboard</h2><button class="secondary" onclick="loadLeaderboard()">REFRESH</button></div>
-  <div class="card">
-    <div class="mode-tabs">
-      <button class="selected" id="lbCombined" onclick="setLeaderboardMode('combined')">Combined</button>
-      <button class="secondary" id="lbBR" onclick="setLeaderboardMode('br')">Battle Royale</button>
-      <button class="secondary" id="lbZB" onclick="setLeaderboardMode('zb')">Zero Build</button>
-    </div>
-    <div class="table-wrap">
-      <table>
-        <thead><tr><th>#</th><th>Player</th><th>Matches</th><th>Wins</th><th>Kills</th><th>K/D</th><th>Win rate</th></tr></thead>
-        <tbody id="leaderboardBody"><tr><td colspan="7">Loading…</td></tr></tbody>
-      </table>
-    </div>
+ <div class="section-title"><h2>Lifetime leaderboard</h2><button class="secondary" onclick="loadLeaderboard()">REFRESH</button></div>
+ <div class="card">
+  <div class="mode-tabs">
+   <button class="selected" id="lbCombined" onclick="setLeaderboardMode('combined')">Combined</button>
+   <button class="secondary" id="lbBR" onclick="setLeaderboardMode('br')">Battle Royale</button>
+   <button class="secondary" id="lbZB" onclick="setLeaderboardMode('zb')">Zero Build</button>
   </div>
+  <div class="table-wrap">
+   <table>
+    <thead><tr><th>#</th><th>Player</th><th>Matches</th><th>Wins</th><th>Kills</th><th>K/D</th><th>Win rate</th></tr></thead>
+    <tbody id="leaderboardBody"><tr><td colspan="7">Loading…</td></tr></tbody>
+   </table>
+  </div>
+ </div>
 </section>
 
 <section id="submit" class="page">
-  <div class="section-title"><h2>Tournament PR submission</h2></div>
-  <div class="card">
-    <form id="submissionForm">
-      <label>Epic username</label><input id="prEpic" required>
-      <label>Event name</label><input id="prEvent" required>
-      <div class="form-grid">
-        <div><label>Region</label><select id="prRegion"><option>EU</option><option>NAC</option><option>NAW</option><option>BR</option><option>ASIA</option><option>ME</option><option>OCE</option></select></div>
-        <div><label>Placement</label><input id="prPlacement" type="number" min="1" required></div>
-      </div>
-      <label>PR claimed</label><input id="prValue" type="number" min="0" required>
-      <label>Proof link</label><input id="prEvidence" type="url" required>
-      <button type="submit">SUBMIT FOR REVIEW</button>
-      <div id="prMessage"></div>
-    </form>
-  </div>
-  <div class="card" id="mySubmissions">Sign in to see your submissions.</div>
+ <div class="section-title"><h2>Tournament PR submission</h2></div>
+ <div class="card">
+  <form id="submissionForm">
+   <label>Epic username</label><input id="prEpic" required>
+   <label>Event name</label><input id="prEvent" required>
+   <div class="form-grid">
+    <div><label>Region</label><select id="prRegion"><option>EU</option><option>NAC</option><option>NAW</option><option>BR</option><option>ASIA</option><option>ME</option><option>OCE</option></select></div>
+    <div><label>Placement</label><input id="prPlacement" type="number" min="1" required></div>
+   </div>
+   <label>PR claimed</label><input id="prValue" type="number" min="0" required>
+   <label>Proof link</label><input id="prEvidence" type="url" required>
+   <button type="submit">SUBMIT FOR REVIEW</button>
+   <div id="prMessage"></div>
+  </form>
+ </div>
+ <div class="card" id="mySubmissions">Sign in to see your submissions.</div>
 </section>
 
 <section id="community" class="page">
-  <div class="section-title"><h2>Community</h2></div>
-  <div class="card">
-    <form id="postForm">
-      <label>Post category</label>
-      <select id="postType"><option value="discussion">Discussion</option><option value="question">Question</option><option value="looking_for_team">Looking for team</option></select>
-      <label>Title</label><input id="postTitle" required>
-      <label>Message</label><textarea id="postBody" required></textarea>
-      <button>PUBLISH POST</button>
-      <div id="postMessage"></div>
-    </form>
-  </div>
-  <div class="card" id="communityFeed">Loading community…</div>
+ <div class="section-title"><h2>Community</h2></div>
+ <div class="card">
+  <form id="postForm">
+   <label>Post category</label>
+   <select id="postType"><option value="discussion">Discussion</option><option value="question">Question</option><option value="looking_for_team">Looking for team</option></select>
+   <label>Title</label><input id="postTitle" required>
+   <label>Message</label><textarea id="postBody" required></textarea>
+   <button>PUBLISH POST</button>
+   <div id="postMessage"></div>
+  </form>
+ </div>
+ <div class="card" id="communityFeed">Loading community…</div>
 </section>
 
 <section id="news" class="page">
-  <div class="section-title"><h2>Fortnite news</h2><button class="secondary" onclick="loadNews()">REFRESH</button></div>
-  <div class="card" id="newsFeed">Loading news…</div>
+ <div class="section-title"><h2>Fortnite news</h2><button class="secondary" onclick="loadNews()">REFRESH</button></div>
+ <div class="card" id="newsFeed">Loading news…</div>
 </section>
 
 <section id="account" class="page">
-  <div class="section-title"><h2>Account</h2></div>
-  <div class="card">
-    <h3>Continue with</h3>
-    <div class="actions">
-      <button class="secondary" onclick="oauthLogin('google')">GOOGLE</button>
-      <button class="secondary" onclick="oauthLogin('apple')">APPLE</button>
-    </div>
-    <p class="small">Google and Apple sign-in require their providers to be enabled in Supabase. Apple also requires Apple credentials.</p>
+ <div class="section-title"><h2>Account</h2></div>
+ <div class="card">
+  <h3>Continue with</h3>
+  <div class="actions">
+   <button class="secondary" onclick="oauthLogin('google')">GOOGLE</button>
+   <button class="secondary" onclick="oauthLogin('apple')">APPLE</button>
   </div>
-  <div class="grid">
-    <div class="card">
-      <h3>Register with email</h3>
-      <form id="registerForm">
-        <label>Email</label><input id="registerEmail" type="email" required>
-        <label>Password</label><input id="registerPassword" type="password" minlength="8" required>
-        <button>CREATE ACCOUNT</button>
-      </form>
-    </div>
-    <div class="card">
-      <h3>Login with email</h3>
-      <form id="loginForm">
-        <label>Email</label><input id="loginEmail" type="email" required>
-        <label>Password</label><input id="loginPassword" type="password" required>
-        <button>LOGIN</button>
-      </form>
-    </div>
-    <div class="card">
-      <h3>Password reset</h3>
-      <label>Email</label><input id="resetEmail" type="email">
-      <button class="secondary" onclick="resetPassword()">SEND RESET EMAIL</button>
-    </div>
+  <p class="small">Google and Apple sign-in require their providers to be enabled in Supabase. Apple also requires Apple credentials.</p>
+ </div>
+ <div class="grid">
+  <div class="card">
+   <h3>Register with email</h3>
+   <form id="registerForm">
+    <label>Email</label><input id="registerEmail" type="email" required>
+    <label>Password</label><input id="registerPassword" type="password" minlength="8" required>
+    <button>CREATE ACCOUNT</button>
+   </form>
   </div>
   <div class="card">
-    <h3>Account status</h3>
-    <div id="accountStatus">Guest</div>
-    <button id="logoutButton" class="danger hidden" onclick="logout()">LOG OUT</button>
-    <div id="accountMessage"></div>
+   <h3>Login with email</h3>
+   <form id="loginForm">
+    <label>Email</label><input id="loginEmail" type="email" required>
+    <label>Password</label><input id="loginPassword" type="password" required>
+    <button>LOGIN</button>
+   </form>
   </div>
+  <div class="card">
+   <h3>Password reset</h3>
+   <label>Email</label><input id="resetEmail" type="email">
+   <button class="secondary" onclick="resetPassword()">SEND RESET EMAIL</button>
+  </div>
+ </div>
+ <div class="card">
+  <h3>Account status</h3>
+  <div id="accountStatus">Guest</div>
+  <button id="logoutButton" class="danger hidden" onclick="logout()">LOG OUT</button>
+  <div id="accountMessage"></div>
+ </div>
 </section>
 
 <section id="admin" class="page">
-  <div class="hero"><div class="eyebrow">RESTRICTED ACCESS</div><h1>ADMIN HQ</h1><span id="adminStatus" class="pill">Checking…</span></div>
-  <div class="grid">
-    <div class="card">Pending<div class="stat" id="pendingCount">—</div></div>
-    <div class="card">Approved<div class="stat" id="approvedCount">—</div></div>
-    <div class="card">Rejected<div class="stat" id="rejectedCount">—</div></div>
-  </div>
-  <div class="section-title"><h2>Pending submissions</h2><button class="secondary" onclick="loadAdmin()">REFRESH</button></div>
-  <div class="card" id="adminResults">Loading…</div>
-  <div class="section-title"><h2>User moderation</h2></div>
-  <div class="card">
-    <label>User UUID</label><input id="modUser">
-    <label>Action</label><select id="modAction"><option value="warning">Warning</option><option value="ban">Ban record</option><option value="unban">Remove ban record</option></select>
-    <label>Reason</label><textarea id="modReason"></textarea>
-    <button class="danger" onclick="moderateUser()">SAVE MODERATION</button>
-    <div id="modMessage"></div>
-  </div>
-  <div class="card"><h3>Activity log</h3><div id="activityFeed">Loading…</div></div>
+ <div class="hero"><div class="eyebrow">RESTRICTED ACCESS</div><h1>ADMIN HQ</h1><span id="adminStatus" class="pill">Checking…</span></div>
+ <div class="grid">
+  <div class="card">Pending<div class="stat" id="pendingCount">—</div></div>
+  <div class="card">Approved<div class="stat" id="approvedCount">—</div></div>
+  <div class="card">Rejected<div class="stat" id="rejectedCount">—</div></div>
+ </div>
+ <div class="section-title"><h2>Pending submissions</h2><button class="secondary" onclick="loadAdmin()">REFRESH</button></div>
+ <div class="card" id="adminResults">Loading…</div>
+ <div class="section-title"><h2>User moderation</h2></div>
+ <div class="card">
+  <label>User UUID</label><input id="modUser">
+  <label>Action</label><select id="modAction"><option value="warning">Warning</option><option value="ban">Ban record</option><option value="unban">Remove ban record</option></select>
+  <label>Reason</label><textarea id="modReason"></textarea>
+  <button class="danger" onclick="moderateUser()">SAVE MODERATION</button>
+  <div id="modMessage"></div>
+ </div>
+ <div class="card"><h3>Activity log</h3><div id="activityFeed">Loading…</div></div>
 </section>
 
 </main>
