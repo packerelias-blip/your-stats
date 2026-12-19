@@ -135,7 +135,39 @@ a:hover{text-decoration:underline}
 #accountStatus{font-size:13px;color:#f0d5d9;margin:12px 0}
 footer{text-align:center;border-top:1px solid #51232e;padding:27px 15px;color:#a88990;font-size:10px;letter-spacing:1px;background:#18080e;position:relative;z-index:1}
 footer:before{content:"❄ YOUR STATS ❄";display:block;color:#ff6876;font-size:17px;font-weight:1000;margin-bottom:7px;letter-spacing:2px}
-@media(max-width:850px){header{padding:13px 4%}nav{padding:9px 4%;top:65px}main{padding:25px 4% 65px}.hero:after{right:1%;opacity:.7}}
+
+/* ITEM SHOP */
+.shop-toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.shop-sections{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.shop-item{background:linear-gradient(145deg,#35121d,#1d0a11);border:1px solid #63303a;border-radius:12px;overflow:hidden;min-width:0;transition:.2s}
+.shop-item:hover{transform:translateY(-3px);border-color:#ff5265}
+.shop-item-image{height:190px;background:radial-gradient(circle,#63303a,#1b0a11);display:flex;align-items:center;justify-content:center;overflow:hidden}
+.shop-item-image img{width:100%;height:100%;object-fit:contain}
+.shop-item-info{padding:12px}
+.shop-item-name{font-weight:900;font-size:13px;line-height:1.4;min-height:36px}
+.shop-item-rarity{font-size:10px;text-transform:uppercase;letter-spacing:1px;font-weight:900;margin:7px 0}
+.shop-item-price{font-size:16px;font-weight:1000;color:#f4c66a}
+.shop-item-type{font-size:10px;color:#b99ba1;margin-top:5px}
+.rarity-common{color:#c5c5c5}.rarity-uncommon{color:#65db83}.rarity-rare{color:#55aaff}
+.rarity-epic{color:#c47bff}.rarity-legendary{color:#ffad4d}
+.rarity-mythic{color:#ffe36c}.rarity-exotic{color:#45e5d2}
+.shop-section{margin:25px 0}
+.shop-section h3{border-bottom:1px solid #63303a;padding-bottom:10px}
+.shop-meta{color:#b99ba1;font-size:11px;margin:10px 0}
+.rank-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:14px}
+.rank-card{background:linear-gradient(145deg,#421722,#1d0a11);border:1px solid #70303e;border-radius:12px;padding:16px;min-width:0}
+.rank-card h3{margin:0 0 10px;color:#ff8590}
+.rank-name{font-size:20px;font-weight:1000;margin:10px 0;overflow-wrap:anywhere}
+.rank-icon{width:75px;height:75px;object-fit:contain;display:block;margin:8px auto}
+.rank-progress{height:9px;background:#17080e;border:1px solid #63303a;border-radius:20px;overflow:hidden;margin:12px 0}
+.rank-progress span{display:block;height:100%;background:linear-gradient(90deg,#d62843,#f4c66a);border-radius:20px}
+.rank-muted{font-size:11px;color:#b99ba1}
+@media(max-width:850px){
+ header{padding:13px 4%}nav{padding:9px 4%;top:65px}
+ main{padding:25px 4% 65px}.hero:after{right:1%;opacity:.7}
+ .shop-sections{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .rank-grid{grid-template-columns:1fr 1fr}
+}
 @media(max-width:600px){
  header{padding:11px 4%;min-height:63px}.logo{font-size:15px;gap:8px;letter-spacing:1.5px}
  .logo-mark{width:34px;height:34px;font-size:16px}.header-right{gap:7px}
@@ -151,8 +183,16 @@ footer:before{content:"❄ YOUR STATS ❄";display:block;color:#ff6876;font-size
  .stat-box{padding:12px}.stat-box strong{font-size:21px}button{padding:11px 13px;font-size:10px}
  .actions{gap:7px}.mode-tabs{gap:6px}.mode-tabs button{flex:1;padding:10px 7px}
  .mode-picker{grid-template-columns:1fr 1fr;gap:8px}td,th{padding:11px 10px}
+ .shop-sections{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ .shop-item-image{height:145px}.shop-item-info{padding:9px}
+ .shop-item-name{font-size:11px}.shop-item-price{font-size:14px}
+ .rank-grid{grid-template-columns:1fr}
 }
-@media(max-width:370px){.grid{grid-template-columns:1fr}.logo{font-size:13px}#userLabel{max-width:65px}.stat-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:370px){
+ .grid{grid-template-columns:1fr}.logo{font-size:13px}
+ #userLabel{max-width:65px}.stat-grid{grid-template-columns:1fr 1fr}
+ .shop-sections{grid-template-columns:1fr 1fr}
+}
 </style>
 </head>
 
@@ -170,6 +210,7 @@ footer:before{content:"❄ YOUR STATS ❄";display:block;color:#ff6876;font-size
  <button data-page="leaderboard" onclick="showPage('leaderboard')">Leaderboard</button>
  <button data-page="profile" onclick="showPage('profile')">My profile</button>
  <button data-page="stats" onclick="showPage('stats')">Import stats</button>
+ <button data-page="shop" onclick="showPage('shop')">Item Shop</button>
  <button data-page="submit" onclick="showPage('submit')">Submit PR</button>
  <button data-page="community" onclick="showPage('community')">Community</button>
  <button data-page="news" onclick="showPage('news')">News</button>
@@ -187,6 +228,7 @@ footer:before{content:"❄ YOUR STATS ❄";display:block;color:#ff6876;font-size
    <button onclick="showPage('stats')">IMPORT YOUR STATS</button>
    <button class="secondary" onclick="showPage('leaderboard')">LEADERBOARD</button>
    <button class="secondary" onclick="showPage('players')">FIND PLAYERS</button>
+   <button class="secondary" onclick="showPage('shop')">ITEM SHOP</button>
   </div>
  </div>
  <div class="grid">
@@ -244,6 +286,28 @@ footer:before{content:"❄ YOUR STATS ❄";display:block;color:#ff6876;font-size
  <div class="card">
   <div class="section-title"><h3>Ranked statistics & divisions</h3><span class="pill">RANKED</span></div>
   <div id="rankedPreview" class="small">Ranked statistics will appear here when provided by the stats service.</div>
+ </div>
+</section>
+
+<section id="shop" class="page">
+ <div class="hero">
+  <div class="eyebrow">FORTNITE COSMETICS</div>
+  <h1>ITEM <span>SHOP.</span></h1>
+  <p>Browse the current Fortnite Item Shop, including outfits, emotes, pickaxes, bundles and more.</p>
+  <div class="shop-toolbar">
+   <span class="pill" id="shopStatus">Loading shop…</span>
+   <button id="shopRefreshButton" onclick="refreshItemShop(true)">↻ REFRESH SHOP</button>
+  </div>
+  <div class="shop-meta" id="shopUpdated"></div>
+ </div>
+ <div class="card">
+  <div class="section-title" style="margin-top:0"><h2>Today's Item Shop</h2></div>
+  <div id="itemShopSections"><div class="notice">Loading Fortnite Item Shop…</div></div>
+  <div class="notice">
+   Item Shop data provided by
+   <a href="https://itemshop.gg/fortnite" target="_blank" rel="noopener">ItemShop.gg ↗</a>.
+   YOUR STATS is an independent community platform and is not affiliated with Epic Games.
+  </div>
  </div>
 </section>
 
@@ -336,11 +400,18 @@ footer:before{content:"❄ YOUR STATS ❄";display:block;color:#ff6876;font-size
 const SUPABASE_URL="https://tlbbclagtyjwceqyvhtg.supabase.co";
 const SUPABASE_KEY="sb_publishable_4TfLb-2nruQyldRt1ryF0A_it36wyEP";
 const FORTNITE_FUNCTION=SUPABASE_URL+"/functions/v1/Fortnite-player-stats-";
+const ITEM_SHOP_API="https://itemshop.gg/api/v1/shop/fortnite";
+const ITEM_SHOP_CACHE_KEY="yourstats_fortnite_itemshop_v1";
+const ITEM_SHOP_CACHE_TIME=5*60*1000;
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
 let currentUser=null,isAdmin=false,leaderboardMode="combined",lastImported=null;
+let shopLoading=false,shopTimer=null;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const safeUrl=value=>{
+ try{const u=new URL(String(value||""));return u.protocol==="https:"?u.href:""}catch(e){return ""}
+};
 
 function createSnow(){
  const snow=$("snow");if(!snow)return;
@@ -366,7 +437,7 @@ function showPage(id){
  if(id==="admin"&&!isAdmin){alert("Admin access required.");return}
  document.querySelectorAll(".page").forEach(x=>x.classList.toggle("active",x.id===id));
  document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("active",x.dataset.page===id));
- const actions={players:loadPlayers,leaderboard:loadLeaderboard,profile:loadProfile,stats:loadStats,submit:loadSubmissions,community:loadCommunity,admin:loadAdmin};
+ const actions={players:loadPlayers,leaderboard:loadLeaderboard,profile:loadProfile,stats:loadStats,shop:loadItemShop,submit:loadSubmissions,community:loadCommunity,news:loadNews,admin:loadAdmin};
  if(actions[id])Promise.resolve().then(actions[id]).catch(console.error);
  window.scrollTo(0,0);
 }
@@ -459,13 +530,15 @@ async function loadProfile(){
  $("ownProfilePreview").innerHTML=`<h2>${esc(data.epic_username)}</h2><span class="pill">${esc(data.region)} · ${esc(data.platform)}</span><p>${esc(data.bio||"No biography added.")}</p>`;
 }
 
-/* Fortnite Tracker Epic profile URL parser */
+/* Fortnite Tracker URL recognition */
 function parseEpicName(input){
  const value=String(input||"").trim();if(!value)return "";
  if(/^https?:\/\//i.test(value)){
   try{
    const u=new URL(value);
-   if(u.hostname.toLowerCase()!=="fortnitetracker.com"&&!u.hostname.toLowerCase().endsWith(".fortnitetracker.com"))return "";
+   const host=u.hostname.toLowerCase();
+   const validHost=host==="fortnitetracker.com"||host.endsWith(".fortnitetracker.com")||host==="tracker.gg"||host.endsWith(".tracker.gg");
+   if(!validHost)return "";
    const p=u.pathname.split("/").filter(Boolean);
    const i=p.findIndex(x=>x.toLowerCase()==="profile");
    if(i<0||p[i+1]?.toLowerCase()!=="epic"||!p[i+2])return "";
@@ -517,7 +590,7 @@ function modeTable(title,obj){
  </tbody></table></div>`;
 }
 
-/* Display generic API data without assuming undocumented response fields */
+/* Generic API data helper */
 function flattenData(value,prefix="",out=[],depth=0){
  if(depth>5||out.length>80)return out;
  if(value===null||value===undefined)return out;
@@ -538,18 +611,136 @@ function genericDataPanel(data,emptyText){
  if(!rows.length)return `<p class="small">${esc(emptyText)}</p>`;
  return `<div class="table-wrap"><table><thead><tr><th>Statistic</th><th>Value</th></tr></thead><tbody>${rows.map(([k,v])=>`<tr><td>${esc(k)}</td><td>${esc(v)}</td></tr>`).join("")}</tbody></table></div>`;
 }
+
+/* Locate Reload and Ranked data across common response layouts */
 function findReloadData(response,raw){
- const candidates=[response?.reload,response?.reloadStats,response?.data?.reload,response?.data?.reloadStats];
+ const candidates=[
+  response?.reloadStats,response?.reload,response?.data?.reloadStats,
+  response?.data?.reload,response?.stats?.reloadStats,response?.stats?.reload
+ ];
  for(const c of candidates)if(c&&typeof c==="object"&&Object.keys(c).length)return c;
  const found={};
  for(const [k,v] of Object.entries(raw||{}))if(/reload/i.test(k))found[k]=v;
  return found;
 }
 function findRankedData(response){
- const candidates=[response?.ranked,response?.rankedStats,response?.data?.ranked,response?.data?.rankedStats];
+ const candidates=[
+  response?.ranked,response?.rankedStats,response?.data?.ranked,
+  response?.data?.rankedStats,response?.stats?.ranked
+ ];
  for(const c of candidates)if(c&&typeof c==="object"&&Object.keys(c).length)return c;
  return null;
 }
+
+/* Ranked mode parsing and division cards */
+function normalizedKey(value){return String(value||"").toLowerCase().replace(/[^a-z0-9]/g,"")}
+function findValue(obj,keys){
+ if(!obj||typeof obj!=="object")return null;
+ const wanted=keys.map(normalizedKey);
+ for(const [key,value] of Object.entries(obj)){
+  if(wanted.includes(normalizedKey(key))&&value!==null&&value!==undefined&&typeof value!=="object")return value;
+ }
+ return null;
+}
+function rankedModeFromPath(path){
+ const p=normalizedKey(path);
+ if(p.includes("reload"))return "reload";
+ if(p.includes("zerobuild")||p.includes("nobuild")||p.includes("zero"))return "zb";
+ if(p.includes("battleroyale")||p.includes("rankedbr")||p.includes("br"))return "br";
+ return "";
+}
+function collectRankedObjects(value,path="",out=[],depth=0){
+ if(depth>8||!value||typeof value!=="object")return out;
+ if(Array.isArray(value)){
+  value.forEach((v,i)=>collectRankedObjects(v,path+" "+i,out,depth+1));return out;
+ }
+ const rankFields=["rankName","currentRank","rank","divisionName","division","league","tier","rankedTier"];
+ const rankValue=findValue(value,rankFields);
+ const mode=rankedModeFromPath(path+" "+Object.keys(value).join(" "));
+ if(rankValue!==null&&mode){
+  out.push({mode,obj:value,path});
+ }
+ for(const [k,v] of Object.entries(value)){
+  if(v&&typeof v==="object")collectRankedObjects(v,path+" "+k,out,depth+1);
+ }
+ return out;
+}
+function rankedCard(title,item){
+ const o=item.obj;
+ const rank=findValue(o,["rankName","currentRank","divisionName","division","league","tier","rankedTier","rank","name"]);
+ const points=findValue(o,["rankPoints","points","currentPoints","score","rating","rankedRating"]);
+ let progress=findValue(o,["progressPercent","percentage","percent","progress","currentProgress","promotionProgress"]);
+ if(progress!==null){
+  progress=Number(String(progress).replace("%",""));
+  if(progress>0&&progress<=1)progress*=100;
+  progress=Math.max(0,Math.min(100,Number.isFinite(progress)?progress:0));
+ }
+ const image=safeUrl(findValue(o,["imageUrl","iconUrl","largeIcon","smallIcon","image","icon","rankImage"]));
+ const division=rank===null?"Rank information unavailable":String(rank);
+ return `<div class="rank-card">
+  <h3>${title}</h3>
+  ${image?`<img class="rank-icon" src="${esc(image)}" alt="${esc(division)}" loading="lazy">`:""}
+  <div class="rank-name">${esc(division)}</div>
+  ${points!==null?`<div class="small">Rank points: <strong>${esc(fmt(points))}</strong></div>`:""}
+  ${progress!==null?`<div class="rank-progress"><span style="width:${progress}%"></span></div><div class="rank-muted">${progress}% progress</div>`:""}
+  <div class="rank-muted" style="margin-top:9px">Ranked mode</div>
+ </div>`;
+}
+function renderRanked(ranked,rankedError){
+ if(!ranked||typeof ranked!=="object"||!Object.keys(ranked).length){
+  return `<p class="small">${esc(rankedError||"No Ranked statistics were returned by the stats service.")}</p>`;
+ }
+ const objects=collectRankedObjects(ranked);
+ const modes={br:null,zb:null,reload:null};
+ objects.forEach(item=>{if(!modes[item.mode])modes[item.mode]=item});
+ const titles={br:"Ranked Battle Royale",zb:"Ranked Zero Build",reload:"Ranked Reload"};
+ const cards=Object.keys(modes).filter(k=>modes[k]).map(k=>rankedCard(titles[k],modes[k]));
+ if(cards.length){
+  return `<div class="rank-grid">${cards.join("")}</div><details style="margin-top:15px"><summary class="small">View full Ranked API data</summary>${genericDataPanel(ranked,"No Ranked data.")}</details>`;
+ }
+ return `<p class="notice">Ranked data was received, but the service did not provide a recognised division format. The full response is shown below.</p>${genericDataPanel(ranked,"No Ranked data.")}`;
+}
+function renderReload(reload){
+ if(!reload||typeof reload!=="object"||!Object.keys(reload).length)return `<p class="small">No Reload statistics were returned by the stats service.</p>`;
+ const candidates=[];
+ function walk(value,path="",depth=0){
+  if(depth>6||!value||typeof value!=="object")return;
+  if(Array.isArray(value)){value.forEach((v,i)=>walk(v,path+" "+i,depth+1));return}
+  const label=normalizedKey(path+" "+Object.keys(value).join(" "));
+  const looksLikeStats=Object.keys(value).some(k=>/matches|wins|kills|deaths|kd|winrate|score|games/i.test(k));
+  if(looksLikeStats)candidates.push({value,path});
+  Object.entries(value).forEach(([k,v])=>{if(v&&typeof v==="object")walk(v,path+" "+k,depth+1)});
+ }
+ walk(reload);
+ const used=new Set(),cards=[];
+ candidates.forEach(c=>{
+  const path=normalizedKey(c.path);
+  const type=path.includes("zerobuild")||path.includes("nobuild")?"Zero Build":path.includes("build")?"Build":"";
+  if(!type||used.has(type))return;
+  used.add(type);
+  const o=c.value;
+  const matches=findValue(o,["matches","matchesPlayed","games","matchesPlayedTotal"]);
+  const wins=findValue(o,["wins","victories","top1"]);
+  const kills=findValue(o,["kills","eliminations"]);
+  const deaths=findValue(o,["deaths"]);
+  const kd=findValue(o,["kd","kdr","killDeathRatio"]);
+  cards.push(`<div class="rank-card"><h3>Reload ${type}</h3>
+   <div class="stat-grid">
+    <div class="stat-box"><span class="small">Matches</span><strong>${matches===null?"—":fmt(matches)}</strong></div>
+    <div class="stat-box"><span class="small">Wins</span><strong>${wins===null?"—":fmt(wins)}</strong></div>
+    <div class="stat-box"><span class="small">Kills</span><strong>${kills===null?"—":fmt(kills)}</strong></div>
+   </div>${deaths!==null?`<p class="small">Deaths: ${fmt(deaths)}</p>`:""}
+   ${kd!==null?`<p class="small">K/D: ${esc(kd)}</p>`:""}
+  </div>`);
+ });
+ if(cards.length)return `<div class="rank-grid">${cards.join("")}</div><details style="margin-top:15px"><summary class="small">View full Reload API data</summary>${genericDataPanel(reload,"No Reload data.")}</details>`;
+ return genericDataPanel(reload,"No Reload statistics were returned by the stats service.");
+}
+function renderSpecialStats(reload,ranked,rankedError){
+ $("reloadPreview").innerHTML=renderReload(reload);
+ $("rankedPreview").innerHTML=renderRanked(ranked,rankedError);
+}
+
 function renderImport(d,username){
  $("importPreview").innerHTML=`
  <div class="section-title"><h3>${esc(username)}</h3><span class="pill">API DATA</span></div>
@@ -557,12 +748,6 @@ function renderImport(d,username){
  ${modeTable("Battle Royale · Build",d.br)}${modeTable("Zero Build",d.zb)}
  <p class="small">Source: API-Fortnite.com · Retrieved ${new Date().toLocaleString()}</p>
  <button id="saveImportedButton" onclick="saveImportedStats()">SAVE TO MY PROFILE</button>`;
-}
-function renderSpecialStats(reload,ranked,rankedError){
- $("reloadPreview").innerHTML=genericDataPanel(reload,"No Reload statistics were returned by the stats service.");
- $("rankedPreview").innerHTML=ranked&&Object.keys(ranked).length?
- genericDataPanel(ranked,"No Ranked statistics were returned."):
- `<p class="small">${esc(rankedError||"No Ranked statistics were returned by the stats service.")}</p>`;
 }
 async function fetchFortniteStats(){
  if(!currentUser)return note("importMessage","Please log in before importing statistics.");
@@ -728,8 +913,8 @@ async function viewPlayer(id){
   const b={},z={};["solo","duo","trio","squad"].forEach(m=>{b[m]=savedMode(s,m,"br_");z[m]=savedMode(s,m,"zb_")});
   html+=modeTable("Battle Royale · Build",b)+modeTable("Zero Build",z);
   const extra=s.reload_stats||{};
-  html+="<h3>Reload statistics</h3>"+genericDataPanel(extra.reload||{},"No saved Reload statistics.");
-  html+="<h3>Ranked statistics</h3>"+genericDataPanel(extra.ranked||{},"No saved Ranked statistics.");
+  html+="<h3>Reload statistics</h3>"+renderReload(extra.reload||{});
+  html+="<h3>Ranked statistics</h3>"+renderRanked(extra.ranked||{},extra.rankedError);
  }else html+="<p>No lifetime stats imported.</p>";
  $("searchResults").innerHTML=html;
 }
@@ -766,9 +951,113 @@ async function loadNews(){
   const r=await fetch("https://fortnite-api.com/v2/news?language=en");if(!r.ok)throw Error("Provider returned "+r.status);
   const j=await r.json(),items=[...(j.data?.br?.motds||[]),...(j.data?.stw?.motds||[])];
   if(!items.length)throw Error("No news items available.");
-  $("newsFeed").innerHTML=items.slice(0,15).map(x=>`<div class="feed-item"><h3>${esc(x.title)}</h3><p>${esc(x.body||"")}</p>${x.image?`<img src="${esc(x.image)}" style="width:100%;max-height:220px;object-fit:cover;border-radius:9px" alt="">`:""}</div>`).join("");
+  $("newsFeed").innerHTML=items.slice(0,15).map(x=>`<div class="feed-item"><h3>${esc(x.title)}</h3><p>${esc(x.body||"")}</p>${x.image?`<img src="${esc(safeUrl(x.image))}" style="width:100%;max-height:220px;object-fit:cover;border-radius:9px" alt="">`:""}</div>`).join("");
  }catch(e){$("newsFeed").innerHTML=`<div class="notice error">News unavailable: ${esc(e.message)}</div><a href="https://www.fortnite.com/news" target="_blank" rel="noopener">Fortnite news ↗</a>`}
 }
+
+/* ITEM SHOP */
+function getShopData(json){
+ return json?.result?.data||json?.data||json?.result||json;
+}
+function getShopSections(data){
+ if(Array.isArray(data?.sections))return data.sections;
+ if(Array.isArray(data?.items))return [{title:"Today's Items",items:data.items}];
+ if(Array.isArray(data?.entries))return [{title:"Today's Items",items:data.entries}];
+ return [];
+}
+function rarityClass(rarity){
+ const r=normalizedKey(rarity);
+ if(r.includes("mythic"))return "rarity-mythic";
+ if(r.includes("exotic"))return "rarity-exotic";
+ if(r.includes("legendary"))return "rarity-legendary";
+ if(r.includes("epic"))return "rarity-epic";
+ if(r.includes("rare"))return "rarity-rare";
+ if(r.includes("uncommon"))return "rarity-uncommon";
+ return "rarity-common";
+}
+function shopItemCard(item,sectionTitle){
+ const name=item?.name||item?.displayName||item?.title||"Unknown item";
+ const rarity=item?.rarity?.name||item?.rarity||"Fortnite item";
+ const price=item?.price?.label||(item?.price?.amount!=null?fmt(item.price.amount)+" "+(item.price.currency||"V-Bucks"):"Price unavailable");
+ const type=item?.type||item?.displayType||sectionTitle||"Cosmetic";
+ const image=safeUrl(item?.images?.card||item?.images?.render||item?.image||item?.icon||"");
+ const source=safeUrl(item?.sourceUrl||item?.url||"");
+ return `<article class="shop-item">
+  <div class="shop-item-image">${image?`<img src="${esc(image)}" alt="${esc(name)}" loading="lazy" onerror="this.style.display='none'">`:`<span class="small">Image unavailable</span>`}</div>
+  <div class="shop-item-info">
+   <div class="shop-item-name">${esc(name)}</div>
+   <div class="shop-item-rarity ${rarityClass(rarity)}">${esc(rarity)}</div>
+   <div class="shop-item-price">${esc(price)}</div>
+   <div class="shop-item-type">${esc(type)}</div>
+   ${source?`<p class="small"><a href="${esc(source)}" target="_blank" rel="noopener">Item details ↗</a></p>`:""}
+  </div>
+ </article>`;
+}
+function renderItemShop(json){
+ const data=getShopData(json);
+ const sections=getShopSections(data);
+ if(!sections.length)throw Error("The Item Shop API returned an unexpected response format.");
+ let count=0;
+ $("itemShopSections").innerHTML=sections.map(section=>{
+  const items=Array.isArray(section.items)?section.items:[];
+  count+=items.length;
+  if(!items.length)return "";
+  return `<div class="shop-section"><h3>${esc(section.title||"Featured Items")} <span class="pill">${items.length}</span></h3><div class="shop-sections">${items.map(item=>shopItemCard(item,section.title||"Item")).join("")}</div></div>`;
+ }).join("");
+ if(!count)throw Error("No shop items were found in the API response.");
+ const updated=data.updatedAt||json?.updatedAt||data.shopDate||data.date||"";
+ $("shopUpdated").textContent=(updated?"Shop data updated: "+new Date(updated).toLocaleString()+" · ":"")+count+" items shown.";
+ $("shopStatus").textContent="SHOP LOADED · "+count+" ITEMS";
+}
+function readShopCache(){
+ try{
+  const raw=localStorage.getItem(ITEM_SHOP_CACHE_KEY);
+  return raw?JSON.parse(raw):null;
+ }catch(e){return null}
+}
+function writeShopCache(json){
+ try{localStorage.setItem(ITEM_SHOP_CACHE_KEY,JSON.stringify({savedAt:Date.now(),data:json}))}catch(e){}
+}
+async function refreshItemShop(force=false){
+ if(shopLoading)return;
+ const cached=readShopCache();
+ if(!force&&cached?.savedAt&&Date.now()-cached.savedAt<ITEM_SHOP_CACHE_TIME&&cached.data){
+  try{renderItemShop(cached.data);return}catch(e){}
+ }
+ shopLoading=true;
+ const button=$("shopRefreshButton");
+ if(button){button.disabled=true;button.textContent="LOADING…"}
+ $("shopStatus").textContent="UPDATING SHOP…";
+ try{
+  const response=await fetch(ITEM_SHOP_API,{method:"GET",cache:"no-store",headers:{"Accept":"application/json"}});
+  if(!response.ok)throw Error("Item Shop service returned HTTP "+response.status);
+  const json=await response.json();
+  renderItemShop(json);
+  writeShopCache(json);
+ }catch(error){
+  if(cached?.data){
+   try{
+    renderItemShop(cached.data);
+    $("shopStatus").textContent="SHOWING CACHED SHOP";
+    $("shopUpdated").textContent="Live refresh failed: "+error.message;
+   }catch(e){
+    $("itemShopSections").innerHTML=`<div class="notice error">Item Shop unavailable: ${esc(error.message)}. Visit <a href="https://itemshop.gg/fortnite" target="_blank" rel="noopener">ItemShop.gg ↗</a>.</div>`;
+    $("shopStatus").textContent="SHOP UNAVAILABLE";
+   }
+  }else{
+   $("itemShopSections").innerHTML=`<div class="notice error">Could not load the live Item Shop. ${esc(error.message)}<br><br>Open <a href="https://itemshop.gg/fortnite" target="_blank" rel="noopener">ItemShop.gg ↗</a> to view the current shop.</div>`;
+   $("shopStatus").textContent="SHOP UNAVAILABLE";
+  }
+ }finally{
+  shopLoading=false;
+  if(button){button.disabled=false;button.textContent="↻ REFRESH SHOP"}
+ }
+}
+async function loadItemShop(){
+ await refreshItemShop(false);
+}
+
+/* Admin */
 async function loadAdmin(){
  if(!isAdmin){$("adminStatus").textContent="ACCESS DENIED";return}
  $("adminStatus").textContent="ADMIN VERIFIED";
@@ -776,7 +1065,7 @@ async function loadAdmin(){
  if(error){$("adminResults").textContent=error.message;return}
  const rows=data||[],pending=rows.filter(x=>x.status==="pending");
  $("pendingCount").textContent=pending.length;$("approvedCount").textContent=rows.filter(x=>x.status==="approved").length;$("rejectedCount").textContent=rows.filter(x=>x.status==="rejected").length;
- $("adminResults").innerHTML=pending.length?pending.map(r=>`<div class="feed-item"><h3>${esc(r.epic_username)} · ${esc(r.event_name)}</h3><p>Placement #${esc(r.placement)} · ${esc(r.pr_claimed)} PR · ${esc(r.region)}</p><a href="${esc(r.evidence_url)}" target="_blank" rel="noopener">OPEN PROOF ↗</a><div class="actions"><button onclick="review('${esc(r.id)}','approve')">APPROVE</button><button class="danger" onclick="review('${esc(r.id)}','reject')">REJECT</button></div></div>`).join(""):"No pending submissions.";
+ $("adminResults").innerHTML=pending.length?pending.map(r=>`<div class="feed-item"><h3>${esc(r.epic_username)} · ${esc(r.event_name)}</h3><p>Placement #${esc(r.placement)} · ${esc(r.pr_claimed)} PR · ${esc(r.region)}</p><a href="${esc(safeUrl(r.evidence_url))}" target="_blank" rel="noopener">OPEN PROOF ↗</a><div class="actions"><button onclick="review('${esc(r.id)}','approve')">APPROVE</button><button class="danger" onclick="review('${esc(r.id)}','reject')">REJECT</button></div></div>`).join(""):"No pending submissions.";
  await loadActivity();
 }
 async function review(id,decision){
@@ -798,8 +1087,11 @@ async function loadActivity(){
  $("activityFeed").innerHTML=data?.length?data.map(a=>`<div class="feed-item"><strong>${esc(a.action)}</strong><p class="small">User: ${esc(a.user_id||"Unknown")} · ${esc(JSON.stringify(a.details||{}))}</p><span class="small">${a.created_at?new Date(a.created_at).toLocaleString():""}</span></div>`).join(""):"No activity yet.";
 }
 
+/* Start the website */
 loadNews();
 refresh();
+loadItemShop();
+shopTimer=setInterval(()=>refreshItemShop(false),ITEM_SHOP_CACHE_TIME);
 </script>
 </body>
 </html>
