@@ -5,7 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#080b12">
-<title>YOUR STATS | Competitive Hub</title>
+<title>YOUR STATS | Fortnite Competitive Hub</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 :root{--bg:#080b12;--panel:#111827;--panel2:#182337;--line:#28364d;--blue:#56a9ff;--cyan:#50e3dc;--text:#f5f7fc;--muted:#91a0b6;--green:#4cdaa0;--red:#ff6478}
@@ -59,6 +59,8 @@ th{color:var(--muted);font-size:11px}
 .mode-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
 .mode-card{background:#0c1422;border:1px solid var(--line);border-radius:10px;padding:14px}
 .mode-card h3{margin:0 0 12px}
+.mode-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:15px 0}
+.mode-tabs button.selected{background:var(--blue);color:#07111e}
 footer{text-align:center;border-top:1px solid var(--line);padding:25px;color:var(--muted);font-size:12px}
 a{color:var(--cyan)}
 @media(max-width:700px){.grid{grid-template-columns:1fr 1fr}.form-grid,.mode-grid{grid-template-columns:1fr}main{padding:22px 4%}.hero{padding:22px}header{padding:0 4%}}
@@ -75,7 +77,7 @@ a{color:var(--cyan)}
  <button data-page="players" onclick="showPage('players')">Players</button>
  <button data-page="leaderboard" onclick="showPage('leaderboard')">Leaderboard</button>
  <button data-page="profile" onclick="showPage('profile')">My profile</button>
- <button data-page="stats" onclick="showPage('stats')">Upload stats</button>
+ <button data-page="stats" onclick="showPage('stats')">Import stats</button>
  <button data-page="submit" onclick="showPage('submit')">Submit PR</button>
  <button data-page="community" onclick="showPage('community')">Community</button>
  <button data-page="news" onclick="showPage('news')">News</button>
@@ -88,9 +90,9 @@ a{color:var(--cyan)}
  <div class="hero">
   <div class="eyebrow">FORTNITE COMPETITIVE PLATFORM</div>
   <h1>YOUR STATS.<br><span style="color:var(--blue)">YOUR GAME.</span></h1>
-  <p>Create your player profile. Upload your lifetime statistics. Track your competitive progress.</p>
+  <p>Search Fortnite players, import lifetime statistics and track competitive progress.</p>
   <div class="actions">
-   <button onclick="showPage('stats')">UPLOAD YOUR STATS</button>
+   <button onclick="showPage('stats')">IMPORT YOUR STATS</button>
    <button class="secondary" onclick="showPage('leaderboard')">LEADERBOARD</button>
    <button class="secondary" onclick="showPage('players')">FIND PLAYERS</button>
   </div>
@@ -122,40 +124,30 @@ a{color:var(--cyan)}
 </section>
 
 <section id="stats" class="page">
- <div class="section-title"><h2>Lifetime statistics</h2></div>
+ <div class="section-title"><h2>Import Fortnite statistics</h2></div>
  <div class="card">
-  <div class="notice">Statistics are player-submitted. YOUR STATS does not automatically verify them with Epic Games. Add your source link when available.</div>
-  <div class="notice">
-   **Xset SNX Tracker import**
-   <p>These are the figures you supplied from Fortnite Tracker. Importing them saves them to the currently logged-in account.</p>
-   <button type="button" class="secondary" onclick="prefillXset()">LOAD XSET SNX FIGURES</button>
-   <a href="https://fortnitetracker.com/fortnite/profile/epic/Xset%20SNX/matchmaking/overview" target="_blank" rel="noopener">Open supplied Tracker profile ↗</a>
+  <div class="notice">Search by Epic username or paste a Fortnite Tracker profile URL. The importer retrieves statistics from API-Fortnite.com. You must be logged in to import statistics to your profile.</div>
+  <label>Epic username or Fortnite Tracker profile URL</label>
+  <input id="importName" placeholder="Epic username or https://fortnitetracker.com/fortnite/profile/epic/...">
+  <div class="actions">
+   <button id="searchImportButton" onclick="fetchFortniteStats()">SEARCH PLAYER</button>
   </div>
-  <form id="statsForm">
-   <label>Epic username</label><input id="statsEpic" required maxlength="40">
-   <div class="form-grid">
-    <div><label>Total matches</label><input id="totalMatches" type="number" min="0" required></div>
-    <div><label>Total wins</label><input id="totalWins" type="number" min="0" required></div>
-    <div><label>Total eliminations</label><input id="totalKills" type="number" min="0" required></div>
-    <div><label>Playtime (hours)</label><input id="playTime" type="number" min="0" step=".1" value="0"></div>
-    <div><label>Top 3 / 5 / 10</label><input id="top_3_5_10" type="number" min="0" value="0"></div>
-    <div><label>Top 6 / 12 / 25</label><input id="top_6_12_25" type="number" min="0" value="0"></div>
-   </div>
-   <div class="section-title"><h3>Mode statistics</h3></div>
-   <div class="mode-grid" id="modeInputs"></div>
-   <label>Stats source</label>
-   <select id="statsSource"><option value="player_submitted">Player submitted</option><option value="Fortnite Tracker (user-provided)">Fortnite Tracker (user-provided)</option><option value="Other source (user-provided)">Other source (user-provided)</option></select>
-   <label>Source URL</label><input id="statsSourceUrl" type="url" placeholder="https://">
-   <button type="submit" id="statsSave">SAVE LIFETIME STATS</button>
-   <div id="statsMessage"></div>
-  </form>
+  <div id="importMessage"></div>
+  <div id="importPreview"></div>
  </div>
- <div class="card"><h3>Your current statistics</h3><div id="statsPreview" class="muted">No statistics loaded yet.</div></div>
+ <div class="card">
+  <h3>Your saved statistics</h3>
+  <div id="statsPreview" class="muted">No statistics loaded yet.</div>
+ </div>
 </section>
 
 <section id="players" class="page">
  <div class="section-title"><h2>Find players</h2></div>
- <div class="card"><label>Search Epic username</label><input id="searchName" placeholder="Enter Epic username"><button onclick="searchPlayers()">SEARCH</button></div>
+ <div class="card">
+  <label>Search YOUR STATS profiles</label>
+  <input id="searchName" placeholder="Enter Epic username">
+  <button onclick="searchPlayers()">SEARCH PROFILES</button>
+ </div>
  <div id="searchResults" class="card muted">Search for a player.</div>
  <div class="section-title"><h2>All registered players</h2><button class="secondary" onclick="loadPlayers()">REFRESH</button></div>
  <div class="card" id="allPlayers">Loading…</div>
@@ -163,8 +155,15 @@ a{color:var(--cyan)}
 
 <section id="leaderboard" class="page">
  <div class="section-title"><h2>Lifetime leaderboard</h2><button class="secondary" onclick="loadLeaderboard()">REFRESH</button></div>
- <div class="card"><div class="table-wrap"><table><thead><tr><th>#</th><th>Player</th><th>Matches</th><th>Wins</th><th>Kills</th><th>K/D</th><th>Win rate</th></tr></thead><tbody id="leaderboardBody"><tr><td colspan="7">Loading…</td></tr></tbody></table></div></div>
- <p class="small">Rankings use player-submitted lifetime statistics. Figures are not automatically verified by Epic Games.</p>
+ <div class="card">
+  <div class="mode-tabs">
+   <button class="selected" id="lbCombined" onclick="setLeaderboardMode('combined')">Combined</button>
+   <button class="secondary" id="lbBR" onclick="setLeaderboardMode('br')">Battle Royale</button>
+   <button class="secondary" id="lbZB" onclick="setLeaderboardMode('zb')">Zero Build</button>
+  </div>
+  <div class="table-wrap"><table><thead><tr><th>#</th><th>Player</th><th>Matches</th><th>Wins</th><th>Kills</th><th>K/D</th><th>Win rate</th></tr></thead><tbody id="leaderboardBody"><tr><td colspan="7">Loading…</td></tr></tbody></table></div>
+ </div>
+ <p class="small">Statistics are provided by API-Fortnite.com. Figures may depend on the data available from Epic Games.</p>
 </section>
 
 <section id="submit" class="page">
@@ -213,7 +212,7 @@ a{color:var(--cyan)}
    <button class="secondary" onclick="oauthLogin('apple')">APPLE</button>
    <button class="secondary" onclick="epicLogin()">EPIC GAMES</button>
   </div>
-  <p class="small">Google and Apple require provider setup in Supabase. Epic Games requires a supported OAuth integration and provider configuration.</p>
+  <p class="small">Google and Apple require provider setup in Supabase. Epic Games requires a separate supported OAuth integration.</p>
  </div>
  <div class="grid">
   <div class="card">
@@ -269,28 +268,15 @@ a{color:var(--cyan)}
 <script>
 const SUPABASE_URL="https://tlbbclagtyjwceqyvhtg.supabase.co";
 const SUPABASE_KEY="sb_publishable_4TfLb-2nruQyldRt1ryF0A_it36wyEP";
+const FORTNITE_FUNCTION=SUPABASE_URL+"/functions/v1/Fortnite-player-stats-";
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
-const TRACKER_URL="https://fortnitetracker.com/fortnite/profile/epic/Xset%20SNX/matchmaking/overview";
-let currentUser=null,isAdmin=false;
+let currentUser=null,isAdmin=false,leaderboardMode="combined",lastImported=null;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const note=(id,s,ok=false)=>$(id).innerHTML='<div class="notice '+(ok?'success':'error')+'">'+esc(s)+'</div>';
-const number=id=>Number($(id).value||0);
-const modeFields={
- solo:["solo_matches","solo_wins","solo_kills","solo_kd","solo_win_rate","solo_tracker_rating"],
- duo:["duo_matches","duo_wins","duo_kills","duo_kd","duo_win_rate","duo_tracker_rating"],
- trio:["trio_matches","trio_wins","trio_kills","trio_kd","trio_win_rate","trio_tracker_rating"],
- squad:["squad_matches","squad_wins","squad_kills","squad_kd","squad_win_rate","squad_tracker_rating"],
- ltm:["ltm_matches","ltm_wins","ltm_kills","ltm_kd","ltm_win_rate"]
-};
-const labels=["Matches","Wins","Kills","K/D","Win rate %","Tracker rating"];
-function buildModeInputs(){
- $("modeInputs").innerHTML=Object.entries(modeFields).map(([mode,fields])=>`
-  <div class="mode-card"><h3>${mode.toUpperCase()}</h3>
-   ${fields.map((f,i)=>`<label>${labels[i]}</label><input id="${f}" type="number" min="0" step="${i===3||i===4?".01":"1"}" value="0">`).join("")}
-  </div>`).join("");
-}
-buildModeInputs();
+const val=(obj,key)=>Number(obj?.[key]||0);
+const round=(n,d=2)=>Number(Number(n||0).toFixed(d));
+const fmt=n=>Number(n||0).toLocaleString("en-US");
 
 function showPage(id){
  if(id==="admin"&&!isAdmin){alert("Admin access required.");return}
@@ -335,7 +321,7 @@ async function oauthLogin(provider){
  if(error)note("accountMessage",error.message);
 }
 function epicLogin(){
- note("accountMessage","Epic Games sign-in is not enabled yet. Epic OAuth must first be configured through a supported authentication provider. The button will not pretend to sign you in.",false);
+ note("accountMessage","Epic Games sign-in is not enabled yet. Epic OAuth must be configured separately.",false);
 }
 $("registerForm").onsubmit=async e=>{
  e.preventDefault();
@@ -373,7 +359,7 @@ async function loadHome(){
  $("totalPlayers").textContent=profiles?.length??"—";
  $("totalResults").textContent=resultError?"—":results.length;
  const {data,error}=await db.from("player_stats").select("epic_username,total_matches,total_wins,total_kills").order("total_wins",{ascending:false}).limit(5);
- $("homePlayers").innerHTML=error?"Could not load players: "+esc(error.message):data?.length?data.map((p,i)=>`<div class="feed-item"><strong>#${i+1} ${esc(p.epic_username)}</strong><p class="small">${p.total_matches} matches · ${p.total_wins} wins · ${p.total_kills} eliminations</p></div>`).join(""):"No player stats uploaded yet.";
+ $("homePlayers").innerHTML=error?"Could not load players: "+esc(error.message):data?.length?data.map((p,i)=>`<div class="feed-item"><strong>#${i+1} ${esc(p.epic_username)}</strong><p class="small">${fmt(p.total_matches)} matches · ${fmt(p.total_wins)} wins · ${fmt(p.total_kills)} eliminations</p></div>`).join(""):"No player stats uploaded yet.";
 }
 
 $("profileForm").onsubmit=async e=>{
@@ -399,80 +385,226 @@ async function loadProfile(){
  $("ownProfilePreview").innerHTML=`<div class="profile-heading"><div class="avatar">${esc((data.epic_username||"?").slice(0,1).toUpperCase())}</div><div><h2>${esc(data.epic_username)}</h2><span class="pill">${esc(data.region)} · ${esc(data.platform)}</span></div></div><p class="muted">${esc(data.bio||"No biography added.")}</p>`;
 }
 
-function prefillXset(){
- const v={
-  statsEpic:"Xset SNX",totalMatches:5641,totalWins:319,totalKills:11097,
-  playTime:784.6,top_3_5_10:1263,top_6_12_25:2391,
-  solo_matches:586,solo_wins:23,solo_kills:841,solo_kd:1.49,solo_win_rate:3.9,solo_tracker_rating:1215,
-  duo_matches:3238,duo_wins:165,duo_kills:6540,duo_kd:2.13,duo_win_rate:5.1,duo_tracker_rating:1326,
-  trio_matches:757,trio_wins:53,trio_kills:1345,trio_kd:1.91,trio_win_rate:7, trio_tracker_rating:0,
-  squad_matches:1060,squad_wins:78,squad_kills:2371,squad_kd:2.41,squad_win_rate:7.4,squad_tracker_rating:1217,
-  ltm_matches:144,ltm_wins:2,ltm_kills:454,ltm_kd:3.20,ltm_win_rate:1.4
- };
- Object.entries(v).forEach(([id,value])=>{if($(id))$(id).value=value});
- $("statsSource").value="Fortnite Tracker (user-provided)";
- $("statsSourceUrl").value=TRACKER_URL;
- note("statsMessage","Xset SNX figures loaded into the form. Review them and press Save Lifetime Stats to import.",true);
+/* Fortnite Tracker URL or Epic username parser */
+function parseEpicName(input){
+ let value=input.trim();
+ if(!value)return "";
+ try{
+  if(value.includes("fortnitetracker.com")){
+   const u=new URL(value);
+   const parts=u.pathname.split("/").filter(Boolean);
+   const profileIndex=parts.findIndex(x=>x.toLowerCase()==="profile");
+   if(profileIndex>=0&&parts[profileIndex+2])return decodeURIComponent(parts[profileIndex+2]);
+  }
+ }catch(e){}
+ return value;
 }
-$("statsForm").onsubmit=async e=>{
- e.preventDefault();
- if(!currentUser)return note("statsMessage","Log in before uploading stats.");
- const epic=$("statsEpic").value.trim();
- const matches=number("totalMatches"),wins=number("totalWins"),kills=number("totalKills");
- if(wins>matches)return note("statsMessage","Total wins cannot exceed total matches.");
- for(const [mode,fields] of Object.entries(modeFields)){
-  const m=number(fields[0]),w=number(fields[1]);
-  if(w>m)return note("statsMessage",mode.toUpperCase()+" wins cannot exceed matches.");
+
+/* API fields use the current lifetime playlist identifiers.
+   BR fields are Build; nobuildbr fields are Zero Build. */
+function extractMode(raw,prefix,mode){
+ const suffix=mode==="trio"?"trio":mode;
+ const key=prefix+"_"+suffix;
+ return {
+  matches:val(raw,"br_matchesplayed_keyboardmouse_m0_playlist_"+key),
+  wins:val(raw,"br_placetop1_keyboardmouse_m0_playlist_"+key),
+  kills:val(raw,"br_kills_keyboardmouse_m0_playlist_"+key),
+  minutes:val(raw,"br_minutesplayed_keyboardmouse_m0_playlist_"+key)
+ };
+}
+function extractStats(response){
+ const raw=response?.stats?.stats;
+ if(!raw||typeof raw!=="object")throw Error("The API response did not contain a stats object.");
+ const modes=["solo","duo","trio","squad"];
+ const br={},zb={};
+ modes.forEach(mode=>{
+  br[mode]=extractMode(raw,"default",mode);
+  zb[mode]=extractMode(raw,"nobuildbr",mode);
+ });
+ // The trio and squad API keys are named "trios" and "squad" in some playlists.
+ // Use the known current API identifiers when the exact field is available.
+ br.trio.matches=val(raw,"br_matchesplayed_keyboardmouse_m0_playlist_trios");
+ br.trio.wins=val(raw,"br_placetop1_keyboardmouse_m0_playlist_trios");
+ br.trio.kills=val(raw,"br_kills_keyboardmouse_m0_playlist_trios");
+ br.trio.minutes=val(raw,"br_minutesplayed_keyboardmouse_m0_playlist_trios");
+ zb.trio.matches=val(raw,"br_matchesplayed_keyboardmouse_m0_playlist_nobuildbr_trio");
+ zb.trio.wins=val(raw,"br_placetop1_keyboardmouse_m0_playlist_nobuildbr_trio");
+ zb.trio.kills=val(raw,"br_kills_keyboardmouse_m0_playlist_nobuildbr_trio");
+ zb.trio.minutes=val(raw,"br_minutesplayed_keyboardmouse_m0_playlist_nobuildbr_trio");
+ const sum=o=>modes.reduce((n,m)=>n+o[m].matches,0);
+ const sumWins=o=>modes.reduce((n,m)=>n+o[m].wins,0);
+ const sumKills=o=>modes.reduce((n,m)=>n+o[m].kills,0);
+ const totalMatches=sum(br)+sum(zb),totalWins=sumWins(br)+sumWins(zb),totalKills=sumKills(br)+sumKills(zb);
+ const minutesBR=modes.reduce((n,m)=>n+br[m].minutes,0);
+ const minutesZB=modes.reduce((n,m)=>n+zb[m].minutes,0);
+ return {br,zb,totalMatches,totalWins,totalKills,playHours:round((minutesBR+minutesZB)/60)};
+}
+function statCards(data){
+ return `<div class="stat-grid">${[
+  ["Matches",data.totalMatches],["Wins",data.totalWins],["Kills",data.totalKills],
+  ["K/D",round(data.totalKills/Math.max(data.totalMatches-data.totalWins,1))],
+  ["Win rate",round(data.totalWins/Math.max(data.totalMatches,1)*100)+"%"],
+  ["Playtime",data.playHours+"h"]
+ ].map(([k,v])=>`<div class="stat-box"><span class="small">${k}</span><strong>${fmt(v)}</strong></div>`).join("")}</div>`;
+}
+function modeTable(title,obj){
+ return `<h3>${title}</h3><div class="table-wrap"><table><thead><tr><th>Mode</th><th>Matches</th><th>Wins</th><th>Kills</th><th>K/D</th><th>Win rate</th></tr></thead><tbody>`+
+ ["solo","duo","trio","squad"].map(m=>{
+  const x=obj[m],kd=round(x.kills/Math.max(x.matches-x.wins,1)),wr=round(x.wins/Math.max(x.matches,1)*100);
+  return `<tr><td>${m.toUpperCase()}</td><td>${fmt(x.matches)}</td><td>${fmt(x.wins)}</td><td>${fmt(x.kills)}</td><td>${kd}</td><td>${wr}%</td></tr>`;
+ }).join("")+"</tbody></table></div>";
+}
+function renderImport(data,username){
+ $("importPreview").innerHTML=`
+  <div class="section-title"><h3>${esc(username)}</h3><span class="pill">API DATA</span></div>
+  ${statCards(data)}
+  ${modeTable("Battle Royale · Build",data.br)}
+  ${modeTable("Zero Build",data.zb)}
+  <p class="small">Source: API-Fortnite.com · Retrieved ${new Date().toLocaleString()}</p>
+  <button id="saveImportedButton" onclick="saveImportedStats()">SAVE TO MY PROFILE</button>`;
+}
+
+async function fetchFortniteStats(){
+ if(!currentUser)return note("importMessage","Please log in before importing statistics.");
+ const username=parseEpicName($("importName").value);
+ if(!username||username.length>64)return note("importMessage","Enter a valid Epic username or Fortnite Tracker profile URL.");
+ $("searchImportButton").disabled=true;
+ $("searchImportButton").textContent="SEARCHING…";
+ $("importPreview").innerHTML="";
+ note("importMessage","Looking up player and retrieving statistics…",true);
+ try{
+  const {data:sessionData}=await db.auth.getSession();
+  const token=sessionData.session?.access_token;
+  if(!token)throw Error("Your login session has expired. Please log in again.");
+  const response=await fetch(FORTNITE_FUNCTION,{
+   method:"POST",
+   headers:{
+    "Content-Type":"application/json",
+    "apikey":SUPABASE_KEY,
+    "Authorization":"Bearer "+token
+   },
+   body:JSON.stringify({username})
+  });
+  const result=await response.json();
+  if(!response.ok||!result.success)throw Error(result.error||result.message||"Player lookup failed. HTTP "+response.status);
+  const data=extractStats(result);
+  lastImported={username:result.player?.username||username,accountId:result.player?.accountId||"",data,fetchedAt:result.fetchedAt||new Date().toISOString()};
+  renderImport(data,lastImported.username);
+  note("importMessage","Player found. Review the statistics and save them to your profile.",true);
+ }catch(error){
+  note("importMessage",error.message||"Could not retrieve player statistics.");
+ }finally{
+  $("searchImportButton").disabled=false;
+  $("searchImportButton").textContent="SEARCH PLAYER";
  }
+}
+
+async function saveImportedStats(){
+ if(!currentUser)return note("importMessage","Log in first.");
+ if(!lastImported)return note("importMessage","Search for a player first.");
+ const {username,accountId,data,fetchedAt}=lastImported;
  const record={
-  user_id:currentUser.id,epic_username:epic,total_matches:matches,total_wins:wins,total_kills:kills,
-  win_rate:matches?Number((wins/matches*100).toFixed(2)):0,
-  kd_ratio:Number((kills/Math.max(matches-wins,1)).toFixed(2)),
-  play_time_hours:number("playTime"),
-  top_3_5_10:number("top_3_5_10"),top_6_12_25:number("top_6_12_25"),
-  stats_source:$("statsSource").value,
-  stats_source_url:$("statsSourceUrl").value.trim()||null,
+  user_id:currentUser.id,
+  epic_username:username,
+  total_matches:data.totalMatches,
+  total_wins:data.totalWins,
+  total_kills:data.totalKills,
+  win_rate:round(data.totalWins/Math.max(data.totalMatches,1)*100),
+  kd_ratio:round(data.totalKills/Math.max(data.totalMatches-data.totalWins,1)),
+  play_time_hours:data.playHours,
+  stats_source:"API-Fortnite.com",
+  stats_source_url:"https://www.api-fortnite.com/",
+  api_account_id:accountId,
+  api_fetched_at:fetchedAt,
   stats_updated_at:new Date().toISOString()
  };
- Object.values(modeFields).forEach(f=>{
-  f.forEach(field=>record[field]=number(field));
+ ["solo","duo","trio","squad"].forEach(mode=>{
+  const b=data.br[mode],z=data.zb[mode];
+  record["br_"+mode+"_matches"]=b.matches;
+  record["br_"+mode+"_wins"]=b.wins;
+  record["br_"+mode+"_kills"]=b.kills;
+  record["zb_"+mode+"_matches"]=z.matches;
+  record["zb_"+mode+"_wins"]=z.wins;
+  record["zb_"+mode+"_kills"]=z.kills;
+  // Existing mode fields retain Build values for compatibility.
+  record[mode+"_matches"]=b.matches;
+  record[mode+"_wins"]=b.wins;
+  record[mode+"_kills"]=b.kills;
+  record[mode+"_kd"]=round(b.kills/Math.max(b.matches-b.wins,1));
+  record[mode+"_win_rate"]=round(b.wins/Math.max(b.matches,1)*100);
  });
- $("statsSave").disabled=true;
+ const button=$("saveImportedButton");
+ if(button){button.disabled=true;button.textContent="SAVING…"}
  const {error}=await db.from("player_stats").upsert(record,{onConflict:"user_id"});
- $("statsSave").disabled=false;
- if(error)return note("statsMessage",error.message);
- // Create/update the public profile automatically after stats save.
+ if(error){
+  if(button){button.disabled=false;button.textContent="SAVE TO MY PROFILE"}
+  return note("importMessage",error.message);
+ }
  const {data:existingProfile}=await db.from("player_profiles").select("user_id").eq("user_id",currentUser.id).maybeSingle();
  let profileError;
  if(existingProfile){
-  const result=await db.from("player_profiles").update({epic_username:epic,updated_at:new Date().toISOString()}).eq("user_id",currentUser.id);
-  profileError=result.error;
+  const r=await db.from("player_profiles").update({epic_username:username,updated_at:new Date().toISOString()}).eq("user_id",currentUser.id);
+  profileError=r.error;
  }else{
-  const result=await db.from("player_profiles").insert({user_id:currentUser.id,epic_username:epic,platform:"PC",region:"EU",bio:""});
-  profileError=result.error;
+  const r=await db.from("player_profiles").insert({user_id:currentUser.id,epic_username:username,platform:"PC",region:"EU",bio:""});
+  profileError=r.error;
  }
- await logActivity("stats_uploaded",{epic_username:epic,source:record.stats_source});
- note("statsMessage",profileError?"Stats saved, but profile creation failed: "+profileError.message:"Lifetime statistics and public profile successfully saved.",true);
+ await logActivity("fortnite_stats_imported",{epic_username:username,source:"API-Fortnite.com"});
+ note("importMessage",profileError?"Statistics saved, but profile update failed: "+profileError.message:"Fortnite statistics successfully imported and saved to your profile.",!profileError);
  loadStats();loadLeaderboard();loadHome();
-};
+ if(button){button.disabled=false;button.textContent="SAVED"}
+}
+
 async function loadStats(){
- if(!currentUser){$("statsPreview").textContent="Log in to view your stats.";return}
+ if(!currentUser){$("statsPreview").textContent="Log in to view your imported stats.";return}
  const {data,error}=await db.from("player_stats").select("*").eq("user_id",currentUser.id).maybeSingle();
  if(error){$("statsPreview").textContent=error.message;return}
- if(!data){$("statsPreview").textContent="No stats uploaded yet.";return}
- const basic={statsEpic:data.epic_username,totalMatches:data.total_matches,totalWins:data.total_wins,totalKills:data.total_kills,playTime:data.play_time_hours,top_3_5_10:data.top_3_5_10,top_6_12_25:data.top_6_12_25};
- Object.entries(basic).forEach(([id,v])=>{if($(id))$(id).value=v??0});
- $("statsSource").value=data.stats_source||"player_submitted";
- $("statsSourceUrl").value=data.stats_source_url||"";
- Object.values(modeFields).forEach(fields=>fields.forEach(field=>{if($(field))$(field).value=data[field]??0}));
- const stats=[["Matches",data.total_matches],["Wins",data.total_wins],["Kills",data.total_kills],["K/D",data.kd_ratio],["Win rate",data.win_rate+"%"],["Playtime",data.play_time_hours+"h"]];
- $("statsPreview").innerHTML=`<div class="stat-grid">${stats.map(([k,v])=>`<div class="stat-box"><span class="small">${k}</span><strong>${esc(v)}</strong></div>`).join("")}</div><p class="small">Source: ${esc(data.stats_source||"Player submitted")}</p>${data.stats_source_url?`<a href="${esc(data.stats_source_url)}" target="_blank" rel="noopener">View source ↗</a>`:""}<p class="small">Last updated: ${data.stats_updated_at?new Date(data.stats_updated_at).toLocaleString():"Unknown"}</p>`;
+ if(!data){$("statsPreview").textContent="No statistics imported yet.";return}
+ const modes={};
+ ["solo","duo","trio","squad"].forEach(m=>{
+  modes[m]={matches:data["br_"+m+"_matches"]??data[m+"_matches"]??0,wins:data["br_"+m+"_wins"]??data[m+"_wins"]??0,kills:data["br_"+m+"_kills"]??data[m+"_kills"]??0};
+ });
+ const zb={};
+ ["solo","duo","trio","squad"].forEach(m=>{
+  zb[m]={matches:data["zb_"+m+"_matches"]||0,wins:data["zb_"+m+"_wins"]||0,kills:data["zb_"+m+"_kills"]||0};
+ });
+ $("statsPreview").innerHTML=`
+  <h3>${esc(data.epic_username)}</h3>
+  ${statCards({totalMatches:data.total_matches,totalWins:data.total_wins,totalKills:data.total_kills,playHours:data.play_time_hours||0})}
+  ${modeTable("Battle Royale · Build",modes)}
+  ${modeTable("Zero Build",zb)}
+  <p class="small">Source: ${esc(data.stats_source||"Unknown")}</p>
+  <p class="small">Last imported: ${data.api_fetched_at?new Date(data.api_fetched_at).toLocaleString():"Not available"}</p>`;
 }
+
 async function loadLeaderboard(){
- const {data,error}=await db.from("player_stats").select("*").order("total_wins",{ascending:false}).order("total_kills",{ascending:false}).limit(100);
+ const {data,error}=await db.from("player_stats").select("*").order("total_wins",{ascending:false}).limit(100);
  if(error){$("leaderboardBody").innerHTML=`<tr><td colspan="7">${esc(error.message)}</td></tr>`;return}
- $("leaderboardBody").innerHTML=data?.length?data.map((p,i)=>`<tr><td>${i+1}</td><td><strong>${esc(p.epic_username)}</strong></td><td>${p.total_matches}</td><td>${p.total_wins}</td><td>${p.total_kills}</td><td>${p.kd_ratio}</td><td>${p.win_rate}%</td></tr>`).join(""):'<tr><td colspan="7">No player statistics uploaded yet.</td></tr>';
+ const rows=(data||[]).map(p=>{
+  let matches=Number(p.total_matches||0),wins=Number(p.total_wins||0),kills=Number(p.total_kills||0);
+  if(leaderboardMode==="br"||leaderboardMode==="zb"){
+   const prefix=leaderboardMode==="br"?"br_":"zb_";
+   matches=0;wins=0;kills=0;
+   ["solo","duo","trio","squad"].forEach(m=>{
+    matches+=Number(p[prefix+m+"_matches"]||0);
+    wins+=Number(p[prefix+m+"_wins"]||0);
+    kills+=Number(p[prefix+m+"_kills"]||0);
+   });
+  }
+  return {...p,_matches:matches,_wins:wins,_kills:kills,_kd:round(kills/Math.max(matches-wins,1)),_wr:round(wins/Math.max(matches,1)*100)};
+ }).sort((a,b)=>b._wins-a._wins||b._kills-a._kills);
+ $("leaderboardBody").innerHTML=rows.length?rows.map((p,i)=>`<tr><td>${i+1}</td><td><strong>${esc(p.epic_username)}</strong></td><td>${fmt(p._matches)}</td><td>${fmt(p._wins)}</td><td>${fmt(p._kills)}</td><td>${p._kd}</td><td>${p._wr}%</td></tr>`).join(""):'<tr><td colspan="7">No player statistics uploaded yet.</td></tr>';
 }
+function setLeaderboardMode(mode){
+ leaderboardMode=mode;
+ ["Combined","BR","ZB"].forEach(k=>{
+  const id=k==="Combined"?"lbCombined":k==="BR"?"lbBR":"lbZB";
+  $(id).classList.toggle("selected",mode===({Combined:"combined",BR:"br",ZB:"zb"}[k]));
+  $(id).classList.toggle("secondary",mode!==({Combined:"combined",BR:"br",ZB:"zb"}[k]));
+ });
+ loadLeaderboard();
+}
+
 async function loadPlayers(){
  const {data,error}=await db.from("player_profiles").select("user_id,epic_username,platform,region,bio").order("epic_username").limit(100);
  if(error){$("allPlayers").textContent=error.message;return}
@@ -493,21 +625,21 @@ async function viewPlayer(id){
  if(error||!p){alert(error?.message||"Profile not found.");return}
  let html=`<div class="profile-heading"><div class="avatar">${esc((p.epic_username||"?").slice(0,1).toUpperCase())}</div><div><h2>${esc(p.epic_username)}</h2><span class="pill">${esc(p.region)} · ${esc(p.platform)}</span></div></div><p>${esc(p.bio||"")}</p>`;
  if(s){
-  html+=`<div class="stat-grid">${[["Matches",s.total_matches],["Wins",s.total_wins],["Kills",s.total_kills],["K/D",s.kd_ratio],["Win rate",s.win_rate+"%"],["Playtime",s.play_time_hours+"h"]].map(([k,v])=>`<div class="stat-box">${k}<strong>${esc(v)}</strong></div>`).join("")}</div>`;
-  html+=`<h3>Game modes</h3><div class="table-wrap"><table><thead><tr><th>Mode</th><th>Matches</th><th>Wins</th><th>Kills</th><th>K/D</th><th>Win rate</th></tr></thead><tbody>`;
-  for(const mode of Object.keys(modeFields)){
-   const m=mode.toLowerCase();
-   html+=`<tr><td>${m.toUpperCase()}</td><td>${esc(s[m+"_matches"]??0)}</td><td>${esc(s[m+"_wins"]??0)}</td><td>${esc(s[m+"_kills"]??0)}</td><td>${esc(s[m+"_kd"]??0)}</td><td>${esc(s[m+"_win_rate"]??0)}%</td></tr>`;
-  }
-  html+=`</tbody></table></div><p class="small">Source: ${esc(s.stats_source||"Player submitted")}</p>${s.stats_source_url?`<a href="${esc(s.stats_source_url)}" target="_blank" rel="noopener">View stats source ↗</a>`:""}`;
- }else html+="<p>No lifetime stats uploaded.</p>";
- html+=`<p class="small">Player-submitted statistics · Updated ${s?.stats_updated_at?new Date(s.stats_updated_at).toLocaleString():"not yet"}</p>`;
+  html+=statCards({totalMatches:s.total_matches,totalWins:s.total_wins,totalKills:s.total_kills,playHours:s.play_time_hours||0});
+  const b={},z={};
+  ["solo","duo","trio","squad"].forEach(m=>{
+   b[m]={matches:s["br_"+m+"_matches"]??s[m+"_matches"]??0,wins:s["br_"+m+"_wins"]??s[m+"_wins"]??0,kills:s["br_"+m+"_kills"]??s[m+"_kills"]??0};
+   z[m]={matches:s["zb_"+m+"_matches"]||0,wins:s["zb_"+m+"_wins"]||0,kills:s["zb_"+m+"_kills"]||0};
+  });
+  html+=modeTable("Battle Royale · Build",b)+modeTable("Zero Build",z);
+  html+=`<p class="small">Source: ${esc(s.stats_source||"Unknown")}</p>`;
+ }else html+="<p>No lifetime stats imported.</p>";
  $("searchResults").innerHTML=html;
 }
 
 $("submissionForm").onsubmit=async e=>{
  e.preventDefault();if(!currentUser)return note("prMessage","Log in first.");
- const {error}=await db.from("result_submissions").insert({user_id:currentUser.id,epic_username:$("prEpic").value.trim(),event_name:$("prEvent").value.trim(),region:$("prRegion").value,placement:number("prPlacement"),pr_claimed:number("prValue"),evidence_url:$("prEvidence").value.trim(),status:"pending"});
+ const {error}=await db.from("result_submissions").insert({user_id:currentUser.id,epic_username:$("prEpic").value.trim(),event_name:$("prEvent").value.trim(),region:$("prRegion").value,placement:Number($("prPlacement").value),pr_claimed:Number($("prValue").value),evidence_url:$("prEvidence").value.trim(),status:"pending"});
  if(error)return note("prMessage",error.message);
  await logActivity("pr_submitted",{event:$("prEvent").value.trim()});
  note("prMessage","Tournament result sent for review.",true);e.target.reset();loadSubmissions();
