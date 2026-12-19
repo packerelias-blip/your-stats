@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -8,12 +7,13 @@
 <title>YOUR STATS | Competitive Hub</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-:root{--bg:#090611;--panel:#151020;--panel2:#201631;--border:#382653;--purple:#a855f7;--violet:#7c3aed;--pink:#e879f9;--white:#f8f3ff;--muted:#a99ab9;--green:#4ce0a0;--red:#ff5d72;--gold:#ffc968}
+:root{--bg:#090611;--panel:#151020;--panel2:#211532;--border:#382653;--purple:#a855f7;--pink:#e879f9;--white:#f8f3ff;--muted:#a99ab9;--green:#4ce0a0;--red:#ff5d72}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--white);font-family:Arial,sans-serif}
-button,input,select{font:inherit}button,a{cursor:pointer}a{color:var(--pink)}
-header{height:68px;display:flex;align-items:center;justify-content:space-between;padding:0 4%;border-bottom:1px solid var(--border);background:#0d0917;position:sticky;top:0;z-index:30}
-.logo{font-size:25px;font-weight:1000;letter-spacing:3px;color:var(--purple)}.logo span{color:white}
+button,input,select{font:inherit}button{cursor:pointer}
+header{height:68px;display:flex;align-items:center;justify-content:space-between;padding:0 4%;border-bottom:1px solid var(--border);background:#0d0917;position:sticky;top:0;z-index:20}
+.logo{font-size:25px;font-weight:1000;letter-spacing:3px;color:var(--purple)}
+.logo span{color:white}
 .header-right{display:flex;gap:10px;align-items:center}
 .pill{border:1px solid var(--border);border-radius:30px;padding:8px 12px;color:var(--muted);font-size:10px}
 .dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--green);margin-right:6px}
@@ -25,45 +25,60 @@ nav button:hover,nav button.active{background:#29183d;color:#e5b8ff;box-shadow:i
 main{flex:1;min-width:0;max-width:1600px;padding:28px 4%}
 .page{display:none}.page.active{display:block}
 .tag{font-size:10px;letter-spacing:4px;color:var(--pink);font-weight:bold}
-h1{font-size:clamp(29px,4vw,46px);margin:12px 0}h1 span{color:var(--purple)}
-h2{font-size:20px}.sub{color:var(--muted);line-height:1.7;font-size:13px}
+h1{font-size:clamp(29px,4vw,46px);margin:12px 0}
+h1 span{color:var(--purple)}
+h2{font-size:20px}
+.sub{color:var(--muted);line-height:1.7;font-size:13px}
 .heading{font-size:11px;letter-spacing:3px;color:var(--muted);margin:26px 0 13px}
 .grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
 .card{background:linear-gradient(145deg,var(--panel),#100b19);border:1px solid var(--border);border-radius:13px;padding:18px;min-width:0}
-.card:hover{border-color:var(--purple)}
 .card small{font-size:10px;letter-spacing:1px;color:var(--muted)}
 .number{font-size:28px;font-weight:900;margin-top:12px;overflow-wrap:anywhere}
 .purple{color:var(--purple)}.pink{color:var(--pink)}.green{color:var(--green)}.red{color:var(--red)}
 .hero{border:1px solid #7136a0;border-radius:16px;padding:27px;background:radial-gradient(ellipse at 90% 20%,#54247b 0,transparent 48%),linear-gradient(120deg,#211333,#100b19)}
 .hero h2{font-size:clamp(23px,3vw,34px)}
-.btn{border:0;border-radius:8px;padding:11px 15px;background:linear-gradient(100deg,var(--violet),var(--purple));color:white;font-weight:bold}
-.btn.secondary{background:#241633;border:1px solid var(--border)}.btn.danger{background:#702637}
+.btn{border:0;border-radius:8px;padding:11px 15px;background:linear-gradient(100deg,#7c3aed,var(--purple));color:white;font-weight:bold}
+.btn.secondary{background:#241633;border:1px solid var(--border)}
+.btn.danger{background:#702637}
 .btn:disabled{opacity:.5;cursor:not-allowed}
 .field-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;margin:17px 0}
 .field label{display:block;color:var(--muted);font-size:10px;margin-bottom:7px}
-.field input,.field select{width:100%;padding:12px;background:#0b0812;border:1px solid var(--border);border-radius:8px;color:white;min-width:0}
+.field input,.field select{width:100%;padding:12px;background:#0b0812;border:1px solid var(--border);border-radius:8px;color:white}
 .search{max-width:350px;width:100%;padding:12px;border:1px solid var(--border);border-radius:8px;background:#0b0812;color:white;margin:10px 0 18px}
-.table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;min-width:500px}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:500px}
 th,td{text-align:left;padding:12px 9px;border-bottom:1px solid var(--border);font-size:12px}
 th{color:var(--muted);font-size:10px;letter-spacing:1px}
 .badge{display:inline-block;padding:5px 8px;border-radius:5px;font-size:9px;background:#321b4b;color:#d9a8ff}
-.badge.green{background:#12382c;color:var(--green)}.badge.red{background:#421d29;color:var(--red)}
+.badge.green{background:#12382c;color:var(--green)}
+.badge.red{background:#421d29;color:var(--red)}
 .notice{padding:14px 17px;border:1px solid #563477;background:#1c122b;border-radius:9px;color:#d9c1f2;font-size:12px;line-height:1.7;margin-top:18px}
 .feed-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;margin-top:18px}
 .feed-card{background:var(--panel);border:1px solid var(--border);border-radius:12px;overflow:hidden;min-width:0}
 .feed-card img{width:100%;height:155px;object-fit:cover;background:#100b19}
-.feed-body{padding:14px}.feed-body h3{font-size:15px;line-height:1.4}
-.feed-body p{font-size:12px;line-height:1.6;color:var(--muted);overflow-wrap:anywhere}
+.feed-body{padding:14px}
+.feed-body h3{font-size:15px;line-height:1.4}
+.feed-body p{font-size:12px;line-height:1.6;color:var(--muted)}
 .feed-meta{font-size:10px;color:var(--muted);margin:8px 0}
 .season-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid var(--border)}
-.season-row>div{min-width:0}.hidden{display:none!important}
+.season-row>div{min-width:0}
+.hidden{display:none!important}
+a{color:var(--pink)}
+.modal{position:fixed;inset:0;background:#05030bdc;z-index:100;display:none;align-items:center;justify-content:center;padding:16px}
+.modal.open{display:flex}
+.modal-box{background:#151020;border:1px solid var(--purple);border-radius:14px;padding:22px;width:min(650px,100%);max-height:85vh;overflow:auto}
+.modal-box h2{line-height:1.4}
+.modal-close{float:right;background:#30203f;color:white;border:0;border-radius:6px;padding:8px 12px}
 footer{border-top:1px solid var(--border);padding:23px;text-align:center;color:var(--muted);font-size:10px}
 @media(max-width:1000px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}nav{width:185px}.feed-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:650px){header{height:60px;padding:0 13px}.header-right .pill:first-child{display:none}.layout{display:block}
+@media(max-width:650px){
+header{height:60px;padding:0 13px}.header-right .pill:first-child{display:none}
+.layout{display:block}
 nav{width:100%;display:flex;overflow-x:auto;padding:6px;position:sticky;top:60px;z-index:20;border:0;border-bottom:1px solid var(--border)}
 .nav-label{display:none}nav button{width:auto;min-width:max-content;margin:0 3px;padding:11px}
 main{padding:21px 12px}.grid{gap:8px}.card{padding:13px}.number{font-size:23px}
-.feed-grid,.field-grid{grid-template-columns:1fr}.hero{padding:20px}}
+.feed-grid,.field-grid{grid-template-columns:1fr}.hero{padding:20px}
+}
 @media(max-width:350px){.grid{grid-template-columns:1fr}}
 </style>
 </head>
@@ -71,7 +86,10 @@ main{padding:21px 12px}.grid{gap:8px}.card{padding:13px}.number{font-size:23px}
 
 <header>
  <div><div class="logo">YS<span>.</span></div><div style="font-size:9px;letter-spacing:3px;color:var(--muted)">YOUR STATS</div></div>
- <div class="header-right"><div class="pill">FORTNITE COMPETITIVE</div><div class="pill"><span class="dot" id="statusDot"></span><span id="statusText">CONNECTING</span></div></div>
+ <div class="header-right">
+  <div class="pill">FORTNITE COMPETITIVE</div>
+  <div class="pill"><span class="dot" id="statusDot"></span><span id="statusText">CONNECTING</span></div>
+ </div>
 </header>
 
 <div class="layout">
@@ -96,7 +114,8 @@ main{padding:21px 12px}.grid{gap:8px}.card{padding:13px}.number{font-size:23px}
 <main>
 <section class="page active" id="home">
  <div class="tag">YOUR COMPETITIVE DESTINATION</div>
- <div class="hero"><div class="tag">WELCOME TO THE PURPLE ERA</div>
+ <div class="hero">
+  <div class="tag">WELCOME TO THE PURPLE ERA</div>
   <h2>TRACK YOUR GAME.<br><span class="pink">OWN THE LEADERBOARD.</span></h2>
   <p class="sub">Your Fortnite competitive career, all in one place.</p>
   <button class="btn" onclick="go('profile')">VIEW PLAYER PROFILE →</button>
@@ -106,15 +125,15 @@ main{padding:21px 12px}.grid{gap:8px}.card{padding:13px}.number{font-size:23px}
   <div class="card"><small>PLAYERS WITH APPROVED RESULTS</small><div class="number" id="playerCount">—</div></div>
   <div class="card"><small>APPROVED RESULTS</small><div class="number" id="resultCount">—</div></div>
   <div class="card"><small>FORTNITE PLAYERS ONLINE*</small><div class="number purple" id="fortniteLiveCount">—</div><p class="sub" id="fortniteLiveUpdated">Loading tracker...</p></div>
-  <div class="card"><small>UNIQUE WEBSITE VISITORS</small><div class="number pink" id="websiteVisitorCount">—</div><p class="sub">Unique browser IDs</p></div>
-  <div class="card"><small>VISITORS ACTIVE NOW</small><div class="number green" id="activeVisitorCount">—</div><p class="sub">Seen in the last 5 minutes</p></div>
+  <div class="card"><small>UNIQUE WEBSITE VISITORS</small><div class="number pink" id="websiteVisitorCount">—</div></div>
+  <div class="card"><small>VISITORS ACTIVE NOW</small><div class="number green" id="activeVisitorCount">—</div></div>
   <div class="card"><small>YOUR PR</small><div class="number purple" id="myPR">—</div></div>
  </div>
- <div class="content" style="display:grid;grid-template-columns:1.4fr 1fr;gap:14px;margin-top:15px">
-  <div class="card"><div class="heading">LATEST NEWS</div><div id="homeNews" class="sub">Loading news...</div></div>
-  <div class="card"><div class="heading">PLATFORM STATUS</div><h2 class="pink">YOUR STATS 4.0</h2><p class="sub">The competitive hub for Fortnite players.</p><span class="badge">PURPLE EDITION</span></div>
+ <div class="card" style="margin-top:15px">
+  <div class="heading">LATEST NEWS</div>
+  <div id="homeNews" class="sub">Loading news...</div>
  </div>
- <div class="notice">*Fortnite player count is a third-party tracker estimate, not an official Epic Games live total. Player-submitted results are not official Epic data. Only approved submissions count toward rankings.</div>
+ <div class="notice">*Fortnite player count is a third-party estimate, not an official Epic Games live total. Only approved submissions count toward rankings.</div>
 </section>
 
 <section class="page" id="profile">
@@ -133,75 +152,97 @@ main{padding:21px 12px}.grid{gap:8px}.card{padding:13px}.number{font-size:23px}
 
 <section class="page" id="tournaments">
  <div class="tag">COMPETITIVE EVENTS</div><h1>Tournament <span>Center.</span></h1>
- <div class="card"><h2>Official Fortnite Events</h2><p class="sub">Schedules, regions and competitive announcements.</p><a href="https://www.fortnite.com/competitive?region=EU&lang=en" target="_blank" rel="noopener">OPEN EU TOURNAMENTS ↗</a></div>
+ <div class="card"><h2>Official Fortnite Events</h2><p class="sub">Tournament schedules and competitive announcements.</p><a href="https://www.fortnite.com/competitive?region=EU&lang=en" target="_blank" rel="noopener">OPEN EU TOURNAMENTS ↗</a></div>
  <div class="heading">YOUR SUBMISSIONS</div>
  <div class="card table-wrap"><table><thead><tr><th>EVENT</th><th>PLACEMENT</th><th>PR CLAIMED</th><th>STATUS</th></tr></thead><tbody id="mySubmissions"><tr><td colspan="4">Loading...</td></tr></tbody></table></div>
 </section>
 
 <section class="page" id="submit">
  <div class="tag">PLAYER SUBMISSIONS</div><h1>Submit <span>Results.</span></h1>
- <p class="sub">Submit your tournament placement for administrator review.</p>
- <div class="card"><form id="submitForm">
-  <div class="field-grid">
-   <div class="field"><label>EPIC USERNAME</label><input id="submitEpic" maxlength="64" required></div>
-   <div class="field"><label>TOURNAMENT NAME</label><input id="submitEvent" maxlength="120" required></div>
-   <div class="field"><label>REGION</label><select id="submitRegion"><option>EU</option><option>NA Central</option><option>NA West</option><option>OCE</option><option>ASIA</option><option>BR</option><option>ME</option></select></div>
-   <div class="field"><label>PLACEMENT</label><input id="submitPlacement" type="number" min="1" max="10000" required></div>
-   <div class="field"><label>PR CLAIMED</label><input id="submitPR" type="number" min="0" max="1000000" required></div>
-   <div class="field"><label>EVIDENCE URL (HTTPS)</label><input id="submitEvidence" type="url" placeholder="https://..." required></div>
-  </div>
-  <button class="btn" id="submitButton">SEND FOR REVIEW</button>
-  <p class="sub" id="submitMessage">Submissions remain pending until reviewed.</p>
- </form></div>
+ <p class="sub">Sign in to submit tournament results for review.</p>
+ <div class="card">
+  <form id="submitForm">
+   <div class="field-grid">
+    <div class="field"><label>EPIC USERNAME</label><input id="submitEpic" maxlength="64" required></div>
+    <div class="field"><label>TOURNAMENT NAME</label><input id="submitEvent" maxlength="120" required></div>
+    <div class="field"><label>REGION</label><select id="submitRegion"><option>EU</option><option>NA Central</option><option>NA West</option><option>OCE</option><option>ASIA</option><option>BR</option><option>ME</option></select></div>
+    <div class="field"><label>PLACEMENT</label><input id="submitPlacement" type="number" min="1" max="10000" required></div>
+    <div class="field"><label>PR CLAIMED</label><input id="submitPR" type="number" min="0" max="1000000" required></div>
+    <div class="field"><label>EVIDENCE URL (HTTPS)</label><input id="submitEvidence" type="url" placeholder="https://..." required></div>
+   </div>
+   <button class="btn" id="submitButton">SEND FOR REVIEW</button>
+   <p class="sub" id="submitMessage">Submissions remain pending until reviewed.</p>
+  </form>
+ </div>
 </section>
 
 <section class="page" id="news">
  <div class="tag">LIVE FORTNITE FEED</div><h1>Fortnite <span>News.</span></h1>
- <p class="sub">Latest articles from the Fortnite news feed.</p><p class="sub" id="newsStatus">Connecting...</p>
+ <p class="sub" id="newsStatus">Connecting...</p>
  <div class="feed-grid" id="newsGrid"><div class="card">Loading...</div></div>
- <p class="sub">Source: <a href="https://www.fortnite.com/news" target="_blank" rel="noopener">Official Fortnite News ↗</a></p>
 </section>
 
 <section class="page" id="competitive">
  <div class="tag">COMPETITIVE UPDATES</div><h1>Competitive <span>News.</span></h1>
- <p class="sub">FNCS, cups and competitive announcements.</p><p class="sub" id="competitiveStatus">Connecting...</p>
+ <p class="sub" id="competitiveStatus">Connecting...</p>
  <div class="feed-grid" id="competitiveGrid"><div class="card">Loading...</div></div>
- <div class="notice">Official dates and registration: <a href="https://www.fortnite.com/competitive?region=EU&lang=en" target="_blank" rel="noopener">Epic competitive page ↗</a>.</div>
+ <div class="notice">Official tournament registration and schedules are managed by Epic Games.</div>
 </section>
 
 <section class="page" id="patches">
  <div class="tag">GAME UPDATES</div><h1>Patch Notes <span>& Updates.</span></h1>
- <p class="sub">Latest update-related announcements.</p><p class="sub" id="patchStatus">Connecting...</p>
+ <p class="sub" id="patchStatus">Connecting...</p>
  <div class="feed-grid" id="patchGrid"><div class="card">Loading...</div></div>
 </section>
 
 <section class="page" id="leaks">
  <div class="tag">UNCONFIRMED INFORMATION</div><h1>Leaks & <span>Rumours.</span></h1>
  <div class="notice">Leaks are unconfirmed and may be inaccurate. They are not official Epic Games announcements.</div>
- <div class="card" style="margin-top:18px"><h2>Community Discussions</h2><p class="sub">Check original sources before trusting rumours.</p>
- <a href="https://x.com/search?q=Fortnite%20leaks&f=live" target="_blank" rel="noopener">COMMUNITY DISCUSSIONS ↗</a>
- <p class="sub">Confirmed information: <a href="https://www.fortnite.com/news" target="_blank" rel="noopener">official Fortnite news</a>.</p></div>
+ <div class="card" style="margin-top:18px">
+  <h2>Community Discussions</h2>
+  <p class="sub">Rumours should always be checked before being treated as facts.</p>
+  <a href="https://x.com/search?q=Fortnite%20leaks&f=live" target="_blank" rel="noopener">COMMUNITY DISCUSSIONS ↗</a>
+ </div>
 </section>
 
 <section class="page" id="shop">
  <div class="tag">LIVE COSMETIC TRACKER</div><h1>Item <span>Shop.</span></h1>
  <p class="sub" id="shopStatus">Loading current shop...</p>
  <div class="feed-grid" id="shopGrid"><div class="card">Loading...</div></div>
- <p class="sub"><a href="https://itemshop.gg/fortnite" target="_blank" rel="noopener">Data from itemshop.gg ↗</a></p>
 </section>
 
 <section class="page" id="account">
  <div class="tag">PLAYER ACCESS</div><h1>Your <span>Account.</span></h1>
- <div class="card" style="max-width:600px;margin:25px auto;text-align:center">
-  <h2>YOUR STATS ACCOUNT</h2><p class="sub" id="accountStatus">Checking connection...</p>
-  <p class="sub">This version uses an anonymous browser session. Signing out may make it difficult to recover.</p>
-  <button class="btn secondary" onclick="signOut()">SIGN OUT</button>
+ <div class="card" style="max-width:600px">
+  <div id="authForms">
+   <h2>Register</h2>
+   <p class="sub">Create an account to submit results.</p>
+   <form id="registerForm">
+    <div class="field"><label>EMAIL</label><input id="registerEmail" type="email" required></div>
+    <div class="field" style="margin-top:12px"><label>PASSWORD</label><input id="registerPassword" type="password" minlength="8" required></div>
+    <button class="btn" style="margin-top:14px">CREATE ACCOUNT</button>
+   </form>
+   <hr style="border-color:var(--border);margin:25px 0">
+   <h2>Login</h2>
+   <form id="loginForm">
+    <div class="field"><label>EMAIL</label><input id="loginEmail" type="email" required></div>
+    <div class="field" style="margin-top:12px"><label>PASSWORD</label><input id="loginPassword" type="password" required></div>
+    <button class="btn" style="margin-top:14px">LOGIN</button>
+   </form>
+   <p><button class="btn secondary" id="forgotButton" type="button">FORGOT PASSWORD?</button></p>
+  </div>
+  <div id="signedIn" class="hidden">
+   <h2>Account connected</h2>
+   <p class="sub" id="accountEmail"></p>
+   <button class="btn danger" id="logoutButton">LOG OUT</button>
+  </div>
+  <p class="sub" id="authMessage"></p>
  </div>
 </section>
 
 <section class="page" id="admin">
  <div class="tag">RESTRICTED ACCESS</div><h1>Admin <span>Headquarters.</span></h1>
- <div class="notice">Admin actions require verified server-side administrator permissions. Configure the Supabase policies and functions before using this area.</div>
+ <div class="notice">Admin access is checked by Supabase. Never grant admin privileges using browser-only code.</div>
  <div class="grid">
   <div class="card"><small>PENDING REVIEWS</small><div class="number" id="pendingCount">—</div></div>
   <div class="card"><small>APPROVED RESULTS</small><div class="number" id="approvedCount">—</div></div>
@@ -214,23 +255,38 @@ main{padding:21px 12px}.grid{gap:8px}.card{padding:13px}.number{font-size:23px}
 </main>
 </div>
 
+<div class="modal" id="readerModal" onclick="if(event.target===this)closeReader()">
+ <div class="modal-box">
+  <button class="modal-close" onclick="closeReader()">CLOSE ✕</button>
+  <div id="readerContent"></div>
+ </div>
+</div>
+
 <footer>YOUR STATS · PURPLE EDITION · Independent Fortnite project · Not affiliated with Epic Games</footer>
 
 <script>
 'use strict';
 
-/* CONFIGURATION */
+/* YOUR SUPABASE PROJECT */
 const SUPABASE_URL='https://tlbbclagtyjwceqyvhtg.supabase.co';
 const SUPABASE_KEY='sb_publishable_4TfLb-2nruQyldRt1ryF0A_it36wyEP';
+
 const RSS_URL='https://rsshub.app/fortnite/news';
 const SHOP_URL='https://itemshop.gg/api/v1/shop/fortnite';
 const TRACKER_URL='https://fortnite.gg/player-count';
 
 let db=null,user=null,approved=[],isAdmin=false,newsItems=[],shopLoaded=false;
-let heartbeatTimer=null;
 const $=id=>document.getElementById(id);
-const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const safeUrl=value=>{try{const u=new URL(value);return u.protocol==='https:'?u.href:null}catch{return null}};
+
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({
+ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+}[c]));
+
+const safeUrl=value=>{
+ try{const u=new URL(value);return u.protocol==='https:'?u.href:null}
+ catch{return null}
+};
+
 const fmt=n=>Number(n||0).toLocaleString();
 
 function go(id){
@@ -248,58 +304,126 @@ function setStatus(message,ok){
  $('statusDot').style.background=ok?'#4ce0a0':'#ff5d72';
 }
 
+/* AUTHENTICATION */
 async function init(){
  loadNews();
  loadFortnitePlayers();
+
  try{
-  if(!window.supabase)throw new Error('Supabase library did not load.');
   db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
   const {data,error}=await db.auth.getSession();
   if(error)throw error;
-  if(data.session)user=data.session.user;
-  else{
-   const signed=await db.auth.signInAnonymously();
-   if(signed.error)throw signed.error;
-   user=signed.data.user;
-  }
+  user=data.session?.user||null;
+
+  db.auth.onAuthStateChange((_event,session)=>{
+   user=session?.user||null;
+   updateAccountUI();
+   setTimeout(async()=>{
+    await checkAdmin();
+    await loadMySubmissions();
+   },0);
+  });
+
+  updateAccountUI();
   setStatus('DATABASE CONNECTED',true);
-  $('accountStatus').textContent='Connected. Anonymous account ID: '+user.id;
   await checkAdmin();
   await loadPublicStats();
   await loadWebsiteCounts();
   await loadMySubmissions();
   await loadMyPR();
-  heartbeatTimer=setInterval(loadWebsiteCounts,60000);
  }catch(e){
   setStatus('DATABASE OFFLINE',false);
-  $('accountStatus').textContent='Connection error: '+e.message;
-  console.error('Initialization:',e);
+  $('authMessage').textContent='Connection error: '+e.message;
+  console.error(e);
  }
 }
 
-async function checkAdmin(){
- if(!db||!user)return;
+function updateAccountUI(){
+ const loggedIn=!!user&&!user.is_anonymous;
+ $('authForms').classList.toggle('hidden',loggedIn);
+ $('signedIn').classList.toggle('hidden',!loggedIn);
+ $('accountEmail').textContent=loggedIn?user.email:'';
+ $('accountStatus');
+}
+
+$('registerForm').addEventListener('submit',async e=>{
+ e.preventDefault();
+ const email=$('registerEmail').value.trim();
+ const password=$('registerPassword').value;
+ $('authMessage').textContent='Creating your account...';
  try{
-  const {data,error}=await db.rpc('is_site_admin');
+  const {error}=await db.auth.signUp({
+   email,password,
+   options:{emailRedirectTo:location.origin+location.pathname}
+  });
   if(error)throw error;
-  isAdmin=data===true;
- }catch(e){isAdmin=false;console.warn('Admin check:',e.message)}
+  $('authMessage').textContent='Registration received. Check your email to confirm your account.';
+ }catch(err){$('authMessage').textContent='Registration failed: '+err.message}
+});
+
+$('loginForm').addEventListener('submit',async e=>{
+ e.preventDefault();
+ $('authMessage').textContent='Logging in...';
+ try{
+  const {error}=await db.auth.signInWithPassword({
+   email:$('loginEmail').value.trim(),
+   password:$('loginPassword').value
+  });
+  if(error)throw error;
+  $('authMessage').textContent='Login successful.';
+ }catch(err){$('authMessage').textContent='Login failed: '+err.message}
+});
+
+$('forgotButton').addEventListener('click',async()=>{
+ const email=$('loginEmail').value.trim();
+ if(!email){$('authMessage').textContent='Enter your email in the Login email field first.';return}
+ try{
+  const {error}=await db.auth.resetPasswordForEmail(email,{
+   redirectTo:location.origin+location.pathname
+  });
+  if(error)throw error;
+  $('authMessage').textContent='Password reset email sent. Check your inbox.';
+ }catch(err){$('authMessage').textContent=err.message}
+});
+
+$('logoutButton').addEventListener('click',async()=>{
+ const {error}=await db.auth.signOut();
+ if(error)$('authMessage').textContent=error.message;
+ else location.reload();
+});
+
+async function checkAdmin(){
+ if(!db||!user||user.is_anonymous){
+  isAdmin=false;
+ }else{
+  try{
+   const {data,error}=await db.rpc('is_site_admin');
+   if(error)throw error;
+   isAdmin=data===true;
+  }catch(e){
+   isAdmin=false;
+   console.warn('Admin check:',e.message);
+  }
+ }
  $('adminNav').classList.toggle('hidden',!isAdmin);
  $('adminStatus').textContent=isAdmin?'VERIFIED':'NO ACCESS';
 }
 
+/* APPROVED RESULTS AND LEADERBOARD */
 async function loadPublicStats(){
  if(!db)return;
  try{
   const {data,error}=await db.from('approved_results')
    .select('epic_username,event_name,placement,pr_awarded,region');
   if(error)throw error;
-  approved=Array.isArray(data)?data:[];
+  approved=data||[];
   $('resultCount').textContent=fmt(approved.length);
-  $('playerCount').textContent=fmt(new Set(approved.map(r=>String(r.epic_username||'').trim().toLowerCase()).filter(Boolean)).size);
+  $('playerCount').textContent=fmt(
+   new Set(approved.map(r=>String(r.epic_username||'').trim().toLowerCase()).filter(Boolean)).size
+  );
   $('approvedCount').textContent=fmt(approved.length);
   renderLeaderboard();
- }catch(e){console.warn('Approved results unavailable:',e.message)}
+ }catch(e){console.warn('Results:',e.message)}
 }
 
 function playerTotals(){
@@ -317,35 +441,61 @@ function playerTotals(){
 
 function renderLeaderboard(){
  const query=($('leaderSearch')?.value||'').trim().toLowerCase();
- const rows=playerTotals().filter(p=>p.name.toLowerCase().includes(query)).sort((a,b)=>b.pr-a.pr||a.name.localeCompare(b.name));
- $('leaderRows').innerHTML=rows.length?rows.map((p,i)=>`<tr><td>#${i+1}</td><td><strong>${esc(p.name)}</strong></td><td class="pink">${fmt(p.pr)}</td><td>${p.results}</td><td><span class="badge green">APPROVED</span></td></tr>`).join(''):'<tr><td colspan="5">No approved results found.</td></tr>';
-}
+ const rows=playerTotals()
+  .filter(p=>p.name.toLowerCase().includes(query))
+  .sort((a,b)=>b.pr-a.pr||a.name.localeCompare(b.name));
 
-async function loadMyPR(){
- if(!user)return;
- const name=$('submitEpic').value.trim().toLowerCase();
- if(!name){$('myPR').textContent='—';return}
- const total=approved.filter(r=>String(r.epic_username||'').trim().toLowerCase()===name).reduce((s,r)=>s+Number(r.pr_awarded||0),0);
- $('myPR').textContent=fmt(total);
+ $('leaderRows').innerHTML=rows.length?rows.map((p,i)=>`
+  <tr><td>#${i+1}</td><td><strong>${esc(p.name)}</strong></td>
+  <td class="pink">${fmt(p.pr)}</td><td>${p.results}</td>
+  <td><span class="badge green">APPROVED</span></td></tr>
+ `).join(''):'<tr><td colspan="5">No approved results found.</td></tr>';
 }
-$('submitEpic').addEventListener('input',loadMyPR);
 
 function searchProfile(){
  const name=$('profileSearch').value.trim();
  if(!name)return;
  const rows=approved.filter(r=>String(r.epic_username||'').trim().toLowerCase()===name.toLowerCase());
- if(!rows.length){$('profileResult').innerHTML='<p class="sub">No approved profile found for '+esc(name)+'.</p>';return}
+ if(!rows.length){
+  $('profileResult').innerHTML='<p class="sub">No approved profile found for '+esc(name)+'.</p>';
+  return;
+ }
  const pr=rows.reduce((s,r)=>s+Number(r.pr_awarded||0),0);
- $('profileResult').innerHTML='<div class="tag">VERIFIED RESULTS</div><h2>'+esc(name)+'</h2><div class="grid"><div><small>POWER RANKING</small><div class="number pink">'+fmt(pr)+'</div></div><div><small>APPROVED RESULTS</small><div class="number">'+rows.length+'</div></div></div><div class="heading">TOURNAMENT HISTORY</div>'+rows.map(r=>'<div class="season-row"><strong>'+esc(r.event_name)+'</strong><span>#'+esc(r.placement)+' · '+fmt(r.pr_awarded)+' PR</span></div>').join('');
+ $('profileResult').innerHTML=`
+  <div class="tag">APPROVED RESULTS</div><h2>${esc(name)}</h2>
+  <div class="grid">
+   <div><small>POWER RANKING</small><div class="number pink">${fmt(pr)}</div></div>
+   <div><small>APPROVED RESULTS</small><div class="number">${rows.length}</div></div>
+  </div>
+  <div class="heading">TOURNAMENT HISTORY</div>
+  ${rows.map(r=>`<div class="season-row"><strong>${esc(r.event_name)}</strong><span>#${esc(r.placement)} · ${fmt(r.pr_awarded)} PR</span></div>`).join('')}
+ `;
 }
 
+async function loadMyPR(){
+ const name=$('submitEpic').value.trim().toLowerCase();
+ if(!name){$('myPR').textContent='—';return}
+ const total=approved.filter(r=>String(r.epic_username||'').trim().toLowerCase()===name)
+  .reduce((s,r)=>s+Number(r.pr_awarded||0),0);
+ $('myPR').textContent=fmt(total);
+}
+$('submitEpic').addEventListener('input',loadMyPR);
+
+/* SUBMIT RESULTS */
 $('submitForm').addEventListener('submit',async e=>{
  e.preventDefault();
- if(!db||!user){$('submitMessage').textContent='Database connection required.';return}
- const btn=$('submitButton');btn.disabled=true;
+ if(!user||user.is_anonymous){
+  $('submitMessage').textContent='Please register or log in before submitting results.';
+  go('account');
+  return;
+ }
+ const btn=$('submitButton');
+ btn.disabled=true;
+
  try{
   const evidence=safeUrl($('submitEvidence').value.trim());
   if(!evidence)throw new Error('Evidence must be a valid HTTPS link.');
+
   const payload={
    epic_username:$('submitEpic').value.trim(),
    event_name:$('submitEvent').value.trim(),
@@ -356,33 +506,46 @@ $('submitForm').addEventListener('submit',async e=>{
    user_id:user.id,
    status:'pending'
   };
+
   if(!payload.epic_username||!payload.event_name)throw new Error('Enter your Epic username and event name.');
   if(!Number.isInteger(payload.placement)||payload.placement<1)throw new Error('Invalid placement.');
   if(!Number.isInteger(payload.pr_claimed)||payload.pr_claimed<0)throw new Error('Invalid PR amount.');
+
   const {error}=await db.from('result_submissions').insert(payload);
   if(error)throw error;
+
   $('submitMessage').textContent='Submission received and waiting for review.';
   e.target.reset();
   await loadMySubmissions();
-  await loadMyPR();
- }catch(err){$('submitMessage').textContent='Submission failed: '+err.message}
- finally{btn.disabled=false}
+ }catch(err){
+  $('submitMessage').textContent='Submission failed: '+err.message;
+ }finally{btn.disabled=false}
 });
 
 async function loadMySubmissions(){
- if(!db||!user)return;
+ if(!db||!user||user.is_anonymous)return;
  try{
   const {data,error}=await db.from('result_submissions')
    .select('event_name,placement,pr_claimed,status')
    .eq('user_id',user.id).order('created_at',{ascending:false});
   if(error)throw error;
   const rows=data||[];
-  $('mySubmissions').innerHTML=rows.length?rows.map(r=>'<tr><td>'+esc(r.event_name)+'</td><td>#'+esc(r.placement)+'</td><td>'+fmt(r.pr_claimed)+'</td><td><span class="badge '+(r.status==='approved'?'green':r.status==='rejected'?'red':'')+'">'+esc(r.status)+'</span></td></tr>').join(''):'<tr><td colspan="4">No submissions yet.</td></tr>';
- }catch(e){$('mySubmissions').innerHTML='<tr><td colspan="4">Submission table or permissions not configured.</td></tr>';console.warn(e)}
+  $('mySubmissions').innerHTML=rows.length?rows.map(r=>`
+   <tr><td>${esc(r.event_name)}</td><td>#${esc(r.placement)}</td>
+   <td>${fmt(r.pr_claimed)}</td>
+   <td><span class="badge ${r.status==='approved'?'green':r.status==='rejected'?'red':''}">${esc(r.status)}</span></td></tr>
+  `).join(''):'<tr><td colspan="4">No submissions yet.</td></tr>';
+ }catch(e){
+  $('mySubmissions').innerHTML='<tr><td colspan="4">Could not load submissions.</td></tr>';
+ }
 }
 
+/* ADMIN */
 async function loadAdmin(){
- if(!isAdmin){$('adminQueue').innerHTML='<p class="sub">Administrator access required.</p>';return}
+ if(!isAdmin){
+  $('adminQueue').innerHTML='<p class="sub">Administrator access required.</p>';
+  return;
+ }
  try{
   const [pending,approvedRows,rejected]=await Promise.all([
    db.from('result_submissions').select('*',{count:'exact',head:true}).eq('status','pending'),
@@ -392,17 +555,36 @@ async function loadAdmin(){
   if(pending.error)throw pending.error;
   if(approvedRows.error)throw approvedRows.error;
   if(rejected.error)throw rejected.error;
+
   $('pendingCount').textContent=fmt(pending.count);
   $('approvedCount').textContent=fmt(approvedRows.count);
   $('rejectedCount').textContent=fmt(rejected.count);
-  const {data,error}=await db.from('result_submissions').select('*').eq('status','pending').order('created_at');
+
+  const {data,error}=await db.from('result_submissions')
+   .select('*').eq('status','pending').order('created_at');
   if(error)throw error;
+
   $('adminQueue').innerHTML=data.length?data.map(r=>{
    const evidence=safeUrl(r.evidence_url);
-   return `<div class="season-row"><div><strong>${esc(r.epic_username)}</strong><br><span class="sub">${esc(r.event_name)} · #${esc(r.placement)} · ${esc(r.region)}</span><br>${evidence?`<a href="${esc(evidence)}" target="_blank" rel="noopener">View evidence ↗</a>`:'Invalid evidence link'}</div><div><button class="btn" data-review="${esc(r.id)}" data-decision="approved">APPROVE</button> <button class="btn danger" data-review="${esc(r.id)}" data-decision="rejected">REJECT</button></div></div>`;
+   return `
+    <div class="season-row">
+     <div><strong>${esc(r.epic_username)}</strong><br>
+      <span class="sub">${esc(r.event_name)} · #${esc(r.placement)} · ${esc(r.region)}</span><br>
+      ${evidence?`<a href="${esc(evidence)}" target="_blank" rel="noopener">View evidence ↗</a>`:'Invalid evidence link'}
+     </div>
+     <div>
+      <button class="btn" data-review="${esc(r.id)}" data-decision="approved">APPROVE</button>
+      <button class="btn danger" data-review="${esc(r.id)}" data-decision="rejected">REJECT</button>
+     </div>
+    </div>`;
   }).join(''):'<p class="sub">No pending submissions.</p>';
-  $('adminQueue').querySelectorAll('[data-review]').forEach(b=>b.addEventListener('click',()=>reviewResult(b.dataset.review,b.dataset.decision)));
- }catch(e){$('adminQueue').textContent='Admin database setup or permissions error: '+e.message}
+
+  $('adminQueue').querySelectorAll('[data-review]').forEach(b=>
+   b.addEventListener('click',()=>reviewResult(b.dataset.review,b.dataset.decision))
+  );
+ }catch(e){
+  $('adminQueue').textContent='Admin setup or permissions error: '+e.message;
+ }
 }
 
 async function reviewResult(id,decision){
@@ -411,21 +593,22 @@ async function reviewResult(id,decision){
  try{
   const {error}=await db.rpc('review_result_submission',{submission_id:id,decision});
   if(error)throw error;
-  await loadAdmin();await loadPublicStats();
+  await loadAdmin();
+  await loadPublicStats();
  }catch(e){alert('Review failed: '+e.message)}
 }
 
-/* WEBSITE VISITORS: one persistent random ID per browser */
+/* VISITOR COUNTER */
 function getVisitorId(){
  const key='your_stats_visitor_id';
- let id=null;
- try{id=localStorage.getItem(key)}catch(e){}
+ let id=localStorage.getItem(key);
  if(!id){
-  id=crypto.randomUUID?crypto.randomUUID():([1e7]+-1e3+-4e3+-8e3+-1e11).replace(/[018]/g,c=>(c^crypto.getRandomValues(new Uint8Array(1))[0]&15>>c/4).toString(16));
-  try{localStorage.setItem(key,id)}catch(e){}
+  id=crypto.randomUUID();
+  localStorage.setItem(key,id);
  }
  return id;
 }
+
 async function loadWebsiteCounts(){
  if(!db)return;
  try{
@@ -436,37 +619,32 @@ async function loadWebsiteCounts(){
   $('websiteVisitorCount').textContent=fmt(result.total_visitors);
   $('activeVisitorCount').textContent=fmt(result.active_visitors);
  }catch(e){
-  $('websiteVisitorCount').textContent='—';
-  $('activeVisitorCount').textContent='—';
-  console.warn('Visitor counter error:',e.message);
+  console.warn('Visitor counter:',e.message);
  }
 }
 
-/* THIRD-PARTY FORTNITE PLAYER TRACKER
-   This is not an official Epic global live counter. */
+/* FORTNITE PLAYER COUNT */
 async function loadFortnitePlayers(){
- const count=$('fortniteLiveCount'),updated=$('fortniteLiveUpdated');
  try{
   const proxy='https://api.allorigins.win/raw?url='+encodeURIComponent(TRACKER_URL);
   const response=await fetch(proxy,{cache:'no-store'});
-  if(!response.ok)throw new Error('Tracker proxy unavailable');
+  if(!response.ok)throw new Error('Tracker unavailable');
   const html=await response.text();
   const doc=new DOMParser().parseFromString(html,'text/html');
   const text=(doc.body?.textContent||'').replace(/\s+/g,' ');
   const patterns=[/([\d,]+)\s*Online now/i,/Online now\s*([\d,]+)/i,/([\d,]+)\s*players online/i];
   let match=null;
   for(const pattern of patterns){match=text.match(pattern);if(match)break}
-  if(!match)throw new Error('Could not read a player total from the tracker');
-  count.textContent=fmt(Number(match[1].replace(/,/g,'')));
-  updated.textContent='Third-party tracker · checked '+new Date().toLocaleTimeString();
+  if(!match)throw new Error('Could not read player total');
+  $('fortniteLiveCount').textContent=fmt(Number(match[1].replace(/,/g,'')));
+  $('fortniteLiveUpdated').textContent='Third-party tracker · '+new Date().toLocaleTimeString();
  }catch(e){
-  count.textContent='Unavailable';
-  updated.innerHTML='<a href="'+TRACKER_URL+'" target="_blank" rel="noopener">Open player tracker ↗</a>';
-  console.warn('Fortnite player tracker:',e.message);
+  $('fortniteLiveCount').textContent='Unavailable';
+  $('fortniteLiveUpdated').textContent='Tracker temporarily unavailable';
  }
 }
 
-/* NEWS */
+/* NEWS FEED AND IN-SITE READER */
 function parseFeed(xml){
  const doc=new DOMParser().parseFromString(xml,'text/xml');
  if(doc.querySelector('parsererror'))throw new Error('Invalid RSS feed');
@@ -474,34 +652,84 @@ function parseFeed(xml){
   const get=tag=>item.getElementsByTagName(tag)[0]?.textContent||'';
   const media=item.getElementsByTagName('media:content')[0];
   const enclosure=item.querySelector('enclosure');
-  return {title:get('title'),link:get('link'),description:get('description'),date:get('pubDate'),image:media?.getAttribute('url')||enclosure?.getAttribute('url')||''};
+  return {
+   title:get('title'),
+   link:get('link'),
+   description:get('description'),
+   date:get('pubDate'),
+   image:media?.getAttribute('url')||enclosure?.getAttribute('url')||''
+  };
  }).filter(x=>x.title&&x.link);
 }
+
+function plainText(html){
+ return new DOMParser().parseFromString(html||'','text/html').body.textContent||'';
+}
+
+function openReader(index){
+ const item=newsItems[index];
+ if(!item)return;
+ const image=safeUrl(item.image);
+ $('readerContent').innerHTML=`
+  <div class="tag">YOUR STATS NEWS READER</div>
+  <h2>${esc(item.title)}</h2>
+  <p class="sub">${esc(item.date)}</p>
+  ${image?`<img src="${esc(image)}" style="width:100%;max-height:280px;object-fit:cover;border-radius:9px">`:''}
+  <p style="line-height:1.8;color:#d8cce5">${esc(plainText(item.description))}</p>
+  <p class="sub">This is the article preview provided by the news feed. The feed does not always provide the complete article.</p>
+ `;
+ $('readerModal').classList.add('open');
+}
+function closeReader(){$('readerModal').classList.remove('open')}
+
 function renderFeed(target,items,label){
  $(target).innerHTML=items.length?items.slice(0,18).map(item=>{
-  const image=safeUrl(item.image),link=safeUrl(item.link)||'https://www.fortnite.com/news';
-  const desc=new DOMParser().parseFromString(item.description||'','text/html').body.textContent||'';
-  return '<article class="feed-card">'+(image?'<img src="'+esc(image)+'" loading="lazy" alt="">':'')+'<div class="feed-body"><span class="badge">'+label+'</span><h3>'+esc(item.title)+'</h3><p>'+esc(desc.slice(0,190))+'</p><div class="feed-meta">'+esc(item.date)+'</div><a href="'+esc(link)+'" target="_blank" rel="noopener">READ ARTICLE ↗</a></div></article>';
- }).join(''):'<div class="card">No articles found. Visit official Fortnite news.</div>';
+  const index=newsItems.indexOf(item);
+  const image=safeUrl(item.image);
+  const desc=plainText(item.description).slice(0,190);
+  return `
+   <article class="feed-card">
+    ${image?`<img src="${esc(image)}" loading="lazy" alt="">`:''}
+    <div class="feed-body">
+     <span class="badge">${label}</span>
+     <h3>${esc(item.title)}</h3>
+     <p>${esc(desc)}</p>
+     <div class="feed-meta">${esc(item.date)}</div>
+     <button class="btn secondary" onclick="openReader(${index})">READ INSIDE YOUR STATS</button>
+    </div>
+   </article>`;
+ }).join(''):'<div class="card">No matching articles found.</div>';
 }
+
 async function loadNews(){
- $('newsStatus').textContent='Refreshing feed...';
  try{
   const response=await fetch(RSS_URL,{cache:'no-store'});
   if(!response.ok)throw new Error('RSS unavailable');
   newsItems=parseFeed(await response.text());
   if(!newsItems.length)throw new Error('Feed empty');
+
   renderFeed('newsGrid',newsItems,'FORTNITE NEWS');
+
   const competitive=newsItems.filter(x=>/fncs|competitive|tournament|cup|championship|cash cup/i.test(x.title+' '+x.description));
   const patches=newsItems.filter(x=>/update|patch|hotfix|downtime|v\d+\.\d+/i.test(x.title+' '+x.description));
+
   renderFeed('competitiveGrid',competitive,'COMPETITIVE');
   renderFeed('patchGrid',patches,'PATCH UPDATE');
+
   const time=new Date().toLocaleTimeString();
-  ['newsStatus','competitiveStatus','patchStatus'].forEach(id=>$(id).textContent='Feed updated '+time);
-  $('homeNews').innerHTML=newsItems.slice(0,4).map(x=>'<p><a href="'+esc(safeUrl(x.link)||'https://www.fortnite.com/news')+'" target="_blank" rel="noopener">'+esc(x.title)+'</a></p>').join('');
+  $('newsStatus').textContent='Feed updated '+time;
+  $('competitiveStatus').textContent='Feed updated '+time;
+  $('patchStatus').textContent='Feed updated '+time;
+
+  $('homeNews').innerHTML=newsItems.slice(0,4).map(x=>{
+   const index=newsItems.indexOf(x);
+   return `<p><button class="btn secondary" onclick="openReader(${index})">${esc(x.title)}</button></p>`;
+  }).join('');
  }catch(e){
   ['newsStatus','competitiveStatus','patchStatus'].forEach(id=>$(id).textContent='Live feed temporarily unavailable.');
-  ['newsGrid','competitiveGrid','patchGrid'].forEach(id=>$(id).innerHTML='<div class="card">Feed unavailable. Visit <a href="https://www.fortnite.com/news" target="_blank" rel="noopener">official Fortnite news ↗</a>.</div>');
+  ['newsGrid','competitiveGrid','patchGrid'].forEach(id=>
+   $(id).innerHTML='<div class="card">News feed unavailable right now.</div>'
+  );
   $('homeNews').textContent='News feed temporarily unavailable.';
   console.warn('News:',e.message);
  }
@@ -511,37 +739,41 @@ async function loadNews(){
 async function loadShop(){
  $('shopStatus').textContent='Loading current Fortnite Item Shop...';
  $('shopGrid').innerHTML='<div class="card">Loading shop...</div>';
+
  try{
   const response=await fetch(SHOP_URL,{cache:'no-store'});
-  if(!response.ok)throw new Error('Item Shop API returned '+response.status);
-  const json=await response.json(),data=json.data||{};
+  if(!response.ok)throw new Error('Item Shop API unavailable');
+  const json=await response.json();
+  const data=json.data||{};
   const items=(data.sections||[]).filter(s=>!s.upcoming).flatMap(s=>s.items||[]);
+
   $('shopGrid').innerHTML=items.length?items.map(i=>{
    const image=safeUrl(i.images?.card||i.images?.render||'');
    const price=i.price?.amount!=null?fmt(i.price.amount)+' V-Bucks':(i.price?.label||'Price unavailable');
-   const href=safeUrl(i.sourceUrl)||'https://www.fortnite.com/item-shop';
-   return '<article class="feed-card">'+(image?'<img src="'+esc(image)+'" loading="lazy" alt="'+esc(i.name)+'">':'')+'<div class="feed-body"><span class="badge">'+esc(i.rarity?.name||i.type||'COSMETIC')+'</span><h3>'+esc(i.name)+'</h3><p class="pink">'+esc(price)+'</p><a href="'+esc(href)+'" target="_blank" rel="noopener">VIEW ITEM ↗</a></div></article>';
+   return `
+    <article class="feed-card">
+     ${image?`<img src="${esc(image)}" loading="lazy" alt="${esc(i.name)}">`:''}
+     <div class="feed-body">
+      <span class="badge">${esc(i.rarity?.name||i.type||'COSMETIC')}</span>
+      <h3>${esc(i.name)}</h3>
+      <p class="pink">${esc(price)}</p>
+     </div>
+    </article>`;
   }).join(''):'<div class="card">No shop items returned.</div>';
-  $('shopStatus').textContent='Shop date: '+(esc(data.shopDate||'Latest'))+' · '+items.length+' items'+(data.stale?' · Showing last available data':'');
+
+  $('shopStatus').textContent='Latest available shop · '+items.length+' items';
   shopLoaded=true;
  }catch(e){
   $('shopStatus').textContent='Shop feed temporarily unavailable.';
-  $('shopGrid').innerHTML='<div class="card">Could not load shop. <a href="https://itemshop.gg/fortnite" target="_blank" rel="noopener">Open Item Shop ↗</a></div>';
+  $('shopGrid').innerHTML='<div class="card">Could not load the shop right now.</div>';
   console.warn('Shop:',e.message);
  }
-}
-
-async function signOut(){
- if(!db)return;
- if(!confirm('Sign out? Your anonymous account may not be recoverable on this device.'))return;
- if(heartbeatTimer)clearInterval(heartbeatTimer);
- await db.auth.signOut();
- location.reload();
 }
 
 init();
 setInterval(loadNews,10*60*1000);
 setInterval(loadFortnitePlayers,60*1000);
+setInterval(loadWebsiteCounts,60*1000);
 setInterval(()=>{if(shopLoaded)loadShop()},10*60*1000);
 </script>
 </body>
