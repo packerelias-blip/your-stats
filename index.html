@@ -279,8 +279,12 @@ footer:before{content:"❄ YOUR STATS ❄";display:block;color:#ff6876;font-size
  </div>
 
  <div class="card">
-  <div class="section-title"><h3>Reload statistics</h3><span class="pill">RELOAD</span></div>
-  <div id="reloadPreview" class="small">Reload statistics will appear here when provided by the stats service.</div>
+  <div class="section-title"><h3>Reload statistics</h3><span class="pill">FORTNITE TRACKER</span></div>
+  <label>Fortnite Tracker / Fortnite.gg Reload profile URL</label>
+  <input id="reloadTrackerUrl" type="url" value="https://fortnitetracker.com/fortnite/profile/epic/Xset%20SNX/matchmaking/reload" placeholder="Paste your Reload profile URL">
+  <button id="reloadFetchButton" onclick="fetchReloadStats()">FETCH RELOAD STATS</button>
+  <div id="reloadSourceMessage"></div>
+  <div id="reloadPreview" class="small">Paste a Reload profile URL and fetch its statistics.</div>
  </div>
 
  <div class="card">
@@ -400,12 +404,13 @@ footer:before{content:"❄ YOUR STATS ❄";display:block;color:#ff6876;font-size
 const SUPABASE_URL="https://tlbbclagtyjwceqyvhtg.supabase.co";
 const SUPABASE_KEY="sb_publishable_4TfLb-2nruQyldRt1ryF0A_it36wyEP";
 const FORTNITE_FUNCTION=SUPABASE_URL+"/functions/v1/Fortnite-player-stats-";
+const RELOAD_FUNCTION=SUPABASE_URL+"/functions/v1/fortnite-reload-stats";
 const ITEM_SHOP_API="https://itemshop.gg/api/v1/shop/fortnite";
 const ITEM_SHOP_CACHE_KEY="yourstats_fortnite_itemshop_v1";
 const ITEM_SHOP_CACHE_TIME=5*60*1000;
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
-let currentUser=null,isAdmin=false,leaderboardMode="combined",lastImported=null;
+let currentUser=null,isAdmin=false,leaderboardMode="combined",lastImported=null,lastReloadStats=null;
 let shopLoading=false,shopTimer=null;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -718,7 +723,22 @@ function renderRanked(ranked,rankedError){
  return `<p class="notice">Ranked data was received, but the service did not provide a recognised division format. The full response is shown below.</p>${genericDataPanel(ranked,"No Ranked data.")}`;
 }
 function renderReload(reload){
- if(!reload||typeof reload!=="object"||!Object.keys(reload).length)return `<p class="small">No Reload statistics were returned by the stats service.</p>`;
+ if(!reload||typeof reload!=="object"||!Object.keys(reload).length)return `<p class="small">No Reload statistics loaded yet. Paste a profile URL above and select Fetch Reload Stats.</p>`;
+ if(Array.isArray(reload.entries)&&reload.entries.length){
+  const cards=reload.entries.map((o,i)=>{
+   const matches=findValue(o,["matches","matchesPlayed","games","gamesPlayed"]);
+   const wins=findValue(o,["wins","victories","top1"]);
+   const kills=findValue(o,["kills","eliminations"]);
+   const deaths=findValue(o,["deaths"]);
+   const kd=findValue(o,["kd","kdr","killDeathRatio"]);
+   return `<div class="rank-card"><h3>Reload statistics${reload.entries.length>1?" · "+(i+1):""}</h3><div class="stat-grid">
+    <div class="stat-box"><span class="small">Matches</span><strong>${matches===null?"—":fmt(matches)}</strong></div>
+    <div class="stat-box"><span class="small">Wins</span><strong>${wins===null?"—":fmt(wins)}</strong></div>
+    <div class="stat-box"><span class="small">Kills</span><strong>${kills===null?"—":fmt(kills)}</strong></div>
+   </div>${deaths!==null?`<p class="small">Deaths: ${fmt(deaths)}</p>`:""}${kd!==null?`<p class="small">K/D: ${esc(kd)}</p>`:""}</div>`;
+  }).join("");
+  return `<div class="rank-grid">${cards}</div><details style="margin-top:15px"><summary class="small">View full Reload page data</summary>${genericDataPanel(reload,"No Reload data.")}</details>`;
+ }
  const candidates=[];
  function walk(value,path="",depth=0){
   if(depth>6||!value||typeof value!=="object")return;
@@ -758,6 +778,40 @@ function renderSpecialStats(reload,ranked,rankedError){
  $("rankedPreview").innerHTML=renderRanked(ranked,rankedError);
 }
 
+async function fetchReloadStats(){
+ if(!currentUser)return note("reloadSourceMessage","Please log in before fetching Reload statistics.");
+ const trackerUrl=$("reloadTrackerUrl")?.value.trim()||"";
+ if(!trackerUrl)return note("reloadSourceMessage","Paste your Fortnite Tracker or Fortnite.gg Reload profile URL.");
+ const button=$("reloadFetchButton");
+ if(button){button.disabled=true;button.textContent="FETCHING…"}
+ note("reloadSourceMessage","Fetching Reload statistics from the profile page…",true);
+ try{
+  const {data:sd,error:sessionError}=await db.auth.getSession();if(sessionError)throw sessionError;
+  const token=sd.session?.access_token;if(!token)throw Error("Your login session has expired. Please log in again.");
+  const response=await fetch(RELOAD_FUNCTION,{
+   method:"POST",
+   headers:{"Content-Type":"application/json","apikey":SUPABASE_KEY,"Authorization":"Bearer "+token},
+   body:JSON.stringify({trackerUrl})
+  });
+  let result;try{result=await response.json()}catch(e){throw Error("The Reload service returned an invalid response.")}
+  if(!response.ok||!result.success)throw Error(result.error||"Reload lookup failed. HTTP "+response.status);
+  lastReloadStats={reloadStats:result.reloadStats,sourceUrl:result.sourceUrl||trackerUrl,fetchedAt:result.fetchedAt||new Date().toISOString()};
+  $("reloadPreview").innerHTML=renderReload(result.reloadStats);
+  const {data:row,error:rowError}=await db.from("player_stats").select("reload_stats").eq("user_id",currentUser.id).maybeSingle();
+  if(rowError)throw rowError;
+  if(row){
+   const prior=row.reload_stats&&typeof row.reload_stats==="object"?row.reload_stats:{};
+   const merged={...prior,reload:result.reloadStats,reloadUrl:lastReloadStats.sourceUrl,reloadFetchedAt:lastReloadStats.fetchedAt};
+   const {error:updateError}=await db.from("player_stats").update({reload_stats:merged}).eq("user_id",currentUser.id);
+   if(updateError)throw updateError;
+   note("reloadSourceMessage","Reload statistics fetched and saved to Supabase.",true);
+  }else{
+   note("reloadSourceMessage","Reload statistics fetched. Import your Battle Royale stats once to save both sections to your profile.",true);
+  }
+ }catch(error){note("reloadSourceMessage",error.message||"Could not fetch Reload statistics.")}
+ finally{if(button){button.disabled=false;button.textContent="FETCH RELOAD STATS"}}
+}
+
 function renderImport(d,username){
  $("importPreview").innerHTML=`
  <div class="section-title"><h3>${esc(username)}</h3><span class="pill">API DATA</span></div>
@@ -783,15 +837,15 @@ async function fetchFortniteStats(){
   });
   let result;try{result=await response.json()}catch(e){throw Error("The stats service returned an invalid response.")}
   if(!response.ok||!result.success)throw Error(result.error||result.message||"Player lookup failed. HTTP "+response.status);
-  const raw=extractRawStats(result),data=extractStats(result);
-  const reload=findReloadData(result,raw),ranked=findRankedData(result);
+  const data=extractStats(result);
+  const ranked=findRankedData(result);
   lastImported={
    username:result.player?.username||username,
    accountId:result.player?.accountId||"",
-   data,reload,ranked,rankedError:result.rankedError||null,
+   data,ranked,rankedError:result.rankedError||null,
    fetchedAt:result.fetchedAt||new Date().toISOString()
   };
-  renderImport(data,lastImported.username);renderSpecialStats(reload,ranked,lastImported.rankedError);
+  renderImport(data,lastImported.username);renderSpecialStats(lastReloadStats?.reloadStats||null,ranked,lastImported.rankedError);
   note("importMessage","Player found. Review the statistics and save them to your profile.",true);
  }catch(e){note("importMessage",e.message||"Could not retrieve player statistics.")}
  finally{$("searchImportButton").disabled=false;$("searchImportButton").textContent="SEARCH PLAYER"}
@@ -799,7 +853,10 @@ async function fetchFortniteStats(){
 async function saveImportedStats(){
  if(!currentUser){note("importMessage","Log in first.");return false}
  if(!lastImported){note("importMessage","Search for a player first.");return false}
- const {username,accountId,data,fetchedAt,reload,ranked,rankedError}=lastImported;
+ const {username,accountId,data,fetchedAt,ranked,rankedError}=lastImported;
+ const {data:priorRow,error:priorError}=await db.from("player_stats").select("reload_stats").eq("user_id",currentUser.id).maybeSingle();
+ if(priorError)throw priorError;
+ const priorSpecial=priorRow?.reload_stats&&typeof priorRow.reload_stats==="object"?priorRow.reload_stats:{};
  const record={
   season:"lifetime",user_id:currentUser.id,epic_username:username,
   total_matches:data.totalMatches,total_wins:data.totalWins,total_kills:data.totalKills,
@@ -808,7 +865,10 @@ async function saveImportedStats(){
   stats_source_url:"https://www.api-fortnite.com/",api_account_id:accountId,
   api_fetched_at:fetchedAt,stats_updated_at:new Date().toISOString(),
   reload_stats:{
-   reload:reload||{},
+   ...priorSpecial,
+   reload:lastReloadStats?.reloadStats||priorSpecial.reload||{},
+   reloadUrl:lastReloadStats?.sourceUrl||priorSpecial.reloadUrl||$("reloadTrackerUrl")?.value.trim()||"",
+   reloadFetchedAt:lastReloadStats?.fetchedAt||priorSpecial.reloadFetchedAt||null,
    ranked:ranked||{},
    rankedError:rankedError||null,
    fetchedAt:fetchedAt
@@ -869,6 +929,7 @@ async function loadStats(){
  <p class="small">Source: ${esc(data.stats_source||"Unknown")}</p>
  <p class="small">Last imported: ${data.api_fetched_at?new Date(data.api_fetched_at).toLocaleString():"Not available"}</p>`;
  const special=data.reload_stats||{};
+ if($("reloadTrackerUrl")&&special.reloadUrl)$("reloadTrackerUrl").value=special.reloadUrl;
  renderSpecialStats(special.reload||{},special.ranked||{},special.rankedError);
 }
 async function reloadSavedStats(){
