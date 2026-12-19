@@ -1,24 +1,53 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#090611">
-<title>YOUR STATS | Competitive Hub</title>
+<title>YOUR STATS | Fortnite Competitive</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <style>
-:root{--bg:#090611;--panel:#151020;--panel2:#211532;--border:#382653;--purple:#a855f7;--pink:#e879f9;--white:#f8f3ff;--muted:#a99ab9;--green:#4ce0a0;--red:#ff5d72}
+:root {
+ --bg:#090611;
+ --panel:#151020;
+ --panel2:#211532;
+ --border:#382653;
+ --purple:#a855f7;
+ --pink:#e879f9;
+ --white:#f8f3ff;
+ --muted:#a99ab9;
+ --green:#4ce0a0;
+ --red:#ff5d72;
+}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--white);font-family:Arial,sans-serif}
-button,input,select{font:inherit}button{cursor:pointer}
-header{height:68px;display:flex;align-items:center;justify-content:space-between;padding:0 4%;border-bottom:1px solid var(--border);background:#0d0917;position:sticky;top:0;z-index:20}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+a{color:var(--pink)}
+#loader{
+ position:fixed;inset:0;background:#090611;z-index:999;
+ display:flex;align-items:center;justify-content:center;
+ flex-direction:column;transition:opacity .5s;
+}
+.loader-logo{font-size:65px;font-weight:1000;letter-spacing:7px;color:var(--purple)}
+.loader-logo span{color:white}
+.loader-line{width:180px;height:4px;background:#241633;border-radius:9px;overflow:hidden;margin-top:25px}
+.loader-line:after{content:"";display:block;width:40%;height:100%;background:var(--pink);animation:loading 1s infinite}
+@keyframes loading{from{transform:translateX(-100%)}to{transform:translateX(450%)}}
+header{
+ height:68px;display:flex;align-items:center;justify-content:space-between;
+ padding:0 4%;border-bottom:1px solid var(--border);
+ background:#0d0917;position:sticky;top:0;z-index:30
+}
 .logo{font-size:25px;font-weight:1000;letter-spacing:3px;color:var(--purple)}
 .logo span{color:white}
 .header-right{display:flex;gap:10px;align-items:center}
 .pill{border:1px solid var(--border);border-radius:30px;padding:8px 12px;color:var(--muted);font-size:10px}
 .dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--green);margin-right:6px}
 .layout{display:flex;min-height:calc(100vh - 68px)}
-nav{width:215px;flex-shrink:0;padding:15px 10px;border-right:1px solid var(--border);background:#0d0917}
+nav{width:220px;flex-shrink:0;padding:15px 10px;border-right:1px solid var(--border);background:#0d0917}
 .nav-label{font-size:9px;color:#806b9e;letter-spacing:3px;padding:14px 12px 7px}
 nav button{width:100%;text-align:left;padding:12px;margin:3px 0;border:0;border-radius:8px;background:none;color:#c2b4d4;font-size:13px}
 nav button:hover,nav button.active{background:#29183d;color:#e5b8ff;box-shadow:inset 3px 0 var(--purple)}
@@ -35,16 +64,19 @@ h2{font-size:20px}
 .card small{font-size:10px;letter-spacing:1px;color:var(--muted)}
 .number{font-size:28px;font-weight:900;margin-top:12px;overflow-wrap:anywhere}
 .purple{color:var(--purple)}.pink{color:var(--pink)}.green{color:var(--green)}.red{color:var(--red)}
-.hero{border:1px solid #7136a0;border-radius:16px;padding:27px;background:radial-gradient(ellipse at 90% 20%,#54247b 0,transparent 48%),linear-gradient(120deg,#211333,#100b19)}
-.hero h2{font-size:clamp(23px,3vw,34px)}
+.hero{border:1px solid #7136a0;border-radius:16px;padding:30px;background:radial-gradient(ellipse at 90% 20%,#54247b 0,transparent 48%),linear-gradient(120deg,#211333,#100b19)}
+.hero h2{font-size:clamp(23px,3vw,38px)}
 .btn{border:0;border-radius:8px;padding:11px 15px;background:linear-gradient(100deg,#7c3aed,var(--purple));color:white;font-weight:bold}
 .btn.secondary{background:#241633;border:1px solid var(--border)}
 .btn.danger{background:#702637}
 .btn:disabled{opacity:.5;cursor:not-allowed}
 .field-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;margin:17px 0}
 .field label{display:block;color:var(--muted);font-size:10px;margin-bottom:7px}
-.field input,.field select{width:100%;padding:12px;background:#0b0812;border:1px solid var(--border);border-radius:8px;color:white}
-.search{max-width:350px;width:100%;padding:12px;border:1px solid var(--border);border-radius:8px;background:#0b0812;color:white;margin:10px 0 18px}
+.field input,.field select,.field textarea{
+ width:100%;padding:12px;background:#0b0812;border:1px solid var(--border);
+ border-radius:8px;color:white
+}
+.search{max-width:400px;width:100%;padding:12px;border:1px solid var(--border);border-radius:8px;background:#0b0812;color:white;margin:10px 0 18px}
 .table-wrap{overflow-x:auto}
 table{width:100%;border-collapse:collapse;min-width:500px}
 th,td{text-align:left;padding:12px 9px;border-bottom:1px solid var(--border);font-size:12px}
@@ -55,7 +87,7 @@ th{color:var(--muted);font-size:10px;letter-spacing:1px}
 .notice{padding:14px 17px;border:1px solid #563477;background:#1c122b;border-radius:9px;color:#d9c1f2;font-size:12px;line-height:1.7;margin-top:18px}
 .feed-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;margin-top:18px}
 .feed-card{background:var(--panel);border:1px solid var(--border);border-radius:12px;overflow:hidden;min-width:0}
-.feed-card img{width:100%;height:155px;object-fit:cover;background:#100b19}
+.feed-card img{width:100%;height:165px;object-fit:cover;background:#100b19}
 .feed-body{padding:14px}
 .feed-body h3{font-size:15px;line-height:1.4}
 .feed-body p{font-size:12px;line-height:1.6;color:var(--muted)}
@@ -63,29 +95,37 @@ th{color:var(--muted);font-size:10px;letter-spacing:1px}
 .season-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid var(--border)}
 .season-row>div{min-width:0}
 .hidden{display:none!important}
-a{color:var(--pink)}
 .modal{position:fixed;inset:0;background:#05030bdc;z-index:100;display:none;align-items:center;justify-content:center;padding:16px}
 .modal.open{display:flex}
-.modal-box{background:#151020;border:1px solid var(--purple);border-radius:14px;padding:22px;width:min(650px,100%);max-height:85vh;overflow:auto}
-.modal-box h2{line-height:1.4}
+.modal-box{background:#151020;border:1px solid var(--purple);border-radius:14px;padding:22px;width:min(700px,100%);max-height:85vh;overflow:auto}
 .modal-close{float:right;background:#30203f;color:white;border:0;border-radius:6px;padding:8px 12px}
 footer{border-top:1px solid var(--border);padding:23px;text-align:center;color:var(--muted);font-size:10px}
 @media(max-width:1000px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}nav{width:185px}.feed-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:650px){
-header{height:60px;padding:0 13px}.header-right .pill:first-child{display:none}
-.layout{display:block}
-nav{width:100%;display:flex;overflow-x:auto;padding:6px;position:sticky;top:60px;z-index:20;border:0;border-bottom:1px solid var(--border)}
-.nav-label{display:none}nav button{width:auto;min-width:max-content;margin:0 3px;padding:11px}
-main{padding:21px 12px}.grid{gap:8px}.card{padding:13px}.number{font-size:23px}
-.feed-grid,.field-grid{grid-template-columns:1fr}.hero{padding:20px}
+ header{height:60px;padding:0 13px}.header-right .pill:first-child{display:none}
+ .layout{display:block}
+ nav{width:100%;display:flex;overflow-x:auto;padding:6px;position:sticky;top:60px;z-index:20;border:0;border-bottom:1px solid var(--border)}
+ .nav-label{display:none}nav button{width:auto;min-width:max-content;margin:0 3px;padding:11px}
+ main{padding:21px 12px}.grid{gap:8px}.card{padding:13px}.number{font-size:23px}
+ .feed-grid,.field-grid{grid-template-columns:1fr}.hero{padding:20px}
 }
 @media(max-width:350px){.grid{grid-template-columns:1fr}}
 </style>
 </head>
+
 <body>
+<div id="loader">
+ <div class="loader-logo">YS<span>.</span></div>
+ <div style="letter-spacing:5px;color:#a99ab9;font-size:10px;margin-top:8px">YOUR STATS</div>
+ <div class="loader-line"></div>
+ <p class="sub">LOADING YOUR COMPETITIVE HUB</p>
+</div>
 
 <header>
- <div><div class="logo">YS<span>.</span></div><div style="font-size:9px;letter-spacing:3px;color:var(--muted)">YOUR STATS</div></div>
+ <div>
+  <div class="logo">YS<span>.</span></div>
+  <div style="font-size:9px;letter-spacing:3px;color:var(--muted)">YOUR STATS</div>
+ </div>
  <div class="header-right">
   <div class="pill">FORTNITE COMPETITIVE</div>
   <div class="pill"><span class="dot" id="statusDot"></span><span id="statusText">CONNECTING</span></div>
@@ -101,12 +141,16 @@ main{padding:21px 12px}.grid{gap:8px}.card{padding:13px}.number{font-size:23px}
  <button data-page="tournaments">◈ Tournaments</button>
  <button data-page="submit">＋ Submit Results</button>
  <div class="nav-label">DISCOVER</div>
- <button data-page="news">▤ Live News</button>
+ <button data-page="news">▤ Fortnite News</button>
  <button data-page="competitive">♛ Competitive</button>
  <button data-page="patches">▧ Patch Notes</button>
  <button data-page="leaks">◇ Leaks</button>
+ <div class="nav-label">GAME DATABASE</div>
  <button data-page="shop">▣ Item Shop</button>
- <div class="nav-label">ACCOUNT</div>
+ <button data-page="cosmetics">✦ Cosmetics</button>
+ <button data-page="gameinfo">⌖ Game Info</button>
+ <div class="nav-label">COMMUNITY</div>
+ <button data-page="community">◎ Community</button>
  <button data-page="account">⚙ Account</button>
  <button data-page="admin" id="adminNav" class="hidden">♛ Admin HQ</button>
 </nav>
@@ -115,46 +159,51 @@ main{padding:21px 12px}.grid{gap:8px}.card{padding:13px}.number{font-size:23px}
 <section class="page active" id="home">
  <div class="tag">YOUR COMPETITIVE DESTINATION</div>
  <div class="hero">
-  <div class="tag">WELCOME TO THE PURPLE ERA</div>
+  <div class="tag">WELCOME TO YOUR STATS</div>
   <h2>TRACK YOUR GAME.<br><span class="pink">OWN THE LEADERBOARD.</span></h2>
   <p class="sub">Your Fortnite competitive career, all in one place.</p>
-  <button class="btn" onclick="go('profile')">VIEW PLAYER PROFILE →</button>
+  <button class="btn" onclick="go('profile')">VIEW PLAYER PROFILES →</button>
  </div>
  <div class="heading">PLATFORM OVERVIEW</div>
  <div class="grid">
   <div class="card"><small>PLAYERS WITH APPROVED RESULTS</small><div class="number" id="playerCount">—</div></div>
   <div class="card"><small>APPROVED RESULTS</small><div class="number" id="resultCount">—</div></div>
   <div class="card"><small>FORTNITE PLAYERS ONLINE*</small><div class="number purple" id="fortniteLiveCount">—</div><p class="sub" id="fortniteLiveUpdated">Loading tracker...</p></div>
-  <div class="card"><small>UNIQUE WEBSITE VISITORS</small><div class="number pink" id="websiteVisitorCount">—</div></div>
-  <div class="card"><small>VISITORS ACTIVE NOW</small><div class="number green" id="activeVisitorCount">—</div></div>
   <div class="card"><small>YOUR PR</small><div class="number purple" id="myPR">—</div></div>
  </div>
  <div class="card" style="margin-top:15px">
   <div class="heading">LATEST NEWS</div>
   <div id="homeNews" class="sub">Loading news...</div>
  </div>
- <div class="notice">*Fortnite player count is a third-party estimate, not an official Epic Games live total. Only approved submissions count toward rankings.</div>
+ <div class="notice">*Third-party player count estimates are not official Epic Games statistics. Rankings only use approved YOUR STATS submissions.</div>
 </section>
 
 <section class="page" id="profile">
- <div class="tag">PLAYER DATABASE</div><h1>Player <span>Profile.</span></h1>
+ <div class="tag">PLAYER DATABASE</div><h1>Player <span>Profiles.</span></h1>
  <input class="search" id="profileSearch" placeholder="Search Epic username...">
  <button class="btn" onclick="searchProfile()">SEARCH PLAYER</button>
- <div id="profileResult" class="card" style="margin-top:20px"><p class="sub">Search for a player.</p></div>
+ <div id="profileResult" class="card" style="margin-top:20px"><p class="sub">Search for a player with approved results.</p></div>
 </section>
 
 <section class="page" id="leaderboard">
  <div class="tag">GLOBAL COMPETITION</div><h1>Global <span>Leaderboard.</span></h1>
- <p class="sub">Approved player results only.</p>
+ <p class="sub">Rankings are calculated from approved submissions.</p>
+ <select id="regionFilter" class="search" onchange="renderLeaderboard()">
+  <option value="">All regions</option><option>EU</option><option>NA Central</option><option>NA West</option><option>OCE</option><option>ASIA</option><option>BR</option><option>ME</option>
+ </select>
  <input class="search" id="leaderSearch" placeholder="Search players..." oninput="renderLeaderboard()">
- <div class="card table-wrap"><table><thead><tr><th>RANK</th><th>PLAYER</th><th>PR</th><th>RESULTS</th><th>STATUS</th></tr></thead><tbody id="leaderRows"><tr><td colspan="5">Loading...</td></tr></tbody></table></div>
+ <div class="card table-wrap"><table><thead><tr><th>RANK</th><th>PLAYER</th><th>PR</th><th>RESULTS</th><th>REGION</th></tr></thead><tbody id="leaderRows"><tr><td colspan="5">Loading...</td></tr></tbody></table></div>
 </section>
 
 <section class="page" id="tournaments">
  <div class="tag">COMPETITIVE EVENTS</div><h1>Tournament <span>Center.</span></h1>
- <div class="card"><h2>Official Fortnite Events</h2><p class="sub">Tournament schedules and competitive announcements.</p><a href="https://www.fortnite.com/competitive?region=EU&lang=en" target="_blank" rel="noopener">OPEN EU TOURNAMENTS ↗</a></div>
+ <div class="card">
+  <h2>Fortnite Competitive Events</h2>
+  <p class="sub">Official schedules and event details are not currently available through the YOUR STATS database. We will show event information here when a reliable data source is connected.</p>
+  <a href="https://www.fortnite.com/competitive" target="_blank" rel="noopener">Epic competitive event information ↗</a>
+ </div>
  <div class="heading">YOUR SUBMISSIONS</div>
- <div class="card table-wrap"><table><thead><tr><th>EVENT</th><th>PLACEMENT</th><th>PR CLAIMED</th><th>STATUS</th></tr></thead><tbody id="mySubmissions"><tr><td colspan="4">Loading...</td></tr></tbody></table></div>
+ <div class="card table-wrap"><table><thead><tr><th>EVENT</th><th>PLACEMENT</th><th>PR CLAIMED</th><th>STATUS</th></tr></thead><tbody id="mySubmissions"><tr><td colspan="4">Log in to view submissions.</td></tr></tbody></table></div>
 </section>
 
 <section class="page" id="submit">
@@ -177,7 +226,7 @@ main{padding:21px 12px}.grid{gap:8px}.card{padding:13px}.number{font-size:23px}
 </section>
 
 <section class="page" id="news">
- <div class="tag">LIVE FORTNITE FEED</div><h1>Fortnite <span>News.</span></h1>
+ <div class="tag">FORTNITE NEWS FEED</div><h1>Fortnite <span>News.</span></h1>
  <p class="sub" id="newsStatus">Connecting...</p>
  <div class="feed-grid" id="newsGrid"><div class="card">Loading...</div></div>
 </section>
@@ -186,7 +235,6 @@ main{padding:21px 12px}.grid{gap:8px}.card{padding:13px}.number{font-size:23px}
  <div class="tag">COMPETITIVE UPDATES</div><h1>Competitive <span>News.</span></h1>
  <p class="sub" id="competitiveStatus">Connecting...</p>
  <div class="feed-grid" id="competitiveGrid"><div class="card">Loading...</div></div>
- <div class="notice">Official tournament registration and schedules are managed by Epic Games.</div>
 </section>
 
 <section class="page" id="patches">
@@ -197,11 +245,10 @@ main{padding:21px 12px}.grid{gap:8px}.card{padding:13px}.number{font-size:23px}
 
 <section class="page" id="leaks">
  <div class="tag">UNCONFIRMED INFORMATION</div><h1>Leaks & <span>Rumours.</span></h1>
- <div class="notice">Leaks are unconfirmed and may be inaccurate. They are not official Epic Games announcements.</div>
+ <div class="notice">Leaks are unconfirmed information and may be inaccurate. YOUR STATS does not present rumours as official announcements.</div>
  <div class="card" style="margin-top:18px">
-  <h2>Community Discussions</h2>
-  <p class="sub">Rumours should always be checked before being treated as facts.</p>
-  <a href="https://x.com/search?q=Fortnite%20leaks&f=live" target="_blank" rel="noopener">COMMUNITY DISCUSSIONS ↗</a>
+  <h2>Leak feed not connected</h2>
+  <p class="sub">A reliable feed has not yet been configured. No fabricated leaks will be displayed.</p>
  </div>
 </section>
 
@@ -209,6 +256,31 @@ main{padding:21px 12px}.grid{gap:8px}.card{padding:13px}.number{font-size:23px}
  <div class="tag">LIVE COSMETIC TRACKER</div><h1>Item <span>Shop.</span></h1>
  <p class="sub" id="shopStatus">Loading current shop...</p>
  <div class="feed-grid" id="shopGrid"><div class="card">Loading...</div></div>
+</section>
+
+<section class="page" id="cosmetics">
+ <div class="tag">FORTNITE DATABASE</div><h1>Cosmetics <span>Database.</span></h1>
+ <p class="sub">The full cosmetics catalogue requires a connected cosmetics data provider. No incomplete or invented catalogue is shown.</p>
+ <div class="card">
+  <h2>Cosmetics search</h2>
+  <p class="sub">The catalogue API is not connected yet. This section will become searchable when the provider is configured.</p>
+ </div>
+</section>
+
+<section class="page" id="gameinfo">
+ <div class="tag">GAME DATABASE</div><h1>Weapons, Maps <span>& Modes.</span></h1>
+ <div class="card">
+  <h2>Game information database</h2>
+  <p class="sub">Weapon statistics, map locations and game mode data require a dedicated game-data provider. These datasets are not connected yet.</p>
+ </div>
+</section>
+
+<section class="page" id="community">
+ <div class="tag">YOUR STATS COMMUNITY</div><h1>Community <span>Hub.</span></h1>
+ <div class="card">
+  <h2>Community discussions</h2>
+  <p class="sub">Community posts and notifications need their own Supabase tables and access policies. They are not enabled yet, so this page will not pretend that messages are being saved.</p>
+ </div>
 </section>
 
 <section class="page" id="account">
@@ -242,7 +314,7 @@ main{padding:21px 12px}.grid{gap:8px}.card{padding:13px}.number{font-size:23px}
 
 <section class="page" id="admin">
  <div class="tag">RESTRICTED ACCESS</div><h1>Admin <span>Headquarters.</span></h1>
- <div class="notice">Admin access is checked by Supabase. Never grant admin privileges using browser-only code.</div>
+ <div class="notice">Admin access is verified by Supabase. Only accounts authorised in the database can open this section.</div>
  <div class="grid">
   <div class="card"><small>PENDING REVIEWS</small><div class="number" id="pendingCount">—</div></div>
   <div class="card"><small>APPROVED RESULTS</small><div class="number" id="approvedCount">—</div></div>
@@ -251,6 +323,10 @@ main{padding:21px 12px}.grid{gap:8px}.card{padding:13px}.number{font-size:23px}
  </div>
  <div class="heading">PENDING SUBMISSIONS</div>
  <div class="card" id="adminQueue"><p class="sub">Loading...</p></div>
+ <div class="heading">ADMIN TOOLS NOT YET CONFIGURED</div>
+ <div class="card">
+  <p class="sub">User bans, warnings, user lists, activity logs, reports and analytics require additional database tables and secure admin functions. They are not enabled by this frontend update.</p>
+ </div>
 </section>
 </main>
 </div>
@@ -262,12 +338,11 @@ main{padding:21px 12px}.grid{gap:8px}.card{padding:13px}.number{font-size:23px}
  </div>
 </div>
 
-<footer>YOUR STATS · PURPLE EDITION · Independent Fortnite project · Not affiliated with Epic Games</footer>
+<footer>YOUR STATS · Independent Fortnite project · Not affiliated with Epic Games</footer>
 
 <script>
 'use strict';
 
-/* YOUR SUPABASE PROJECT */
 const SUPABASE_URL='https://tlbbclagtyjwceqyvhtg.supabase.co';
 const SUPABASE_KEY='sb_publishable_4TfLb-2nruQyldRt1ryF0A_it36wyEP';
 
@@ -286,7 +361,6 @@ const safeUrl=value=>{
  try{const u=new URL(value);return u.protocol==='https:'?u.href:null}
  catch{return null}
 };
-
 const fmt=n=>Number(n||0).toLocaleString();
 
 function go(id){
@@ -304,7 +378,6 @@ function setStatus(message,ok){
  $('statusDot').style.background=ok?'#4ce0a0':'#ff5d72';
 }
 
-/* AUTHENTICATION */
 async function init(){
  loadNews();
  loadFortnitePlayers();
@@ -328,7 +401,6 @@ async function init(){
   setStatus('DATABASE CONNECTED',true);
   await checkAdmin();
   await loadPublicStats();
-  await loadWebsiteCounts();
   await loadMySubmissions();
   await loadMyPR();
  }catch(e){
@@ -336,6 +408,12 @@ async function init(){
   $('authMessage').textContent='Connection error: '+e.message;
   console.error(e);
  }
+
+ setTimeout(()=>{
+  const loader=$('loader');
+  loader.style.opacity='0';
+  setTimeout(()=>loader.remove(),550);
+ },700);
 }
 
 function updateAccountUI(){
@@ -343,26 +421,24 @@ function updateAccountUI(){
  $('authForms').classList.toggle('hidden',loggedIn);
  $('signedIn').classList.toggle('hidden',!loggedIn);
  $('accountEmail').textContent=loggedIn?user.email:'';
- $('accountStatus');
 }
 
 $('registerForm').addEventListener('submit',async e=>{
  e.preventDefault();
+ if(!db){$('authMessage').textContent='Database is unavailable.';return}
  const email=$('registerEmail').value.trim();
  const password=$('registerPassword').value;
  $('authMessage').textContent='Creating your account...';
  try{
-  const {error}=await db.auth.signUp({
-   email,password,
-   options:{emailRedirectTo:location.origin+location.pathname}
-  });
+  const {error}=await db.auth.signUp({email,password,options:{emailRedirectTo:location.origin+location.pathname}});
   if(error)throw error;
-  $('authMessage').textContent='Registration received. Check your email to confirm your account.';
+  $('authMessage').textContent='Registration received. Check your email if confirmation is enabled.';
  }catch(err){$('authMessage').textContent='Registration failed: '+err.message}
 });
 
 $('loginForm').addEventListener('submit',async e=>{
  e.preventDefault();
+ if(!db)return;
  $('authMessage').textContent='Logging in...';
  try{
   const {error}=await db.auth.signInWithPassword({
@@ -378,11 +454,9 @@ $('forgotButton').addEventListener('click',async()=>{
  const email=$('loginEmail').value.trim();
  if(!email){$('authMessage').textContent='Enter your email in the Login email field first.';return}
  try{
-  const {error}=await db.auth.resetPasswordForEmail(email,{
-   redirectTo:location.origin+location.pathname
-  });
+  const {error}=await db.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});
   if(error)throw error;
-  $('authMessage').textContent='Password reset email sent. Check your inbox.';
+  $('authMessage').textContent='Password reset email sent.';
  }catch(err){$('authMessage').textContent=err.message}
 });
 
@@ -393,23 +467,18 @@ $('logoutButton').addEventListener('click',async()=>{
 });
 
 async function checkAdmin(){
- if(!db||!user||user.is_anonymous){
-  isAdmin=false;
- }else{
+ if(!db||!user||user.is_anonymous){isAdmin=false}
+ else{
   try{
    const {data,error}=await db.rpc('is_site_admin');
    if(error)throw error;
    isAdmin=data===true;
-  }catch(e){
-   isAdmin=false;
-   console.warn('Admin check:',e.message);
-  }
+  }catch(e){isAdmin=false;console.warn('Admin check:',e.message)}
  }
  $('adminNav').classList.toggle('hidden',!isAdmin);
  $('adminStatus').textContent=isAdmin?'VERIFIED':'NO ACCESS';
 }
 
-/* APPROVED RESULTS AND LEADERBOARD */
 async function loadPublicStats(){
  if(!db)return;
  try{
@@ -418,9 +487,9 @@ async function loadPublicStats(){
   if(error)throw error;
   approved=data||[];
   $('resultCount').textContent=fmt(approved.length);
-  $('playerCount').textContent=fmt(
-   new Set(approved.map(r=>String(r.epic_username||'').trim().toLowerCase()).filter(Boolean)).size
-  );
+  $('playerCount').textContent=fmt(new Set(
+   approved.map(r=>String(r.epic_username||'').trim().toLowerCase()).filter(Boolean)
+  ).size);
   $('approvedCount').textContent=fmt(approved.length);
   renderLeaderboard();
  }catch(e){console.warn('Results:',e.message)}
@@ -432,23 +501,26 @@ function playerTotals(){
   const name=String(r.epic_username||'').trim();
   if(!name)return;
   const key=name.toLowerCase();
-  if(!players[key])players[key]={name,pr:0,results:0};
+  if(!players[key])players[key]={name,pr:0,results:0,regions:new Set()};
   players[key].pr+=Number(r.pr_awarded||0);
   players[key].results++;
+  if(r.region)players[key].regions.add(r.region);
  });
  return Object.values(players);
 }
 
 function renderLeaderboard(){
  const query=($('leaderSearch')?.value||'').trim().toLowerCase();
+ const region=$('regionFilter')?.value||'';
  const rows=playerTotals()
   .filter(p=>p.name.toLowerCase().includes(query))
+  .filter(p=>!region||p.regions.has(region))
   .sort((a,b)=>b.pr-a.pr||a.name.localeCompare(b.name));
 
  $('leaderRows').innerHTML=rows.length?rows.map((p,i)=>`
   <tr><td>#${i+1}</td><td><strong>${esc(p.name)}</strong></td>
   <td class="pink">${fmt(p.pr)}</td><td>${p.results}</td>
-  <td><span class="badge green">APPROVED</span></td></tr>
+  <td>${esc([...p.regions].join(', ')||'—')}</td></tr>
  `).join(''):'<tr><td colspan="5">No approved results found.</td></tr>';
 }
 
@@ -462,7 +534,7 @@ function searchProfile(){
  }
  const pr=rows.reduce((s,r)=>s+Number(r.pr_awarded||0),0);
  $('profileResult').innerHTML=`
-  <div class="tag">APPROVED RESULTS</div><h2>${esc(name)}</h2>
+  <div class="tag">APPROVED PLAYER PROFILE</div><h2>${esc(name)}</h2>
   <div class="grid">
    <div><small>POWER RANKING</small><div class="number pink">${fmt(pr)}</div></div>
    <div><small>APPROVED RESULTS</small><div class="number">${rows.length}</div></div>
@@ -481,21 +553,16 @@ async function loadMyPR(){
 }
 $('submitEpic').addEventListener('input',loadMyPR);
 
-/* SUBMIT RESULTS */
 $('submitForm').addEventListener('submit',async e=>{
  e.preventDefault();
  if(!user||user.is_anonymous){
   $('submitMessage').textContent='Please register or log in before submitting results.';
-  go('account');
-  return;
+  go('account');return;
  }
- const btn=$('submitButton');
- btn.disabled=true;
-
+ const btn=$('submitButton');btn.disabled=true;
  try{
   const evidence=safeUrl($('submitEvidence').value.trim());
   if(!evidence)throw new Error('Evidence must be a valid HTTPS link.');
-
   const payload={
    epic_username:$('submitEpic').value.trim(),
    event_name:$('submitEvent').value.trim(),
@@ -506,20 +573,16 @@ $('submitForm').addEventListener('submit',async e=>{
    user_id:user.id,
    status:'pending'
   };
-
   if(!payload.epic_username||!payload.event_name)throw new Error('Enter your Epic username and event name.');
   if(!Number.isInteger(payload.placement)||payload.placement<1)throw new Error('Invalid placement.');
   if(!Number.isInteger(payload.pr_claimed)||payload.pr_claimed<0)throw new Error('Invalid PR amount.');
-
   const {error}=await db.from('result_submissions').insert(payload);
   if(error)throw error;
-
   $('submitMessage').textContent='Submission received and waiting for review.';
   e.target.reset();
   await loadMySubmissions();
- }catch(err){
-  $('submitMessage').textContent='Submission failed: '+err.message;
- }finally{btn.disabled=false}
+ }catch(err){$('submitMessage').textContent='Submission failed: '+err.message}
+ finally{btn.disabled=false}
 });
 
 async function loadMySubmissions(){
@@ -536,16 +599,12 @@ async function loadMySubmissions(){
    <td><span class="badge ${r.status==='approved'?'green':r.status==='rejected'?'red':''}">${esc(r.status)}</span></td></tr>
   `).join(''):'<tr><td colspan="4">No submissions yet.</td></tr>';
  }catch(e){
-  $('mySubmissions').innerHTML='<tr><td colspan="4">Could not load submissions.</td></tr>';
+  $('mySubmissions').innerHTML='<tr><td colspan="4">Could not load submissions: '+esc(e.message)+'</td></tr>';
  }
 }
 
-/* ADMIN */
 async function loadAdmin(){
- if(!isAdmin){
-  $('adminQueue').innerHTML='<p class="sub">Administrator access required.</p>';
-  return;
- }
+ if(!isAdmin){$('adminQueue').innerHTML='<p class="sub">Administrator access required.</p>';return}
  try{
   const [pending,approvedRows,rejected]=await Promise.all([
    db.from('result_submissions').select('*',{count:'exact',head:true}).eq('status','pending'),
@@ -555,7 +614,6 @@ async function loadAdmin(){
   if(pending.error)throw pending.error;
   if(approvedRows.error)throw approvedRows.error;
   if(rejected.error)throw rejected.error;
-
   $('pendingCount').textContent=fmt(pending.count);
   $('approvedCount').textContent=fmt(approvedRows.count);
   $('rejectedCount').textContent=fmt(rejected.count);
@@ -566,25 +624,22 @@ async function loadAdmin(){
 
   $('adminQueue').innerHTML=data.length?data.map(r=>{
    const evidence=safeUrl(r.evidence_url);
-   return `
-    <div class="season-row">
-     <div><strong>${esc(r.epic_username)}</strong><br>
-      <span class="sub">${esc(r.event_name)} · #${esc(r.placement)} · ${esc(r.region)}</span><br>
-      ${evidence?`<a href="${esc(evidence)}" target="_blank" rel="noopener">View evidence ↗</a>`:'Invalid evidence link'}
-     </div>
-     <div>
-      <button class="btn" data-review="${esc(r.id)}" data-decision="approved">APPROVE</button>
-      <button class="btn danger" data-review="${esc(r.id)}" data-decision="rejected">REJECT</button>
-     </div>
-    </div>`;
+   return `<div class="season-row">
+    <div><strong>${esc(r.epic_username)}</strong><br>
+     <span class="sub">${esc(r.event_name)} · #${esc(r.placement)} · ${esc(r.region)}</span><br>
+     ${evidence?`<a href="${esc(evidence)}" target="_blank" rel="noopener">View evidence ↗</a>`:'Invalid evidence link'}
+    </div>
+    <div>
+     <button class="btn" data-review="${esc(r.id)}" data-decision="approved">APPROVE</button>
+     <button class="btn danger" data-review="${esc(r.id)}" data-decision="rejected">REJECT</button>
+    </div>
+   </div>`;
   }).join(''):'<p class="sub">No pending submissions.</p>';
 
   $('adminQueue').querySelectorAll('[data-review]').forEach(b=>
    b.addEventListener('click',()=>reviewResult(b.dataset.review,b.dataset.decision))
   );
- }catch(e){
-  $('adminQueue').textContent='Admin setup or permissions error: '+e.message;
- }
+ }catch(e){$('adminQueue').textContent='Admin permissions or setup error: '+e.message}
 }
 
 async function reviewResult(id,decision){
@@ -593,37 +648,10 @@ async function reviewResult(id,decision){
  try{
   const {error}=await db.rpc('review_result_submission',{submission_id:id,decision});
   if(error)throw error;
-  await loadAdmin();
-  await loadPublicStats();
+  await loadAdmin();await loadPublicStats();
  }catch(e){alert('Review failed: '+e.message)}
 }
 
-/* VISITOR COUNTER */
-function getVisitorId(){
- const key='your_stats_visitor_id';
- let id=localStorage.getItem(key);
- if(!id){
-  id=crypto.randomUUID();
-  localStorage.setItem(key,id);
- }
- return id;
-}
-
-async function loadWebsiteCounts(){
- if(!db)return;
- try{
-  const {data,error}=await db.rpc('record_site_visit',{p_visitor_id:getVisitorId()});
-  if(error)throw error;
-  const result=Array.isArray(data)?data[0]:data;
-  if(!result)throw new Error('No visitor count returned');
-  $('websiteVisitorCount').textContent=fmt(result.total_visitors);
-  $('activeVisitorCount').textContent=fmt(result.active_visitors);
- }catch(e){
-  console.warn('Visitor counter:',e.message);
- }
-}
-
-/* FORTNITE PLAYER COUNT */
 async function loadFortnitePlayers(){
  try{
   const proxy='https://api.allorigins.win/raw?url='+encodeURIComponent(TRACKER_URL);
@@ -644,7 +672,6 @@ async function loadFortnitePlayers(){
  }
 }
 
-/* NEWS FEED AND IN-SITE READER */
 function parseFeed(xml){
  const doc=new DOMParser().parseFromString(xml,'text/xml');
  if(doc.querySelector('parsererror'))throw new Error('Invalid RSS feed');
@@ -652,31 +679,24 @@ function parseFeed(xml){
   const get=tag=>item.getElementsByTagName(tag)[0]?.textContent||'';
   const media=item.getElementsByTagName('media:content')[0];
   const enclosure=item.querySelector('enclosure');
-  return {
-   title:get('title'),
-   link:get('link'),
-   description:get('description'),
-   date:get('pubDate'),
-   image:media?.getAttribute('url')||enclosure?.getAttribute('url')||''
-  };
+  return {title:get('title'),link:get('link'),description:get('description'),date:get('pubDate'),
+   image:media?.getAttribute('url')||enclosure?.getAttribute('url')||''};
  }).filter(x=>x.title&&x.link);
 }
-
 function plainText(html){
  return new DOMParser().parseFromString(html||'','text/html').body.textContent||'';
 }
 
 function openReader(index){
- const item=newsItems[index];
- if(!item)return;
+ const item=newsItems[index];if(!item)return;
  const image=safeUrl(item.image);
  $('readerContent').innerHTML=`
   <div class="tag">YOUR STATS NEWS READER</div>
-  <h2>${esc(item.title)}</h2>
-  <p class="sub">${esc(item.date)}</p>
+  <h2>${esc(item.title)}</h2><p class="sub">${esc(item.date)}</p>
   ${image?`<img src="${esc(image)}" style="width:100%;max-height:280px;object-fit:cover;border-radius:9px">`:''}
   <p style="line-height:1.8;color:#d8cce5">${esc(plainText(item.description))}</p>
-  <p class="sub">This is the article preview provided by the news feed. The feed does not always provide the complete article.</p>
+  <p class="sub">This is the article preview supplied by the feed; a full article is not always provided.</p>
+  <a href="${esc(safeUrl(item.link)||'#')}" target="_blank" rel="noopener">Open original article ↗</a>
  `;
  $('readerModal').classList.add('open');
 }
@@ -687,17 +707,14 @@ function renderFeed(target,items,label){
   const index=newsItems.indexOf(item);
   const image=safeUrl(item.image);
   const desc=plainText(item.description).slice(0,190);
-  return `
-   <article class="feed-card">
-    ${image?`<img src="${esc(image)}" loading="lazy" alt="">`:''}
-    <div class="feed-body">
-     <span class="badge">${label}</span>
-     <h3>${esc(item.title)}</h3>
-     <p>${esc(desc)}</p>
-     <div class="feed-meta">${esc(item.date)}</div>
-     <button class="btn secondary" onclick="openReader(${index})">READ INSIDE YOUR STATS</button>
-    </div>
-   </article>`;
+  return `<article class="feed-card">
+   ${image?`<img src="${esc(image)}" loading="lazy" alt="">`:''}
+   <div class="feed-body"><span class="badge">${label}</span>
+    <h3>${esc(item.title)}</h3><p>${esc(desc)}</p>
+    <div class="feed-meta">${esc(item.date)}</div>
+    <button class="btn secondary" onclick="openReader(${index})">READ INSIDE YOUR STATS</button>
+   </div>
+  </article>`;
  }).join(''):'<div class="card">No matching articles found.</div>';
 }
 
@@ -707,60 +724,46 @@ async function loadNews(){
   if(!response.ok)throw new Error('RSS unavailable');
   newsItems=parseFeed(await response.text());
   if(!newsItems.length)throw new Error('Feed empty');
-
   renderFeed('newsGrid',newsItems,'FORTNITE NEWS');
-
   const competitive=newsItems.filter(x=>/fncs|competitive|tournament|cup|championship|cash cup/i.test(x.title+' '+x.description));
   const patches=newsItems.filter(x=>/update|patch|hotfix|downtime|v\d+\.\d+/i.test(x.title+' '+x.description));
-
   renderFeed('competitiveGrid',competitive,'COMPETITIVE');
   renderFeed('patchGrid',patches,'PATCH UPDATE');
-
   const time=new Date().toLocaleTimeString();
   $('newsStatus').textContent='Feed updated '+time;
   $('competitiveStatus').textContent='Feed updated '+time;
   $('patchStatus').textContent='Feed updated '+time;
-
   $('homeNews').innerHTML=newsItems.slice(0,4).map(x=>{
    const index=newsItems.indexOf(x);
    return `<p><button class="btn secondary" onclick="openReader(${index})">${esc(x.title)}</button></p>`;
   }).join('');
  }catch(e){
   ['newsStatus','competitiveStatus','patchStatus'].forEach(id=>$(id).textContent='Live feed temporarily unavailable.');
-  ['newsGrid','competitiveGrid','patchGrid'].forEach(id=>
-   $(id).innerHTML='<div class="card">News feed unavailable right now.</div>'
-  );
+  ['newsGrid','competitiveGrid','patchGrid'].forEach(id=>$(id).innerHTML='<div class="card">News feed unavailable right now.</div>');
   $('homeNews').textContent='News feed temporarily unavailable.';
   console.warn('News:',e.message);
  }
 }
 
-/* ITEM SHOP */
 async function loadShop(){
  $('shopStatus').textContent='Loading current Fortnite Item Shop...';
  $('shopGrid').innerHTML='<div class="card">Loading shop...</div>';
-
  try{
   const response=await fetch(SHOP_URL,{cache:'no-store'});
   if(!response.ok)throw new Error('Item Shop API unavailable');
   const json=await response.json();
   const data=json.data||{};
   const items=(data.sections||[]).filter(s=>!s.upcoming).flatMap(s=>s.items||[]);
-
   $('shopGrid').innerHTML=items.length?items.map(i=>{
    const image=safeUrl(i.images?.card||i.images?.render||'');
    const price=i.price?.amount!=null?fmt(i.price.amount)+' V-Bucks':(i.price?.label||'Price unavailable');
-   return `
-    <article class="feed-card">
-     ${image?`<img src="${esc(image)}" loading="lazy" alt="${esc(i.name)}">`:''}
-     <div class="feed-body">
-      <span class="badge">${esc(i.rarity?.name||i.type||'COSMETIC')}</span>
-      <h3>${esc(i.name)}</h3>
-      <p class="pink">${esc(price)}</p>
-     </div>
-    </article>`;
+   return `<article class="feed-card">
+    ${image?`<img src="${esc(image)}" loading="lazy" alt="${esc(i.name)}">`:''}
+    <div class="feed-body"><span class="badge">${esc(i.rarity?.name||i.type||'COSMETIC')}</span>
+     <h3>${esc(i.name)}</h3><p class="pink">${esc(price)}</p>
+    </div>
+   </article>`;
   }).join(''):'<div class="card">No shop items returned.</div>';
-
   $('shopStatus').textContent='Latest available shop · '+items.length+' items';
   shopLoaded=true;
  }catch(e){
@@ -773,7 +776,6 @@ async function loadShop(){
 init();
 setInterval(loadNews,10*60*1000);
 setInterval(loadFortnitePlayers,60*1000);
-setInterval(loadWebsiteCounts,60*1000);
 setInterval(()=>{if(shopLoaded)loadShop()},10*60*1000);
 </script>
 </body>
