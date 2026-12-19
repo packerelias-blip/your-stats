@@ -275,129 +275,7 @@ footer:before{content:"❄ YOUR STATS ❄";display:block;color:#ff6876;font-size
    <div><label>Game mode</label><select id="savedGameMode" onchange="loadStats()"><option value="br">Battle Royale · Build</option><option value="zb">Zero Build</option></select></div>
    <div><label>Playlist</label><select id="savedPlaylist" onchange="loadStats()"><option value="solo">Solo</option><option value="duo">Duo</option><option value="trio">Trio</option><option value="squad">Squad</option></select></div>
   </div>
-  <div id="reloadStatsMessage"></div><div id="statsPreview"></div>
- </div>
-
- <div class="card">
-  <div class="section-title" style="margin-top:0">
-   <h3>Ranked statistics</h3><button class="secondary" onclick="reloadRankedStats()">↻ RELOAD RANKED</button>
-  </div>
-  <p class="small">Your latest ranked divisions and progress.</p>
-  <div id="rankedMessage"></div><div id="rankedPreview"></div>
- </div>
-</section>
-
-<section id="players" class="page">
- <div class="section-title"><h2>Find players</h2></div>
- <div class="card">
-  <label>Search Epic username</label><input id="playerSearch" placeholder="Search players…" oninput="renderPlayers()">
-  <div id="playersList">Loading players…</div>
- </div>
-</section>
-
-<section id="leaderboard" class="page">
- <div class="section-title"><h2>Competitive leaderboard</h2></div>
- <div class="card"><div id="leaderboardList">Loading leaderboard…</div></div>
-</section>
-
-<section id="submit" class="page">
- <div class="section-title"><h2>Submit tournament PR</h2></div>
- <div class="card">
-  <form id="resultForm">
-   <label>Epic username</label><input id="resultEpic" required maxlength="40">
-   <label>Event name</label><input id="eventName" required maxlength="120">
-   <div class="form-grid">
-    <div><label>Placement</label><input id="placement" type="number" min="1" required></div>
-    <div><label>PR claimed</label><input id="prClaimed" type="number" min="0" required></div>
-   </div>
-   <label>Region</label><select id="resultRegion"><option>EU</option><option>NAC</option><option>NAW</option><option>BR</option><option>ASIA</option><option>ME</option><option>OCE</option></select>
-   <label>Proof URL</label><input id="evidenceUrl" type="url" required placeholder="https://…">
-   <button type="submit">SUBMIT RESULT</button><div id="resultMessage"></div>
-  </form>
- </div>
- <div class="card"><h3>My submissions</h3><div id="mySubmissions">Log in to see your submissions.</div></div>
-</section>
-
-<section id="community" class="page">
- <div class="section-title"><h2>Community</h2></div>
- <div class="card">
-  <form id="postForm">
-   <label>Post type</label><select id="postType"><option>Discussion</option><option>Looking for group</option><option>Achievement</option><option>Question</option></select>
-   <label>Title</label><input id="postTitle" required maxlength="100">
-   <label>Message</label><textarea id="postBody" required maxlength="2000"></textarea>
-   <button type="submit">PUBLISH POST</button><div id="postMessage"></div>
-  </form>
- </div>
- <div class="card"><h3>Latest posts</h3><div id="communityFeed">Loading community…</div></div>
-</section>
-
-<section id="news" class="page">
- <div class="section-title"><h2>Fortnite news</h2><button class="secondary" onclick="loadNews()">↻ REFRESH</button></div>
- <div class="card"><div id="newsFeed">Loading Fortnite news…</div></div>
-</section>
-
-<section id="shop" class="page">
- <div class="section-title"><h2>Fortnite Item Shop</h2><button class="secondary" id="shopRefreshButton" onclick="refreshItemShop(true)">↻ REFRESH SHOP</button></div>
- <div class="card">
-  <div class="shop-toolbar"><span class="pill" id="shopStatus">LOADING SHOP…</span><span class="small" id="shopUpdated"></span></div>
-  <div id="itemShopSections"><p class="small">Loading today's Item Shop…</p></div>
-  <p class="small">Item Shop data provided by <a href="https://itemshop.gg/fortnite" target="_blank" rel="noopener">ItemShop.gg</a>.</p>
- </div>
-</section>
-
-<section id="account" class="page">
- <div class="section-title"><h2>Account</h2></div>
- <div class="card">
-  <div id="accountStatus">You are browsing as a guest.</div>
-  <div id="authForms">
-   <form id="loginForm">
-    <h3>Log in</h3>
-    <label>Email</label><input id="loginEmail" type="email" required>
-    <label>Password</label><input id="loginPassword" type="password" required>
-    <button type="submit">LOG IN</button>
-    <button type="button" class="secondary" onclick="signInWithGoogle()">GOOGLE</button>
-    <button type="button" class="secondary" onclick="signInWithApple()">APPLE</button>
-    <button type="button" class="secondary" onclick="resetPassword()">RESET PASSWORD</button>
-    <div id="loginMessage"></div>
-   </form>
-   <hr style="border-color:#63303a;margin:25px 0">
-   <form id="registerForm">
-    <h3>Create account</h3>
-    <label>Email</label><input id="registerEmail" type="email" required>
-    <label>Password</label><input id="registerPassword" type="password" minlength="6" required>
-    <button type="submit">REGISTER</button><div id="registerMessage"></div>
-   </form>
-  </div>
-  <div id="loggedInActions" class="hidden"><button class="danger" onclick="signOut()">LOG OUT</button></div>
- </div>
-</section>
-
-<section id="admin" class="page">
- <div class="section-title"><h2>Admin HQ</h2></div>
- <div class="card">
-  <div id="adminStatus">Checking admin access…</div>
-  <div class="stat-grid">
-   <div class="stat-box">Pending<strong id="pendingCount">0</strong></div>
-   <div class="stat-box">Approved<strong id="approvedCount">0</strong></div>
-   <div class="stat-box">Rejected<strong id="rejectedCount">0</strong></div>
-  </div>
-  <h3>Pending PR submissions</h3><div id="adminResults">Loading…</div>
- </div>
- <div class="card">
-  <h3>Moderate user</h3>
-  <label>User ID</label><input id="modUser" placeholder="Supabase user UUID">
-  <label>Action</label><select id="modAction"><option value="warn">Warn</option><option value="suspend">Suspend</option><option value="ban">Ban</option><option value="restore">Restore</option></select>
-  <label>Reason</label><textarea id="modReason"></textarea>
-  <button onclick="moderateUser()">SAVE MODERATION</button><div id="modMessage"></div>
- </div>
- <div class="card"><h3>Activity log</h3><div id="activityFeed">Loading…</div></div>
-</section>
-</main>
-
-<footer>FORTNITE COMPETITIVE HUB · BUILT FOR PLAYERS</footer>
-
-<script>
-" class="small">No statistics loaded yet.</div>
+  <div id="reloadStatsMessage"></div><div id="statsPreview" class="small">No statistics loaded yet.</div>
  </div>
 
  <div class="card">
@@ -698,29 +576,6 @@ function extractStats(response){
  const totalMatches=all.reduce((a,x)=>a+x.matches,0),totalWins=all.reduce((a,x)=>a+x.wins,0),
  totalKills=all.reduce((a,x)=>a+x.kills,0),totalDeaths=all.reduce((a,x)=>a+x.deaths,0),
  totalMinutes=all.reduce((a,x)=>a+x.minutes,0),matchedPlaylists=all.filter(x=>x.keysFound>0).length;
- if(!matchedPlaylists)throw Error("No supported lifetime Build or Zero Build playlist statistics were found.");
- return {raw,br,zb,total:{matches:totalMatches,wins:totalWins,kills:totalKills,deaths:totalDeaths,minutes:totalMinutes,kd:totalDeaths?round(totalKills/totalDeaths):null,winRate:safeRate(totalWins,totalMatches)},matchedPlaylists};
-}
-
-/* The remainder continues in Part 3. */
-```javascript
-function extractMode(raw,playlist){
- const m=playlistStat(raw,"matchesplayed",playlist),w=playlistStat(raw,"placetop1",playlist),
- k=playlistStat(raw,"kills",playlist),d=playlistStat(raw,"deaths",playlist),t=playlistStat(raw,"minutesplayed",playlist);
- return {matches:m.value,wins:w.value,kills:k.value,deaths:d.value,minutes:t.value,kd:d.value>0?round(k.value/d.value):null,winRate:safeRate(w.value,m.value),keysFound:m.matchedKeys};
-}
-function extractRawStats(response){
- return response?.stats?.stats||response?.data?.stats?.stats||response?.stats||{};
-}
-function extractStats(response){
- const raw=extractRawStats(response);
- if(!raw||typeof raw!=="object"||Array.isArray(raw))throw Error("The API response did not contain a valid stats object.");
- const modes=["solo","duo","trio","squad"],br={},zb={};
- modes.forEach(m=>{br[m]=extractMode(raw,PLAYLISTS.br[m]);zb[m]=extractMode(raw,PLAYLISTS.zb[m])});
- const all=[...modes.map(m=>br[m]),...modes.map(m=>zb[m])];
- const totalMatches=all.reduce((a,x)=>a+x.matches,0),totalWins=all.reduce((a,x)=>a+x.wins,0),
- totalKills=all.reduce((a,x)=>a+x.kills,0),totalDeaths=all.reduce((a,x)=>a+x.deaths,0),
- totalMinutes=all.reduce((a,x)=>a+x.minutes,0),matchedPlaylists=all.filter(x=>x.keysFound>0).length;
  if(!matchedPlaylists)throw Error("No supported lifetime Build or Zero Build playlist statistics were found. Nothing was saved.");
  if(!totalMatches&&!totalWins&&!totalKills)throw Error("The API returned no lifetime match data. Nothing was saved.");
  return {br,zb,totalMatches,totalWins,totalKills,totalDeaths,totalKD:totalDeaths>0?round(totalKills/totalDeaths):null,playHours:round(totalMinutes/60),matchedPlaylists,rawStats:raw};
@@ -983,23 +838,277 @@ async function saveImportedStats(){
   if(button){button.textContent="SAVED";button.disabled=false}
   return true;
  }catch(e){
-```javascript
   note("importMessage","Save failed: "+(e.message||"Unknown database error"));
-  if(button)DIL0
+  if(button){button.disabled=false;button.textContent="SAVE TO MY PROFILE"}
   return false;
  }
 }
-function savedMode(data,mode,prefix)DIL1
-async function loadStats()DIL2
-async function reloadSavedStats()DIL3
-async function loadLeaderboard()DIL4
-function setLeaderboardMode(mode)DIL5
-async function loadPlayers()DIL6
-async function searchPlayers()DIL7
-async function viewPlayer(id)DIL8
-$("submissionForm").onsubmit=async e=>DIL9;
-async function loadSubmissions()DIL10
-$("postForm").onsubmit=async e=>DIL11;
-async function loadCommunity()DIL12
-async function loadNews()DIL13
-**That's the end of Part 4.** Part 3 and Part 4 together finish the code after Parts 1 and 2.
+function savedMode(data,mode,prefix){
+ const brM=data[prefix+mode+"_matches"],oldM=data[mode+"_matches"],brW=data[prefix+mode+"_wins"],oldW=data[mode+"_wins"],
+ brK=data[prefix+mode+"_kills"],oldK=data[mode+"_kills"],useOld=prefix==="br_"&&num(brM)===0&&num(oldM)>0;
+ return {matches:useOld?oldM:(brM??oldM??0),wins:useOld?(oldW??0):(brW??oldW??0),kills:useOld?(oldK??0):(brK??oldK??0),kd:useOld?(data[mode+"_kd"]??null):(data[prefix+mode+"_kd"]??(prefix==="br_"?data[mode+"_kd"]:null))};
+}
+async function loadStats(){
+ if(!currentUser){$("statsPreview").textContent="Log in to view your imported stats.";return}
+ const {data,error}=await db.from("player_stats").select("*").eq("user_id",currentUser.id).maybeSingle();
+ if(error){$("statsPreview").textContent=error.message;return}
+ if(!data){$("statsPreview").textContent="No statistics imported yet.";renderSpecialStats(null,null);return}
+ const modes={},zb={};
+ ["solo","duo","trio","squad"].forEach(m=>{modes[m]=savedMode(data,m,"br_");zb[m]=savedMode(data,m,"zb_")});
+ const selectedGame=$("savedGameMode")?.value||"br",selectedPlaylist=$("savedPlaylist")?.value||"solo",
+ selectedModes=selectedGame==="zb"?zb:modes,selected=selectedModes[selectedPlaylist],
+ gameLabel=selectedGame==="zb"?"Zero Build":"Battle Royale · Build";
+ $("statsPreview").innerHTML=`
+ <h3>${esc(data.epic_username)}</h3>
+ <div class="selected-mode-card"><span class="pill">${esc(gameLabel)}</span><h3>${selectedPlaylist.toUpperCase()} STATISTICS</h3>
+ <p class="small">Your saved lifetime statistics for this playlist.</p>
+ ${statCards({totalMatches:selected.matches,totalWins:selected.wins,totalKills:selected.kills,kdRatio:selected.kd,playHours:null})}</div>
+ <h3>All-time combined statistics</h3>
+ ${statCards({totalMatches:data.total_matches,totalWins:data.total_wins,totalKills:data.total_kills,kdRatio:data.kd_ratio,playHours:data.play_time_hours})}
+ ${modeTable("Battle Royale · Build",modes)}${modeTable("Zero Build",zb)}
+ <p class="small">Source: ${esc(data.stats_source||"Unknown")}</p>
+ <p class="small">Last imported: ${data.api_fetched_at?new Date(data.api_fetched_at).toLocaleString():"Not available"}</p>`;
+ const special=data.reload_stats||{};
+ renderSpecialStats(special.reload||{},special.ranked||{},special.rankedError);
+}
+async function reloadSavedStats(){
+ if(!currentUser)return note("reloadStatsMessage","Please log in first.");
+ const button=$("reloadStatsButton");button.disabled=true;button.textContent="RELOADING…";
+ try{
+  note("reloadStatsMessage","Loading your saved Epic username…",true);
+  const [{data:profile,error:profileError},{data:saved,error:savedError}]=await Promise.all([
+   db.from("player_profiles").select("epic_username").eq("user_id",currentUser.id).maybeSingle(),
+   db.from("player_stats").select("epic_username").eq("user_id",currentUser.id).maybeSingle()
+  ]);
+  if(profileError)throw profileError;if(savedError)throw savedError;
+  const username=(profile?.epic_username||saved?.epic_username||"").trim();
+  if(!username)throw Error("No saved Epic username. Import your stats first.");
+  $("importName").value=username;await fetchFortniteStats();
+  if(!lastImported)throw Error("Could not retrieve fresh Fortnite statistics. Check the Import Stats message.");
+  if(!await saveImportedStats())throw Error("The new statistics could not be saved.");
+  await loadStats();note("reloadStatsMessage","Your Fortnite statistics have been successfully refreshed!",true);
+ }catch(error){note("reloadStatsMessage",error.message||"Could not reload statistics.")}
+ finally{button.disabled=false;button.textContent="↻ RELOAD STATS"}
+}
+async function loadLeaderboard(){
+ const {data,error}=await db.from("player_stats").select("*").order("total_wins",{ascending:false}).limit(100);
+ if(error){$("leaderboardBody").innerHTML=`<tr><td colspan="7">${esc(error.message)}</td></tr>`;return}
+ const rows=(data||[]).map(p=>{
+  let matches=num(p.total_matches),wins=num(p.total_wins),kills=num(p.total_kills),kd=hasNumber(p.kd_ratio)?p.kd_ratio:"N/A";
+  if(leaderboardMode==="br"||leaderboardMode==="zb"){
+   const pre=leaderboardMode==="br"?"br_":"zb_";matches=0;wins=0;kills=0;
+   ["solo","duo","trio","squad"].forEach(m=>{matches+=num(p[pre+m+"_matches"]);wins+=num(p[pre+m+"_wins"]);kills+=num(p[pre+m+"_kills"])});
+   kd="N/A";
+  }
+  return {...p,_matches:matches,_wins:wins,_kills:kills,_kd:kd,_wr:safeRate(wins,matches)};
+ }).sort((a,b)=>b._wins-a._wins||b._kills-a._kills);
+ $("leaderboardBody").innerHTML=rows.length?rows.map((p,i)=>`<tr><td>${i+1}</td><td><strong>${esc(p.epic_username)}</strong></td><td>${fmt(p._matches)}</td><td>${fmt(p._wins)}</td><td>${fmt(p._kills)}</td><td>${p._kd==="N/A"?"N/A":esc(p._kd)}</td><td>${p._wr}%</td></tr>`).join(""):'<tr><td colspan="7">No player statistics uploaded yet.</td></tr>';
+}
+function setLeaderboardMode(mode){
+ leaderboardMode=mode;
+ ["combined","br","zb"].forEach(m=>{const id=m==="combined"?"lbCombined":m==="br"?"lbBR":"lbZB";$(id).classList.toggle("selected",mode===m);$(id).classList.toggle("secondary",mode!==m)});
+ loadLeaderboard();
+}
+async function loadPlayers(){
+ const {data,error}=await db.from("player_profiles").select("user_id,epic_username,platform,region,bio").order("epic_username").limit(100);
+ if(error){$("allPlayers").textContent=error.message;return}
+ if(!data?.length){$("allPlayers").textContent="No profiles created yet.";return}
+ $("allPlayers").innerHTML=data.map(p=>`<div class="feed-item"><strong>${esc(p.epic_username)}</strong><span class="pill">${esc(p.region||"")}</span><p class="small">${esc(p.platform||"")} · ${esc(p.bio||"")}</p><button class="secondary" onclick="viewPlayer('${esc(p.user_id)}')">VIEW PROFILE</button></div>`).join("");
+}
+async function searchPlayers(){
+ const name=$("searchName").value.trim();if(!name)return;
+ const {data,error}=await db.from("player_profiles").select("user_id,epic_username,platform,region,bio").ilike("epic_username","%"+name+"%").limit(30);
+ if(error){$("searchResults").textContent=error.message;return}
+ $("searchResults").innerHTML=data?.length?data.map(p=>`<div class="feed-item"><strong>${esc(p.epic_username)}</strong><p>${esc(p.region)} · ${esc(p.platform)}</p><button class="secondary" onclick="viewPlayer('${esc(p.user_id)}')">VIEW PROFILE</button></div>`).join(""):"No matching profiles found.";
+}
+async function viewPlayer(id){
+ const [{data:p,error},{data:s}]=await Promise.all([db.from("player_profiles").select("*").eq("user_id",id).maybeSingle(),db.from("player_stats").select("*").eq("user_id",id).maybeSingle()]);
+ if(error||!p){alert(error?.message||"Profile not found.");return}
+ let html=`<h2>${esc(p.epic_username)}</h2><span class="pill">${esc(p.region)} · ${esc(p.platform)}</span><p>${esc(p.bio||"")}</p>`;
+ if(s){
+  html+=statCards({totalMatches:s.total_matches,totalWins:s.total_wins,totalKills:s.total_kills,kdRatio:s.kd_ratio,playHours:s.play_time_hours});
+  const b={},z={};["solo","duo","trio","squad"].forEach(m=>{b[m]=savedMode(s,m,"br_");z[m]=savedMode(s,m,"zb_")});
+  html+=modeTable("Battle Royale · Build",b)+modeTable("Zero Build",z);
+  const extra=s.reload_stats||{};
+  html+="<h3>Reload statistics</h3>"+renderReload(extra.reload||{});
+  html+="<h3>Ranked statistics</h3>"+renderRanked(extra.ranked||{},extra.rankedError);
+ }else html+="<p>No lifetime stats imported.</p>";
+ $("searchResults").innerHTML=html;
+}
+$("submissionForm").onsubmit=async e=>{
+ e.preventDefault();if(!currentUser)return note("prMessage","Log in first.");
+ try{
+  const {error}=await db.from("result_submissions").insert({user_id:currentUser.id,epic_username:$("prEpic").value.trim(),event_name:$("prEvent").value.trim(),region:$("prRegion").value,placement:Number($("prPlacement").value),pr_claimed:Number($("prValue").value),evidence_url:$("prEvidence").value.trim(),status:"pending"});
+  if(error)return note("prMessage",error.message);
+  await logActivity("pr_submitted",{event:$("prEvent").value.trim()});note("prMessage","Tournament result sent for review.",true);e.target.reset();await loadSubmissions();
+ }catch(err){note("prMessage",err.message||"Submission failed.")}
+};
+async function loadSubmissions(){
+ if(!currentUser){$("mySubmissions").textContent="Log in to view submissions.";return}
+ const {data,error}=await db.from("result_submissions").select("*").eq("user_id",currentUser.id).order("created_at",{ascending:false});
+ if(error){$("mySubmissions").textContent=error.message;return}
+ $("mySubmissions").innerHTML=data?.length?data.map(r=>`<div class="feed-item"><strong>${esc(r.event_name)}</strong><p>${esc(r.epic_username)} · #${esc(r.placement)}</p><span class="pill">${esc(r.status)}</span></div>`).join(""):"No submissions yet.";
+}
+$("postForm").onsubmit=async e=>{
+ e.preventDefault();if(!currentUser)return note("postMessage","Log in first.");
+ try{
+  const {error}=await db.from("community_posts").insert({user_id:currentUser.id,author_name:(currentUser.email||"Player").split("@")[0],post_type:$("postType").value,title:$("postTitle").value.trim(),body:$("postBody").value.trim()});
+  if(error)return note("postMessage",error.message);
+  await logActivity("community_post_created",{title:$("postTitle").value});note("postMessage","Post published.",true);e.target.reset();await loadCommunity();
+ }catch(err){note("postMessage",err.message||"Post failed.")}
+};
+async function loadCommunity(){
+ const {data,error}=await db.from("community_posts").select("*").order("created_at",{ascending:false}).limit(50);
+ if(error){$("communityFeed").textContent=error.message;return}
+ $("communityFeed").innerHTML=data?.length?data.map(p=>`<div class="feed-item"><span class="pill">${esc(p.post_type)}</span><h3>${esc(p.title)}</h3><p>${esc(p.body)}</p><span class="small">By ${esc(p.author_name||"Player")} · ${p.created_at?new Date(p.created_at).toLocaleString():""}</span></div>`).join(""):"No community posts yet.";
+}
+async function loadNews(){
+ $("newsFeed").textContent="Loading…";
+ try{
+  const r=await fetch("https://fortnite-api.com/v2/news?language=en");if(!r.ok)throw Error("Provider returned "+r.status);
+  const j=await r.json(),items=[...(j.data?.br?.motds||[]),...(j.data?.stw?.motds||[])];
+  if(!items.length)throw Error("No news items available.");
+  $("newsFeed").innerHTML=items.slice(0,15).map(x=>`<div class="feed-item"><h3>${esc(x.title)}</h3><p>${esc(x.body||"")}</p>${x.image?`<img src="${esc(safeUrl(x.image))}" style="width:100%;max-height:220px;object-fit:cover;border-radius:9px" alt="">`:""}</div>`).join("");
+ }catch(e){$("newsFeed").innerHTML=`<div class="notice error">News unavailable: ${esc(e.message)}</div><a href="https://www.fortnite.com/news" target="_blank" rel="noopener">Fortnite news ↗</a>`}
+}
+
+/* ITEM SHOP */
+function getShopData(json){
+ return json?.result?.data||json?.data||json?.result||json;
+}
+function getShopSections(data){
+ if(Array.isArray(data?.sections))return data.sections;
+ if(Array.isArray(data?.items))return [{title:"Today's Items",items:data.items}];
+ if(Array.isArray(data?.entries))return [{title:"Today's Items",items:data.entries}];
+ return [];
+}
+function rarityClass(rarity){
+ const r=normalizedKey(rarity);
+ if(r.includes("mythic"))return "rarity-mythic";
+ if(r.includes("exotic"))return "rarity-exotic";
+ if(r.includes("legendary"))return "rarity-legendary";
+ if(r.includes("epic"))return "rarity-epic";
+ if(r.includes("rare"))return "rarity-rare";
+ if(r.includes("uncommon"))return "rarity-uncommon";
+ return "rarity-common";
+}
+function shopItemCard(item,sectionTitle){
+ const name=item?.name||item?.displayName||item?.title||"Unknown item";
+ const rarity=item?.rarity?.name||item?.rarity||"Fortnite item";
+ const price=item?.price?.label||(item?.price?.amount!=null?fmt(item.price.amount)+" "+(item.price.currency||"V-Bucks"):"Price unavailable");
+ const type=item?.type||item?.displayType||sectionTitle||"Cosmetic";
+ const image=safeUrl(item?.images?.card||item?.images?.render||item?.image||item?.icon||"");
+ const source=safeUrl(item?.sourceUrl||item?.url||"");
+ return `<article class="shop-item">
+  <div class="shop-item-image">${image?`<img src="${esc(image)}" alt="${esc(name)}" loading="lazy" onerror="this.style.display='none'">`:`<span class="small">Image unavailable</span>`}</div>
+  <div class="shop-item-info">
+   <div class="shop-item-name">${esc(name)}</div>
+   <div class="shop-item-rarity ${rarityClass(rarity)}">${esc(rarity)}</div>
+   <div class="shop-item-price">${esc(price)}</div>
+   <div class="shop-item-type">${esc(type)}</div>
+   ${source?`<p class="small"><a href="${esc(source)}" target="_blank" rel="noopener">Item details ↗</a></p>`:""}
+  </div>
+ </article>`;
+}
+function renderItemShop(json){
+ const data=getShopData(json);
+ const sections=getShopSections(data);
+ if(!sections.length)throw Error("The Item Shop API returned an unexpected response format.");
+ let count=0;
+ $("itemShopSections").innerHTML=sections.map(section=>{
+  const items=Array.isArray(section.items)?section.items:[];
+  count+=items.length;
+  if(!items.length)return "";
+  return `<div class="shop-section"><h3>${esc(section.title||"Featured Items")} <span class="pill">${items.length}</span></h3><div class="shop-sections">${items.map(item=>shopItemCard(item,section.title||"Item")).join("")}</div></div>`;
+ }).join("");
+ if(!count)throw Error("No shop items were found in the API response.");
+ const updated=data.updatedAt||json?.updatedAt||data.shopDate||data.date||"";
+ $("shopUpdated").textContent=(updated?"Shop data updated: "+new Date(updated).toLocaleString()+" · ":"")+count+" items shown.";
+ $("shopStatus").textContent="SHOP LOADED · "+count+" ITEMS";
+}
+function readShopCache(){
+ try{
+  const raw=localStorage.getItem(ITEM_SHOP_CACHE_KEY);
+  return raw?JSON.parse(raw):null;
+ }catch(e){return null}
+}
+function writeShopCache(json){
+ try{localStorage.setItem(ITEM_SHOP_CACHE_KEY,JSON.stringify({savedAt:Date.now(),data:json}))}catch(e){}
+}
+async function refreshItemShop(force=false){
+ if(shopLoading)return;
+ const cached=readShopCache();
+ if(!force&&cached?.savedAt&&Date.now()-cached.savedAt<ITEM_SHOP_CACHE_TIME&&cached.data){
+  try{renderItemShop(cached.data);return}catch(e){}
+ }
+ shopLoading=true;
+ const button=$("shopRefreshButton");
+ if(button){button.disabled=true;button.textContent="LOADING…"}
+ $("shopStatus").textContent="UPDATING SHOP…";
+ try{
+  const response=await fetch(ITEM_SHOP_API,{method:"GET",cache:"no-store",headers:{"Accept":"application/json"}});
+  if(!response.ok)throw Error("Item Shop service returned HTTP "+response.status);
+  const json=await response.json();
+  renderItemShop(json);
+  writeShopCache(json);
+ }catch(error){
+  if(cached?.data){
+   try{
+    renderItemShop(cached.data);
+    $("shopStatus").textContent="SHOWING CACHED SHOP";
+    $("shopUpdated").textContent="Live refresh failed: "+error.message;
+   }catch(e){
+    $("itemShopSections").innerHTML=`<div class="notice error">Item Shop unavailable: ${esc(error.message)}. Visit <a href="https://itemshop.gg/fortnite" target="_blank" rel="noopener">ItemShop.gg ↗</a>.</div>`;
+    $("shopStatus").textContent="SHOP UNAVAILABLE";
+   }
+  }else{
+   $("itemShopSections").innerHTML=`<div class="notice error">Could not load the live Item Shop. ${esc(error.message)}<br><br>Open <a href="https://itemshop.gg/fortnite" target="_blank" rel="noopener">ItemShop.gg ↗</a> to view the current shop.</div>`;
+   $("shopStatus").textContent="SHOP UNAVAILABLE";
+  }
+ }finally{
+  shopLoading=false;
+  if(button){button.disabled=false;button.textContent="↻ REFRESH SHOP"}
+ }
+}
+async function loadItemShop(){
+ await refreshItemShop(false);
+}
+
+/* Admin */
+async function loadAdmin(){
+ if(!isAdmin){$("adminStatus").textContent="ACCESS DENIED";return}
+ $("adminStatus").textContent="ADMIN VERIFIED";
+ const {data,error}=await db.from("result_submissions").select("*").order("created_at",{ascending:false}).limit(100);
+ if(error){$("adminResults").textContent=error.message;return}
+ const rows=data||[],pending=rows.filter(x=>x.status==="pending");
+ $("pendingCount").textContent=pending.length;$("approvedCount").textContent=rows.filter(x=>x.status==="approved").length;$("rejectedCount").textContent=rows.filter(x=>x.status==="rejected").length;
+ $("adminResults").innerHTML=pending.length?pending.map(r=>`<div class="feed-item"><h3>${esc(r.epic_username)} · ${esc(r.event_name)}</h3><p>Placement #${esc(r.placement)} · ${esc(r.pr_claimed)} PR · ${esc(r.region)}</p><a href="${esc(safeUrl(r.evidence_url))}" target="_blank" rel="noopener">OPEN PROOF ↗</a><div class="actions"><button onclick="review('${esc(r.id)}','approve')">APPROVE</button><button class="danger" onclick="review('${esc(r.id)}','reject')">REJECT</button></div></div>`).join(""):"No pending submissions.";
+ await loadActivity();
+}
+async function review(id,decision){
+ if(!isAdmin)return;if(!confirm("Confirm "+decision+"?"))return;
+ const {error}=await db.rpc("review_result_submission",{submission_id:id,decision});if(error)return alert(error.message);
+ await logActivity("pr_reviewed",{submission_id:id,decision});alert("Review completed.");await loadAdmin();await loadHome();
+}
+async function moderateUser(){
+ if(!isAdmin)return note("modMessage","Admin only.");
+ const {error}=await db.rpc("admin_moderate_user",{target_user_id:$("modUser").value.trim(),moderation_action:$("modAction").value,moderation_reason:$("modReason").value.trim()});
+ if(error)return note("modMessage",error.message);
+ await logActivity("user_moderated",{target_user_id:$("modUser").value.trim(),action:$("modAction").value});
+ note("modMessage","Moderation record saved.",true);await loadActivity();
+}
+async function loadActivity(){
+ if(!isAdmin)return;
+ const {data,error}=await db.rpc("admin_list_activity",{limit_count:50});
+ if(error){$("activityFeed").textContent=error.message;return}
+ $("activityFeed").innerHTML=data?.length?data.map(a=>`<div class="feed-item"><strong>${esc(a.action)}</strong><p class="small">User: ${esc(a.user_id||"Unknown")} · ${esc(JSON.stringify(a.details||{}))}</p><span class="small">${a.created_at?new Date(a.created_at).toLocaleString():""}</span></div>`).join(""):"No activity yet.";
+}
+
+/* Start the website */
+loadNews();
+refresh();
+loadItemShop();
+shopTimer=setInterval(()=>refreshItemShop(false),ITEM_SHOP_CACHE_TIME);
+</script>
+</body>
+</html>
