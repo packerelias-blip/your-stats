@@ -1,4 +1,5 @@
 
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -8,372 +9,340 @@
 <title>YOUR STATS | Fortnite</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-:root {
-  --bg:#080c14;
-  --panel:#111a29;
-  --border:#243249;
-  --blue:#55aaff;
-  --muted:#899bb2;
-  --white:#eef4ff;
-}
+:root{--bg:#080c14;--panel:#111a29;--border:#243249;--blue:#55aaff;--muted:#899bb2;--white:#eef4ff}
 *{box-sizing:border-box}
-body{
-  margin:0;background:var(--bg);color:var(--white);
-  font-family:Arial,Helvetica,sans-serif;
-}
-header{
-  min-height:76px;border-bottom:1px solid var(--border);
-  display:flex;align-items:center;justify-content:space-between;
-  padding:14px 5%;gap:15px;
-}
+body{margin:0;background:var(--bg);color:var(--white);font-family:Arial,Helvetica,sans-serif}
+header{min-height:76px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:14px 5%;gap:15px}
 .logo{font-size:25px;font-weight:900;letter-spacing:3px;color:var(--blue)}
 .logo span{color:white}
 header small{color:var(--muted);letter-spacing:3px;font-size:10px}
 .header-right{display:flex;align-items:center;gap:16px}
 .status{font-size:11px;color:var(--muted)}
-.status i{
-  display:inline-block;width:8px;height:8px;border-radius:50%;
-  background:#777;margin-right:6px;
-}
+.status i{display:inline-block;width:8px;height:8px;border-radius:50%;background:#777;margin-right:6px}
 .layout{display:flex;min-height:calc(100vh - 76px)}
-nav{
-  width:225px;flex-shrink:0;padding:28px 16px;
-  border-right:1px solid var(--border);
-}
-nav button{
-  width:100%;display:block;text-align:left;padding:14px;
-  margin-bottom:7px;border:0;border-radius:9px;
-  background:none;color:#9aaac0;font-size:14px;cursor:pointer;
-}
-nav button:hover,nav button.active{
-  background:#14263d;color:var(--blue);
-}
+nav{width:225px;flex-shrink:0;padding:28px 16px;border-right:1px solid var(--border)}
+nav button{width:100%;display:block;text-align:left;padding:14px;margin-bottom:7px;border:0;border-radius:9px;background:none;color:#9aaac0;font-size:14px;cursor:pointer}
+nav button:hover,nav button.active{background:#14263d;color:var(--blue)}
 main{flex:1;min-width:0;padding:38px 5%;max-width:1500px}
 .tag{font-size:10px;letter-spacing:3px;color:var(--blue)}
 h1{font-size:clamp(28px,4vw,40px);margin:12px 0}
 h1 span{color:var(--blue)}
 .sub{color:var(--muted);line-height:1.6}
 .heading{margin:32px 0 15px;font-size:13px;letter-spacing:2px}
-.grid{
-  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
-  gap:14px;
-}
-.card{
-  background:var(--panel);border:1px solid var(--border);
-  border-radius:13px;padding:21px;min-width:0;
-}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:13px;padding:21px;min-width:0}
 .card small{color:var(--muted);letter-spacing:1px;font-size:10px}
 .number{font-size:29px;font-weight:bold;margin-top:12px}
 .blue{color:var(--blue)}
-.content{
-  display:grid;grid-template-columns:1.3fr 1fr;
-  gap:15px;margin-top:18px;
-}
-.player{
-  display:flex;justify-content:space-between;gap:10px;
-  padding:14px 0;border-bottom:1px solid var(--border);
-  font-size:13px;
-}
-.player:last-child{border:0}
+.content{display:grid;grid-template-columns:1.3fr 1fr;gap:15px;margin-top:18px}
 .page{display:none}
 .page.active{display:block}
-.notice{
-  margin-top:20px;padding:15px;border:1px solid #24466a;
-  background:#102035;border-radius:9px;color:#a8c8e9;
-  font-size:12px;line-height:1.7;
-}
-.action{
-  background:var(--panel);border:1px solid var(--border);
-  border-radius:12px;padding:20px;text-align:left;
-  color:white;width:100%;font-size:14px;
-}
-.action:hover{border-color:var(--blue)}
-.btn{
-  display:inline-block;background:var(--blue);color:#07111e;
-  border:0;border-radius:8px;padding:13px 20px;
-  font-weight:bold;cursor:pointer;
-}
+.notice{margin-top:20px;padding:15px;border:1px solid #24466a;background:#102035;border-radius:9px;color:#a8c8e9;font-size:12px;line-height:1.7}
+.btn{display:inline-block;background:var(--blue);color:#07111e;border:0;border-radius:8px;padding:13px 20px;font-weight:bold;cursor:pointer}
 .btn:disabled{opacity:.6;cursor:not-allowed}
-.login-box{
-  max-width:500px;margin:35px auto;padding:30px;
-  background:var(--panel);border:1px solid var(--border);
-  border-radius:16px;text-align:center;
-}
-footer{
-  border-top:1px solid var(--border);padding:22px 5%;
-  color:var(--muted);font-size:11px;text-align:center;
-}
-@media(max-width:950px){
-  .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
-  nav{width:190px}
-}
+.field-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:16px 0}
+.field label{display:block;color:var(--muted);font-size:11px;margin-bottom:7px;letter-spacing:.5px}
+.field input{width:100%;background:#080f1b;border:1px solid var(--border);border-radius:8px;padding:12px;color:var(--white);font-size:15px;min-width:0}
+.field input:focus{outline:1px solid var(--blue);border-color:var(--blue)}
+.season-row{display:flex;justify-content:space-between;gap:12px;padding:13px 0;border-bottom:1px solid var(--border);font-size:13px}
+.season-row:last-child{border:0}
+.muted{color:var(--muted)}
+.login-box{max-width:500px;margin:35px auto;padding:30px;background:var(--panel);border:1px solid var(--border);border-radius:16px;text-align:center}
+footer{border-top:1px solid var(--border);padding:22px 5%;color:var(--muted);font-size:11px;text-align:center}
+a{color:var(--blue)}
+@media(max-width:950px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}nav{width:190px}}
 @media(max-width:650px){
-  header{padding:14px 17px}
-  .header-right .tag{display:none}
-  .layout{display:block}
-  nav{
-    width:100%;display:flex;overflow-x:auto;
-    padding:10px;border-right:0;border-bottom:1px solid var(--border);
-    position:sticky;top:0;background:var(--bg);z-index:5;
-  }
-  nav button{
-    width:auto;min-width:max-content;
-    margin:0 4px;padding:12px;
-  }
-  main{padding:27px 16px}
-  .grid{gap:9px}
-  .card{padding:15px}
-  .number{font-size:24px}
-  .content{grid-template-columns:1fr}
-  .login-box{padding:22px 16px}
+header{padding:14px 17px}
+.header-right .tag{display:none}
+.layout{display:block}
+nav{width:100%;display:flex;overflow-x:auto;padding:10px;border-right:0;border-bottom:1px solid var(--border);position:sticky;top:0;background:var(--bg);z-index:5}
+nav button{width:auto;min-width:max-content;margin:0 4px;padding:12px}
+main{padding:27px 16px}
+.grid{gap:9px}
+.card{padding:15px}
+.number{font-size:24px}
+.content{grid-template-columns:1fr}
+.login-box{padding:22px 16px}
 }
-@media(max-width:360px){
-  .grid{grid-template-columns:1fr}
-}
+@media(max-width:390px){.field-grid{grid-template-columns:1fr}}
+@media(max-width:360px){.grid{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
-
 <header>
-  <div>
-    <div class="logo">YS<span>.</span></div>
-    <small>YOUR STATS</small>
-  </div>
-  <div class="header-right">
-    <div class="tag">FORTNITE COMPETITIVE</div>
-    <div class="status"><i id="statusDot"></i><span id="statusText">Connecting...</span></div>
-  </div>
+<div><div class="logo">YS<span>.</span></div><small>YOUR STATS</small></div>
+<div class="header-right"><div class="tag">FORTNITE COMPETITIVE</div><div class="status"><i id="statusDot"></i><span id="statusText">Connecting...</span></div></div>
 </header>
 
 <div class="layout">
 <nav>
-  <button class="active" onclick="showPage('overview',this)">◫ Overview</button>
-  <button onclick="showPage('stats',this)">▥ Statistics</button>
-  <button onclick="showPage('leaderboard',this)">♜ Leaderboard</button>
-  <button onclick="showPage('tournaments',this)">◈ Tournaments</button>
-  <button onclick="showPage('shop',this)">◇ Item Shop</button>
-  <button onclick="showPage('news',this)">▤ News</button>
-  <button onclick="showPage('account',this)">◎ Account</button>
+<button class="active" onclick="showPage('overview',this)">◫ Overview</button>
+<button onclick="showPage('stats',this)">▥ Statistics</button>
+<button onclick="showPage('leaderboard',this)">♜ Leaderboard</button>
+<button onclick="showPage('tournaments',this)">◈ Tournaments</button>
+<button onclick="showPage('shop',this)">◇ Item Shop</button>
+<button onclick="showPage('news',this)">▤ News</button>
+<button onclick="showPage('account',this)">◎ Account</button>
 </nav>
 
 <main>
-
 <section class="page active" id="overview">
-  <div class="tag">COMPETITIVE INTELLIGENCE</div>
-  <h1>Your career, <span>in numbers.</span></h1>
-  <p class="sub">Everything that matters. One dashboard.</p>
-
-  <div class="heading">CAREER OVERVIEW · ALL-TIME</div>
-  <div class="grid">
-    <div class="card"><small>TOTAL WINS</small><div class="number">—</div></div>
-    <div class="card"><small>ELIMINATIONS</small><div class="number">—</div></div>
-    <div class="card"><small>K/D RATIO</small><div class="number">—</div></div>
-    <div class="card"><small>HOURS PLAYED</small><div class="number">—</div></div>
-  </div>
-
-  <div class="content">
-    <div class="card">
-      <div class="heading">PERFORMANCE</div>
-      <p class="sub">Your progress over time</p>
-      <p class="sub">Your performance graph will appear when real player data is connected.</p>
-    </div>
-    <div class="card">
-      <div class="heading">TOP PLAYERS</div>
-      <p class="sub">Global rankings will appear here when verified leaderboard data is connected.</p>
-    </div>
-  </div>
-  <div class="notice">
-    YOUR STATS V2 · Database connection test included.
-    Fortnite player statistics are not connected yet.
-  </div>
+<div class="tag">COMPETITIVE INTELLIGENCE</div>
+<h1>Your career, <span>in numbers.</span></h1>
+<p class="sub">Everything that matters. One dashboard.</p>
+<div class="heading">CAREER OVERVIEW · ALL-TIME</div>
+<div class="grid">
+<div class="card"><small>TOTAL WINS</small><div class="number" id="totalWins">—</div></div>
+<div class="card"><small>ELIMINATIONS</small><div class="number" id="totalElims">—</div></div>
+<div class="card"><small>K/D RATIO</small><div class="number" id="totalKD">—</div></div>
+<div class="card"><small>HOURS PLAYED</small><div class="number" id="totalHours">—</div></div>
+</div>
+<div class="content">
+<div class="card"><div class="heading">PERFORMANCE</div><p class="sub">Your saved statistics will appear here as you add seasons.</p></div>
+<div class="card"><div class="heading">TOP PLAYERS</div><p class="sub">Global rankings will appear here when verified leaderboard data is connected.</p></div>
+</div>
+<div class="notice">Stats entered here are player-submitted and are not verified by Epic Games. Automatic Fortnite statistics are not connected yet.</div>
 </section>
 
 <section class="page" id="stats">
-  <div class="tag">PLAYER PERFORMANCE</div>
-  <h1>Player <span>Statistics.</span></h1>
-  <p class="sub">All-time, current season and game mode breakdown.</p>
-  <div class="heading">GAME MODE BREAKDOWN</div>
-  <div class="grid">
-    <div class="card">SOLO<div class="number">—</div></div>
-    <div class="card">DUO<div class="number">—</div></div>
-    <div class="card">TRIO<div class="number">—</div></div>
-    <div class="card">SQUAD<div class="number">—</div></div>
-  </div>
-  <div class="notice">Real player statistics integration is coming next.</div>
+<div class="tag">PLAYER PERFORMANCE</div>
+<h1>Player <span>Statistics.</span></h1>
+<p class="sub">Add your own season statistics. Your records are saved privately to your account on this browser.</p>
+<div class="heading">ADD / UPDATE SEASON STATS</div>
+<div class="card">
+<form id="statsForm">
+<div class="field-grid">
+<div class="field"><label for="epicUsername">EPIC DISPLAY NAME</label><input id="epicUsername" maxlength="64" placeholder="Your Fortnite name" required></div>
+<div class="field"><label for="season">SEASON NAME</label><input id="season" maxlength="80" placeholder="e.g. Chapter 7 Season 1" required></div>
+<div class="field"><label for="wins">WINS</label><input id="wins" type="number" min="0" step="1" value="0" required></div>
+<div class="field"><label for="eliminations">ELIMINATIONS</label><input id="eliminations" type="number" min="0" step="1" value="0" required></div>
+<div class="field"><label for="deaths">DEATHS</label><input id="deaths" type="number" min="0" step="1" value="0" required></div>
+<div class="field"><label for="matches">MATCHES PLAYED</label><input id="matches" type="number" min="0" step="1" value="0" required></div>
+<div class="field"><label for="hours">HOURS PLAYED</label><input id="hours" type="number" min="0" step="0.1" value="0" required></div>
+</div>
+<button class="btn" id="saveButton" type="submit">Save statistics</button>
+<p class="sub" id="saveMessage" aria-live="polite">Connects using a private anonymous account on this browser.</p>
+</form>
+</div>
+<div class="heading">YOUR SAVED SEASONS</div>
+<div class="card" id="seasonList"><p class="sub">Loading your statistics...</p></div>
+<div class="notice">K/D is calculated as eliminations ÷ deaths. If deaths are zero, K/D is shown as —. Win rate is wins ÷ matches played. These values are based on the numbers you enter.</div>
 </section>
 
 <section class="page" id="leaderboard">
-  <div class="tag">GLOBAL RANKINGS</div>
-  <h1>Global <span>Leaderboard.</span></h1>
-  <p class="sub">Compete. Climb. Become number one.</p>
-  <div class="card">
-    <p>Global Top 1000</p>
-    <p>Country rankings</p>
-    <p>Power Rankings (PR)</p>
-    <p>Tournament placements and earnings</p>
-  </div>
-  <div class="notice">Leaderboard data will be added after we connect a verified data provider.</div>
+<div class="tag">GLOBAL RANKINGS</div>
+<h1>Global <span>Leaderboard.</span></h1>
+<p class="sub">Compete. Climb. Become number one.</p>
+<div class="card"><p>Global Top 1000</p><p>Country rankings</p><p>Power Rankings (PR)</p><p>Tournament placements and earnings</p></div>
+<div class="notice">A public leaderboard needs a separate, carefully designed public data policy and verified stats source. Your saved stats are private for now.</div>
 </section>
 
 <section class="page" id="tournaments">
-  <div class="tag">COMPETITIVE EVENTS</div>
-  <h1>Tournament <span>Center.</span></h1>
-  <div class="card">
-    <p>Upcoming Fortnite tournaments</p>
-    <p>Event calendar</p>
-    <p>Player placements</p>
-    <p>Track your tournaments</p>
-  </div>
+<div class="tag">COMPETITIVE EVENTS</div>
+<h1>Tournament <span>Center.</span></h1>
+<div class="card"><p>Upcoming Fortnite tournaments</p><p>Event calendar</p><p>Player placements</p><p>Track your tournaments</p></div>
 </section>
 
 <section class="page" id="shop">
-  <div class="tag">COSMETIC TRACKER</div>
-  <h1>Item <span>Shop.</span></h1>
-  <div class="card">
-    <p>Daily Item Shop</p>
-    <p>Rare skin tracker</p>
-    <p>Last appearance</p>
-    <p>Your wishlist</p>
-  </div>
+<div class="tag">COSMETIC TRACKER</div>
+<h1>Item <span>Shop.</span></h1>
+<div class="card">
+<p>Daily Item Shop</p>
+<p>Rare skin tracker</p>
+<p>Last appearance</p>
+<p>Your wishlist</p>
+<p class="sub">Live shop data is not connected yet.</p>
+</div>
 </section>
 
 <section class="page" id="news">
-  <div class="tag">LATEST UPDATES</div>
-  <h1>Fortnite <span>News.</span></h1>
-  <div class="card">
-    <p>Fortnite updates</p>
-    <p>Competitive announcements</p>
-    <p>FNCS news</p>
-    <p>Patch notes</p>
-  </div>
+<div class="tag">LATEST UPDATES</div>
+<h1>Fortnite <span>News.</span></h1>
+<div class="card"><p>Fortnite updates</p><p>Competitive announcements</p><p>FNCS news</p><p>Patch notes</p></div>
 </section>
 
 <section class="page" id="account">
-  <div class="tag">YOUR PROFILE</div>
-  <h1>Your <span>Account.</span></h1>
-  <div class="login-box">
-    <div class="logo">YS<span>.</span></div>
-    <h2>Welcome to YOUR STATS</h2>
-    <p class="sub">Connect your Epic Games account to get started.</p>
-    <button class="btn" onclick="epicLogin()" id="epicButton">
-      Continue with Epic Games
-    </button>
-    <p class="sub" id="loginMessage">Epic Games authentication must be configured before sign-in can work.</p>
-  </div>
+<div class="tag">YOUR PROFILE</div>
+<h1>Your <span>Account.</span></h1>
+<div class="login-box">
+<div class="logo">YS<span>.</span></div>
+<h2>Welcome to YOUR STATS</h2>
+<p class="sub">Your private player stats account is active on this browser.</p>
+<p class="sub" id="accountMessage">Checking account...</p>
+<p class="sub">Epic Games sign-in is not configured yet. This temporary account is not an Epic account.</p>
+</div>
 </section>
-
 </main>
-  <section id="about" style="
-  max-width:1100px;
-  margin:60px auto;
-  padding:30px 20px;
-  color:#e8edf5;
-">
-  <div style="
-    color:#55aaff;
-    letter-spacing:4px;
-    font-size:12px;
-    font-weight:bold;
-  ">ABOUT THE PLATFORM</div>
 
-  <h2 style="font-size:30px;color:white;">
-    YOUR STATS
-  </h2>
-
-  <p style="line-height:1.8;color:#aab5c5;max-width:750px;">
-    YOUR STATS is an independent Fortnite statistics
-    platform built to help players understand their
-    performance, track their progress and compare
-    results with players around the world.
-  </p>
-
-  <p style="line-height:1.8;color:#aab5c5;max-width:750px;">
-    Our goal is to bring player statistics, ranked
-    performance, tournament results and leaderboards
-    together in one simple and modern platform.
-  </p>
-
-  <p style="line-height:1.8;color:#aab5c5;max-width:750px;">
-    YOUR STATS is currently under development.
-    Some features, including Epic Games login and
-    automatic Fortnite statistics, are not yet available.
-  </p>
-
-  <p style="line-height:1.8;color:#aab5c5;">
-    YOUR STATS is an independent project currently under development.
-  </p>
-
-  <p style="font-size:13px;color:#718096;">
-    Independent project. Not affiliated with or endorsed
-    by Epic Games, Inc.
-  </p>
+<section id="about" style="max-width:1100px;margin:60px auto;padding:30px 20px;color:#e8edf5">
+<div style="color:#55aaff;letter-spacing:4px;font-size:12px;font-weight:bold">ABOUT THE PLATFORM</div>
+<h2 style="font-size:30px;color:white">YOUR STATS</h2>
+<p style="line-height:1.8;color:#aab5c5;max-width:750px">YOUR STATS is an independent Fortnite statistics platform built to help players understand their performance, track their progress and compare results with players around the world.</p>
+<p style="line-height:1.8;color:#aab5c5;max-width:750px">Our goal is to bring player statistics, ranked performance, tournament results and leaderboards together in one simple and modern platform.</p>
+<p style="line-height:1.8;color:#aab5c5;max-width:750px">YOUR STATS is currently under development. Some features, including Epic Games login and automatic Fortnite statistics, are not yet available.</p>
+<p style="line-height:1.8;color:#aab5c5">YOUR STATS is an independent project currently under development.</p>
+<p style="font-size:13px;color:#718096">Independent project. Not affiliated with or endorsed by Epic Games, Inc.</p>
 </section>
 </div>
 
-<footer>
-  YOUR STATS · V2 · Independent Fortnite statistics project
-</footer>
+<footer>YOUR STATS · V3 · Independent Fortnite statistics project</footer>
 
 <script>
 function showPage(id,button){
-  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
-  document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
-  document.getElementById(id).classList.add('active');
-  button.classList.add('active');
+document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
+document.getElementById(id).classList.add('active');
+button.classList.add('active');
 }
 
-function epicLogin(){
-  document.getElementById('loginMessage').textContent =
-    'Epic Games OAuth is not configured yet. Login will be enabled after authentication setup.';
+const SUPABASE_URL='https://tlbbclagtyjwceqyvhtg.supabase.co';
+const SUPABASE_PUBLISHABLE_KEY='sb_publishable_4TfLb-2nruQyldRt1ryF0A_it36wyEP';
+
+let db=null;
+let currentUser=null;
+let savedRows=[];
+
+const byId=id=>document.getElementById(id);
+const number=id=>Number(byId(id).value);
+
+function setStatus(message,color){
+byId('statusText').textContent=message;
+byId('statusDot').style.background=color;
 }
 
-// SUPABASE CONFIGURATION
-const SUPABASE_URL = "https://tlbbclagtyjwceqyvhtg.supabase.co";
-const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_4TfLb-2nruQyldRt1ryF0A_it36wyEP";
+function safeNumber(value){
+return Number(value||0).toLocaleString('en-US');
+}
+
+function escapeHTML(value){
+return String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+function renderStats(){
+const totals=savedRows.reduce((a,r)=>({
+wins:a.wins+Number(r.wins||0),
+elims:a.elims+Number(r.eliminations||0),
+deaths:a.deaths+Number(r.deaths||0),
+hours:a.hours+Number(r.hours_played||0),
+matches:a.matches+Number(r.matches_played||0)
+}),{wins:0,elims:0,deaths:0,hours:0,matches:0});
+
+byId('totalWins').textContent=safeNumber(totals.wins);
+byId('totalElims').textContent=safeNumber(totals.elims);
+byId('totalKD').textContent=totals.deaths>0?(totals.elims/totals.deaths).toFixed(2):'—';
+byId('totalHours').textContent=totals.hours.toFixed(1);
+
+const list=byId('seasonList');
+if(!savedRows.length){
+list.innerHTML='<p class="sub">No saved seasons yet. Add your first season above.</p>';
+return;
+}
+
+list.innerHTML=savedRows.map(r=>{
+const kd=Number(r.deaths)>0?(Number(r.eliminations)/Number(r.deaths)).toFixed(2):'—';
+const wr=Number(r.matches_played)>0?((Number(r.wins)/Number(r.matches_played))*100).toFixed(1)+'%':'—';
+return `<div class="season-row"><div><strong>${escapeHTML(r.season)}</strong><br><span class="muted">${escapeHTML(r.epic_username||'Player')} · ${safeNumber(r.matches_played)} matches</span></div><div style="text-align:right">${safeNumber(r.wins)} wins · ${safeNumber(r.eliminations)} elims<br><span class="muted">K/D ${kd} · Win rate ${wr}</span></div></div>`;
+}).join('');
+}
+
+async function loadStats(){
+const {data,error}=await db.from('player_stats')
+.select('id,user_id,epic_username,season,wins,eliminations,deaths,matches_played,hours_played,created_at')
+.order('created_at',{ascending:false});
+if(error)throw error;
+savedRows=data||[];
+renderStats();
+}
 
 async function connectSupabase(){
-  const statusText=document.getElementById('statusText');
-  const statusDot=document.getElementById('statusDot');
+try{
+if(!window.supabase)throw new Error('Supabase library did not load. Refresh the page and try again.');
+if(SUPABASE_PUBLISHABLE_KEY==='YOUR_EXISTING_SUPABASE_PUBLISHABLE_KEY')throw new Error('Add your existing Supabase publishable key in the code first.');
 
-  if(!window.supabase ||
-     SUPABASE_URL.includes('PASTE_') ||
-     SUPABASE_PUBLISHABLE_KEY.includes('PASTE_')){
-    statusText.textContent='Setup required';
-    statusDot.style.background='#e5a23b';
-    return;
-  }
+db=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
+let {data:{session},error}=await db.auth.getSession();
+if(error)throw error;
 
-  try{
-    const db=window.supabase.createClient(
-      SUPABASE_URL,
-      SUPABASE_PUBLISHABLE_KEY
-    );
-
-    const {error}=await db
-      .from('tournaments')
-      .select('id')
-      .limit(1);
-
-    if(error) throw error;
-
-    statusText.textContent='Database connected';
-    statusDot.style.background='#35d48a';
-    console.log('YOUR STATS database connection successful.');
-  }catch(error){
-    statusText.textContent='Connection issue';
-    statusDot.style.background='#ef6464';
-    console.error('Supabase:',error.message);
-  }
+if(!session){
+const result=await db.auth.signInAnonymously();
+if(result.error)throw result.error;
+session=result.data.session;
 }
+
+currentUser=session.user;
+await loadStats();
+setStatus('Database connected','#35d48a');
+byId('accountMessage').textContent='Private browser account active. Your saved records are linked to this account.';
+}catch(error){
+setStatus('Connection issue','#ef6464');
+byId('saveMessage').textContent=error.message;
+byId('seasonList').innerHTML='<p class="sub">Could not load stats: '+escapeHTML(error.message)+'</p>';
+byId('accountMessage').textContent=error.message;
+console.error('YOUR STATS:',error);
+}
+}
+
+byId('statsForm').addEventListener('submit',async event=>{
+event.preventDefault();
+if(!db||!currentUser){
+byId('saveMessage').textContent='Account is not ready yet. Refresh and try again.';
+return;
+}
+
+const values={
+wins:number('wins'),
+eliminations:number('eliminations'),
+deaths:number('deaths'),
+matches_played:number('matches'),
+hours_played:number('hours')
+};
+
+if(Object.values(values).some(v=>!Number.isFinite(v)||v<0)||
+!Number.isInteger(values.wins)||
+!Number.isInteger(values.eliminations)||
+!Number.isInteger(values.deaths)||
+!Number.isInteger(values.matches_played)){
+byId('saveMessage').textContent='Enter valid non-negative numbers. Counts must be whole numbers.';
+return;
+}
+
+const season=byId('season').value.trim();
+const epicUsername=byId('epicUsername').value.trim();
+if(!season||!epicUsername){
+byId('saveMessage').textContent='Enter your Epic display name and season.';
+return;
+}
+
+const button=byId('saveButton');
+button.disabled=true;
+button.textContent='Saving...';
+byId('saveMessage').textContent='Saving your stats...';
+
+try{
+const {error}=await db.from('player_stats').upsert({
+user_id:currentUser.id,
+epic_username:epicUsername,
+season,
+...values
+},{onConflict:'user_id,season'});
+
+if(error)throw error;
+await loadStats();
+byId('saveMessage').textContent='Saved! Your season stats have been updated.';
+}catch(error){
+byId('saveMessage').textContent='Could not save: '+error.message;
+console.error(error);
+}finally{
+button.disabled=false;
+button.textContent='Save statistics';
+}
+});
 
 connectSupabase();
 </script>
-<footer style="text-align:center;padding:25px;color:#929eaf;font-size:13px;">
-  © 2026 YOUR STATS ·
-  <a href="/privacy.html" style="color:#55aaff;text-decoration:none;">
-    Privacy Policy
-  </a>
-</footer>
+
+<footer style="text-align:center;padding:25px;color:#929eaf;font-size:13px">© 2026 YOUR STATS · <a href="/privacy.html" style="color:#55aaff;text-decoration:none">Privacy Policy</a></footer>
 </body>
 </html>
+
 
