@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#070a12">
+<meta name="theme-color" content="#21070c">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>YOUR STATS | Fortnite Competitive Hub</title>
@@ -12,30 +12,30 @@
 
 <style>
 :root{
- --bg:#070a12;
- --bg2:#0b1020;
- --panel:#101827;
- --panel2:#151f32;
- --panel3:#1b2940;
- --line:#253550;
- --blue:#278cff;
- --blue2:#57b5ff;
- --cyan:#4de8ed;
+ --bg:#100509;
+ --bg2:#1b080e;
+ --panel:#260d15;
+ --panel2:#32111b;
+ --panel3:#421722;
+ --line:#63303a;
+ --blue:#d62843;
+ --blue2:#ff5265;
+ --cyan:#f4c66a;
  --red:#ff365f;
  --green:#42dca0;
- --text:#f4f7ff;
- --muted:#8494ad;
- --shadow:0 12px 35px #0007;
- --glow:0 0 24px #278cff24;
+ --text:#fff5f3;
+ --muted:#b99ba1;
+ --shadow:0 12px 35px #0009;
+ --glow:0 0 24px #ff365f20;
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth;scroll-padding-top:130px}
 body{
  margin:0;
  background:
- radial-gradient(ellipse at 15% -10%,#12336a35,transparent 38%),
- radial-gradient(ellipse at 100% 30%,#52152a18,transparent 35%),
- var(--bg);
+ radial-gradient(ellipse at 15% -10%,#8c182b45,transparent 40%),
+ radial-gradient(ellipse at 100% 30%,#c58a291b,transparent 35%),
+ linear-gradient(150deg,#100509,#1a080e 55%,#100509);
  color:var(--text);
  font-family:Inter,Arial,Helvetica,sans-serif;
  min-height:100vh;
@@ -45,16 +45,34 @@ body:before{
  position:fixed;
  inset:0;
  pointer-events:none;
- z-index:-1;
- opacity:.12;
- background-image:linear-gradient(#263b5b22 1px,transparent 1px),linear-gradient(90deg,#263b5b22 1px,transparent 1px);
+ z-index:0;
+ opacity:.10;
+ background-image:linear-gradient(#b65b6522 1px,transparent 1px),linear-gradient(90deg,#b65b6522 1px,transparent 1px);
  background-size:42px 42px;
+}
+.snow{
+ position:fixed;
+ inset:0;
+ pointer-events:none;
+ z-index:20;
+ overflow:hidden;
+}
+.snowflake{
+ position:absolute;
+ top:-20px;
+ color:#fff;
+ opacity:.75;
+ text-shadow:0 0 8px #fff;
+ animation:fall linear infinite;
+}
+@keyframes fall{
+ to{transform:translateY(110vh) rotate(360deg)}
 }
 button,input,select,textarea{font:inherit}
 button{
- background:linear-gradient(135deg,var(--blue),#1766d7);
+ background:linear-gradient(135deg,#d62843,#94162e);
  color:white;
- border:1px solid #65b5ff55;
+ border:1px solid #ff788855;
  padding:12px 17px;
  border-radius:9px;
  font-weight:900;
@@ -62,17 +80,17 @@ button{
  letter-spacing:.8px;
  cursor:pointer;
  transition:.2s ease;
- box-shadow:0 4px 15px #147bff20;
+ box-shadow:0 4px 15px #b7193425;
 }
-button:hover{transform:translateY(-2px);filter:brightness(1.15);box-shadow:0 7px 22px #278cff35}
+button:hover{transform:translateY(-2px);filter:brightness(1.15);box-shadow:0 7px 22px #e52b4935}
 button:active{transform:scale(.98)}
 button.secondary{
- background:#131e31;
- border:1px solid var(--line);
- color:#d8e7ff;
+ background:#32131c;
+ border:1px solid #63303a;
+ color:#ffe1df;
  box-shadow:none;
 }
-button.secondary:hover{border-color:var(--blue);background:#192b46}
+button.secondary:hover{border-color:#ff5265;background:#451823}
 button.danger{
  background:linear-gradient(135deg,#b82143,#74172e);
  border-color:#ff557655;
@@ -85,13 +103,13 @@ header{
  align-items:center;
  gap:15px;
  padding:15px max(5%,calc((100% - 1450px)/2));
- border-bottom:1px solid #283a58;
+ border-bottom:1px solid #63303a;
  position:sticky;
  top:0;
- background:#080c16ed;
+ background:#18080dee;
  backdrop-filter:blur(18px);
  -webkit-backdrop-filter:blur(18px);
- z-index:10;
+ z-index:30;
 }
 .logo{
  display:flex;
@@ -106,25 +124,23 @@ header{
  height:39px;
  display:grid;
  place-items:center;
- border:1px solid #3b9fff;
+ border:1px solid #ff5265;
  border-radius:10px;
- background:linear-gradient(145deg,#173d72,#0a1428);
+ background:linear-gradient(145deg,#a91e35,#3a101a);
  color:white;
  font-size:19px;
  font-weight:1000;
- box-shadow:0 0 20px #278cff30,inset 0 0 15px #278cff20;
+ box-shadow:0 0 20px #ff365f30,inset 0 0 15px #ff365f20;
  position:relative;
 }
 .logo-mark:after{
- content:"";
+ content:"✦";
  position:absolute;
- width:7px;
- height:7px;
- border-radius:50%;
- background:var(--red);
- right:-3px;
- top:-3px;
- box-shadow:0 0 12px var(--red);
+ color:#f4c66a;
+ right:-8px;
+ top:-10px;
+ font-size:16px;
+ text-shadow:0 0 10px #f4c66a;
 }
 .logo span{color:var(--blue2)}
 .header-right{display:flex;align-items:center;gap:12px}
@@ -135,30 +151,30 @@ nav{
  padding:11px 5%;
  overflow-x:auto;
  scrollbar-width:none;
- border-bottom:1px solid #253550;
- background:#0a0f1bdc;
+ border-bottom:1px solid #51232e;
+ background:#1a080eea;
  position:sticky;
  top:69px;
- z-index:9;
+ z-index:29;
 }
 nav::-webkit-scrollbar{display:none}
 nav button{
  background:transparent;
- color:#8192ad;
+ color:#c09da5;
  border:1px solid transparent;
  box-shadow:none;
  padding:11px 14px;
  white-space:nowrap;
  font-size:10px;
 }
-nav button:hover{background:#17243a;color:white;border-color:#263c5c}
+nav button:hover{background:#38131e;color:white;border-color:#63303a}
 nav button.active{
- background:linear-gradient(135deg,#173d70,#122744);
- border-color:#338fff75;
+ background:linear-gradient(135deg,#762033,#40131f);
+ border-color:#ff526575;
  color:white;
- box-shadow:inset 0 -2px var(--blue),0 0 16px #278cff18;
+ box-shadow:inset 0 -2px #ff5265,0 0 16px #ff365f18;
 }
-main{max-width:1450px;margin:auto;padding:32px 5% 80px;min-height:70vh}
+main{position:relative;z-index:1;max-width:1450px;margin:auto;padding:32px 5% 80px;min-height:70vh}
 .page{display:none;animation:pageIn .25s ease}
 .page.active{display:block}
 @keyframes pageIn{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
@@ -166,26 +182,24 @@ main{max-width:1450px;margin:auto;padding:32px 5% 80px;min-height:70vh}
  position:relative;
  overflow:hidden;
  padding:clamp(25px,5vw,55px);
- border:1px solid #31517b;
+ border:1px solid #8d3547;
  border-radius:18px;
  background:
- radial-gradient(ellipse at 85% 15%,#287cff28,transparent 42%),
- radial-gradient(ellipse at 100% 100%,#ff365f15,transparent 35%),
- linear-gradient(125deg,#14243d,#0b1220 70%);
+ radial-gradient(ellipse at 85% 15%,#ff52652c,transparent 42%),
+ radial-gradient(ellipse at 100% 100%,#e3ae401c,transparent 35%),
+ linear-gradient(125deg,#511626,#210b13 70%);
  margin-bottom:22px;
  box-shadow:var(--shadow),var(--glow);
 }
 .hero:after{
- content:"YS";
+ content:"❄";
  position:absolute;
  right:5%;
  top:50%;
  transform:translateY(-50%) rotate(-8deg);
  font-size:clamp(100px,19vw,250px);
  line-height:1;
- font-weight:1000;
- color:#ffffff08;
- letter-spacing:-15px;
+ color:#ffffff09;
  pointer-events:none;
 }
 .hero>*{position:relative;z-index:1}
@@ -196,8 +210,8 @@ main{max-width:1450px;margin:auto;padding:32px 5% 80px;min-height:70vh}
  margin:18px 0;
  font-weight:1000;
 }
-.hero h1 span{color:var(--blue2);text-shadow:0 0 30px #278cff55}
-.hero p{color:#aabbd4;max-width:620px;line-height:1.7;font-size:14px}
+.hero h1 span{color:#ff6876;text-shadow:0 0 30px #ff365f55}
+.hero p{color:#e0bfc5;max-width:620px;line-height:1.7;font-size:14px}
 .eyebrow{
  display:inline-flex;
  align-items:center;
@@ -211,28 +225,28 @@ main{max-width:1450px;margin:auto;padding:32px 5% 80px;min-height:70vh}
  content:"";
  width:17px;
  height:2px;
- background:var(--red);
- box-shadow:0 0 10px var(--red);
+ background:#ff5265;
+ box-shadow:0 0 10px #ff5265;
 }
 .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
 .card{
  position:relative;
- background:linear-gradient(145deg,#121d30,#0d1523);
+ background:linear-gradient(145deg,#2b1019,#1b0a11);
  border:1px solid var(--line);
  border-radius:13px;
  padding:20px;
  margin-bottom:15px;
- box-shadow:0 7px 22px #0002;
+ box-shadow:0 7px 22px #0003;
  min-width:0;
 }
-.card:hover{border-color:#36547b}
+.card:hover{border-color:#a44a5b}
 .stat{
  font-size:clamp(27px,4vw,39px);
  font-weight:1000;
  margin-top:12px;
  letter-spacing:-1px;
  color:white;
- text-shadow:0 0 18px #278cff20;
+ text-shadow:0 0 18px #ff365f20;
  overflow-wrap:anywhere;
 }
 .section-title{
@@ -249,17 +263,17 @@ main{max-width:1450px;margin:auto;padding:32px 5% 80px;min-height:70vh}
  width:4px;
  height:19px;
  border-radius:4px;
- background:var(--blue);
+ background:#ff5265;
  margin-right:10px;
  vertical-align:-3px;
- box-shadow:0 0 12px var(--blue);
+ box-shadow:0 0 12px #ff5265;
 }
 h3{font-size:16px}
 input,select,textarea{
  width:100%;
  padding:13px 14px;
- background:#080f1c;
- border:1px solid #2a3b58;
+ background:#17080e;
+ border:1px solid #63303a;
  border-radius:8px;
  color:white;
  margin:7px 0 15px;
@@ -267,17 +281,17 @@ input,select,textarea{
  transition:.2s;
 }
 input:focus,select:focus,textarea:focus{
- border-color:var(--blue);
- box-shadow:0 0 0 3px #278cff18;
+ border-color:#ff5265;
+ box-shadow:0 0 0 3px #ff365f18;
 }
-input::placeholder,textarea::placeholder{color:#63738c}
+input::placeholder,textarea::placeholder{color:#987780}
 select{cursor:pointer}
-select option{background:#101827;color:white}
+select option{background:#260d15;color:white}
 textarea{min-height:105px;resize:vertical}
 label{
  display:block;
  font-size:10px;
- color:#a0b1ca;
+ color:#d9b7bd;
  font-weight:900;
  letter-spacing:1px;
  text-transform:uppercase;
@@ -285,23 +299,23 @@ label{
 }
 .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .notice{
- background:#142b48;
- border:1px solid #2d5a8c;
+ background:#3b1722;
+ border:1px solid #8d3547;
  padding:13px 15px;
  border-radius:9px;
- color:#c9e5ff;
+ color:#ffe0e4;
  margin:13px 0;
  font-size:12px;
  line-height:1.65;
 }
-.error{background:#351925;border-color:#7e2c45;color:#ffc2d0}
+.error{background:#351925;border-color:#a12c49;color:#ffc2d0}
 .success{background:#123427;border-color:#246c4e;color:#b5f4d3}
 .pill{
  display:inline-flex;
  align-items:center;
- background:#172b47;
- border:1px solid #31517b;
- color:#b9d9ff;
+ background:#461925;
+ border:1px solid #8d3547;
+ color:#ffe0df;
  padding:5px 10px;
  border-radius:30px;
  font-size:10px;
@@ -310,13 +324,13 @@ label{
 }
 .table-wrap{overflow:auto;width:100%;border-radius:9px}
 table{width:100%;border-collapse:collapse;min-width:540px}
-td,th{text-align:left;padding:14px 13px;border-bottom:1px solid #24334b;font-size:12px}
-th{color:#8fa3c1;font-size:10px;letter-spacing:1px;text-transform:uppercase;background:#101a2a}
-tbody tr:hover{background:#17243a}
+td,th{text-align:left;padding:14px 13px;border-bottom:1px solid #51232e;font-size:12px}
+th{color:#e3b8bd;font-size:10px;letter-spacing:1px;text-transform:uppercase;background:#32111b}
+tbody tr:hover{background:#38131e}
 tbody tr:last-child td{border-bottom:0}
 .feed-item{
  padding:15px 0;
- border-bottom:1px solid #253550;
+ border-bottom:1px solid #51232e;
  overflow-wrap:anywhere;
 }
 .feed-item:last-child{border-bottom:0}
@@ -326,8 +340,8 @@ tbody tr:last-child td{border-bottom:0}
 .hidden{display:none!important}
 .stat-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0}
 .stat-box{
- background:linear-gradient(145deg,#192a43,#111c2d);
- border:1px solid #2b405e;
+ background:linear-gradient(145deg,#421722,#29101a);
+ border:1px solid #70303e;
  border-radius:10px;
  padding:15px;
  min-width:0;
@@ -340,26 +354,44 @@ tbody tr:last-child td{border-bottom:0}
  overflow-wrap:anywhere;
 }
 .mode-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:15px 0}
-.mode-tabs button.selected{background:linear-gradient(135deg,var(--blue),#1766d7);color:white;border-color:#66baff}
+.mode-tabs button.selected{background:linear-gradient(135deg,#d62843,#94162e);color:white;border-color:#ff7888}
+.mode-picker{
+ display:grid;
+ grid-template-columns:1fr 1fr;
+ gap:12px;
+ margin:15px 0;
+}
+.mode-picker label{margin-top:0}
+.mode-picker select{margin-bottom:5px}
+.selected-mode-card{
+ border:1px solid #a84659;
+ background:linear-gradient(145deg,#421722,#260d15);
+ border-radius:11px;
+ padding:16px;
+ margin:14px 0;
+}
+.selected-mode-card h3{margin:0 0 7px;color:#ff8590}
 #newsFeed img{border:1px solid var(--line);margin-top:8px}
 a{color:var(--cyan);text-decoration:none}
 a:hover{text-decoration:underline}
 #ownProfilePreview h2{margin-top:0}
-#accountStatus{font-size:13px;color:#c9d9ee;margin:12px 0}
+#accountStatus{font-size:13px;color:#f0d5d9;margin:12px 0}
 footer{
  text-align:center;
- border-top:1px solid #263650;
+ border-top:1px solid #51232e;
  padding:27px 15px;
- color:#73849e;
+ color:#a88990;
  font-size:10px;
  letter-spacing:1px;
- background:#080d17;
+ background:#18080e;
+ position:relative;
+ z-index:1;
 }
 footer:before{
- content:"YS";
+ content:"❄ YOUR STATS ❄";
  display:block;
- color:#3d9cff;
- font-size:20px;
+ color:#ff6876;
+ font-size:17px;
  font-weight:1000;
  margin-bottom:7px;
  letter-spacing:2px;
@@ -399,6 +431,7 @@ footer:before{
  .actions{gap:7px}
  .mode-tabs{gap:6px}
  .mode-tabs button{flex:1;padding:10px 7px}
+ .mode-picker{grid-template-columns:1fr 1fr;gap:8px}
  td,th{padding:11px 10px}
 }
 @media(max-width:370px){
@@ -411,6 +444,7 @@ footer:before{
 </head>
 
 <body>
+<div class="snow" id="snow"></div>
 
 <header>
  <div class="logo">
@@ -440,7 +474,7 @@ footer:before{
 
 <section id="home" class="page active">
  <div class="hero">
-  <div class="eyebrow">FORTNITE COMPETITIVE PLATFORM</div>
+  <div class="eyebrow">🎄 FORTNITE COMPETITIVE PLATFORM 🎄</div>
   <h1>YOUR STATS.<br><span>YOUR GAME.</span></h1>
   <p>Search Fortnite players, import lifetime statistics and track competitive progress. Your competitive journey starts here.</p>
   <div class="actions">
@@ -489,8 +523,34 @@ footer:before{
   <div id="importMessage"></div>
   <div id="importPreview"></div>
  </div>
+
  <div class="card">
-  <h3>Your saved statistics</h3>
+  <div class="section-title" style="margin-top:0">
+   <h3>Your saved statistics</h3>
+   <button id="reloadStatsButton" onclick="reloadSavedStats()">↻ RELOAD STATS</button>
+  </div>
+  <p class="small">Choose a game mode to view your saved lifetime statistics. Reload to fetch the latest stats.</p>
+
+  <div class="mode-picker">
+   <div>
+    <label>Game mode</label>
+    <select id="savedGameMode" onchange="loadStats()">
+     <option value="br">Battle Royale · Build</option>
+     <option value="zb">Zero Build</option>
+    </select>
+   </div>
+   <div>
+    <label>Playlist</label>
+    <select id="savedPlaylist" onchange="loadStats()">
+     <option value="solo">Solo</option>
+     <option value="duo">Duo</option>
+     <option value="trio">Trio</option>
+     <option value="squad">Squad</option>
+    </select>
+   </div>
+  </div>
+
+  <div id="reloadStatsMessage"></div>
   <div id="statsPreview" class="small">No statistics loaded yet.</div>
  </div>
 </section>
@@ -626,7 +686,7 @@ footer:before{
 
 </main>
 
-<footer>YOUR STATS · Independent Fortnite community platform · Not affiliated with Epic Games</footer>
+<footer>YOUR STATS · Christmas Edition · Independent Fortnite community platform · Not affiliated with Epic Games</footer>
 
 <script>
 "use strict";
@@ -647,30 +707,42 @@ const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({
  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
 }[c]));
 
+function createSnow(){
+ const snow=$("snow");
+ if(!snow)return;
+ const symbols=["❄","❅","❆","·"];
+ for(let i=0;i<34;i++){
+  const flake=document.createElement("span");
+  flake.className="snowflake";
+  flake.textContent=symbols[Math.floor(Math.random()*symbols.length)];
+  flake.style.left=Math.random()*100+"%";
+  flake.style.fontSize=(8+Math.random()*13)+"px";
+  flake.style.animationDuration=(9+Math.random()*15)+"s";
+  flake.style.animationDelay=(-Math.random()*20)+"s";
+  snow.appendChild(flake);
+ }
+}
+createSnow();
+
 function num(v){
  const n=typeof v==="number"?v:Number(String(v??"").replace(/,/g,""));
  return Number.isFinite(n)?n:0;
 }
-
 function round(n,d=2){
  n=Number(n);
  return Number.isFinite(n)?Number(n.toFixed(d)):null;
 }
-
 function fmt(n){
  if(n===null||n===undefined||n==="")return "—";
  const v=Number(n);
  return Number.isFinite(v)?v.toLocaleString("en-US"):"—";
 }
-
 function hasNumber(v){
  return v!==null&&v!==undefined&&v!==""&&Number.isFinite(Number(v));
 }
-
 function safeRate(w,m){
  return m>0?round(w/m*100):0;
 }
-
 function note(id,message,ok=false){
  const el=$(id);
  if(el)el.innerHTML='<div class="notice '+(ok?'success':'error')+'">'+esc(message)+'</div>';
@@ -681,10 +753,8 @@ function showPage(id){
   alert("Admin access required.");
   return;
  }
-
  document.querySelectorAll(".page").forEach(x=>x.classList.toggle("active",x.id===id));
  document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("active",x.dataset.page===id));
-
  const actions={
   players:loadPlayers,
   leaderboard:loadLeaderboard,
@@ -694,7 +764,6 @@ function showPage(id){
   community:loadCommunity,
   admin:loadAdmin
  };
-
  if(actions[id])Promise.resolve().then(actions[id]).catch(console.error);
  window.scrollTo(0,0);
 }
@@ -719,16 +788,13 @@ async function refresh(){
  try{
   const {data,error}=await db.auth.getSession();
   if(error)throw error;
-
   currentUser=data.session?.user||null;
   await checkAdmin();
-
   $("userLabel").textContent=currentUser?(currentUser.email||"Signed in"):"Guest";
   $("accountState").textContent=currentUser?"Member":"Guest";
   $("accountStatus").textContent=currentUser?(currentUser.email||"Signed in")+(isAdmin?" · ADMIN VERIFIED":" · Member"):"Not logged in";
   $("adminNav").classList.toggle("hidden",!isAdmin);
   $("logoutButton").classList.toggle("hidden",!currentUser);
-
   await loadHome();
  }catch(e){
   console.error("Session refresh failed:",e);
@@ -807,7 +873,6 @@ async function loadHome(){
   db.from("player_profiles").select("user_id"),
   db.from("approved_results").select("id")
  ]);
-
  $("totalPlayers").textContent=profileErr?"—":profiles?.length??"—";
  $("totalResults").textContent=resultErr?"—":results?.length??0;
 
@@ -825,10 +890,8 @@ async function loadHome(){
 $("profileForm").onsubmit=async e=>{
  e.preventDefault();
  if(!currentUser)return note("profileMessage","Log in first.");
-
  const epic=$("profileEpic").value.trim();
  if(!epic)return note("profileMessage","Enter an Epic username.");
-
  try{
   const record={
    user_id:currentUser.id,
@@ -838,10 +901,8 @@ $("profileForm").onsubmit=async e=>{
    bio:$("profileBio").value.trim(),
    updated_at:new Date().toISOString()
   };
-
   const {error}=await db.from("player_profiles").upsert(record,{onConflict:"user_id"});
   if(error)return note("profileMessage",error.message);
-
   await logActivity("profile_updated",{epic_username:epic});
   note("profileMessage","Your player profile has been saved.",true);
   await loadProfile();
@@ -854,18 +915,14 @@ async function loadProfile(){
   $("ownProfilePreview").textContent="Log in to create your profile.";
   return;
  }
-
  const {data,error}=await db.from("player_profiles")
   .select("*").eq("user_id",currentUser.id).maybeSingle();
-
  if(error){$("ownProfilePreview").textContent=error.message;return;}
  if(!data){$("ownProfilePreview").textContent="You haven't created a profile yet.";return;}
-
  $("profileEpic").value=data.epic_username||"";
  $("profilePlatform").value=data.platform||"PC";
  $("profileRegion").value=data.region||"EU";
  $("profileBio").value=data.bio||"";
-
  $("ownProfilePreview").innerHTML=`
   <h2>${esc(data.epic_username)}</h2>
   <span class="pill">${esc(data.region)} · ${esc(data.platform)}</span>
@@ -875,28 +932,21 @@ async function loadProfile(){
 function parseEpicName(input){
  const value=String(input||"").trim();
  if(!value)return "";
-
  if(/^https?:\/\//i.test(value)){
   try{
    const u=new URL(value);
    const host=u.hostname.toLowerCase();
-
    if(host!=="fortnitetracker.com"&&!host.endsWith(".fortnitetracker.com"))return "";
-
    const p=u.pathname.split("/").filter(Boolean);
    const i=p.findIndex(x=>x.toLowerCase()==="profile");
-
    if(i<0||p[i+1]?.toLowerCase()!=="epic"||!p[i+2])return "";
-
    return decodeURIComponent(p[i+2]).trim();
   }catch(e){return "";}
  }
-
  if(value.includes("/")||value.includes("?")||value.includes("#"))return "";
  return value;
 }
 
-/* Correct playlist identifiers returned by the Fortnite stats API. */
 const PLAYLISTS={
  br:{
   solo:"defaultsolo",
@@ -915,19 +965,15 @@ const PLAYLISTS={
 function playlistStat(raw,metric,playlist){
  const prefix=("br_"+metric+"_").toLowerCase();
  const marker=("_m0_playlist_"+playlist).toLowerCase();
-
  let total=0;
  let matchedKeys=0;
-
  for(const [key,value] of Object.entries(raw)){
   const k=String(key).toLowerCase();
-
   if(k.startsWith(prefix)&&k.includes(marker)){
    total+=num(value);
    matchedKeys++;
   }
  }
-
  return {value:total,matchedKeys};
 }
 
@@ -937,7 +983,6 @@ function extractMode(raw,playlist){
  const k=playlistStat(raw,"kills",playlist);
  const d=playlistStat(raw,"deaths",playlist);
  const t=playlistStat(raw,"minutesplayed",playlist);
-
  return {
   matches:m.value,
   wins:w.value,
@@ -952,45 +997,32 @@ function extractMode(raw,playlist){
 
 function extractStats(response){
  const raw=response?.stats?.stats||response?.data?.stats?.stats||response?.stats;
-
  if(!raw||typeof raw!=="object"||Array.isArray(raw)){
   throw Error("The API response did not contain a valid stats object.");
  }
-
  const modes=["solo","duo","trio","squad"];
  const br={},zb={};
-
  modes.forEach(m=>{
   br[m]=extractMode(raw,PLAYLISTS.br[m]);
   zb[m]=extractMode(raw,PLAYLISTS.zb[m]);
  });
-
- const all=[
-  ...modes.map(m=>br[m]),
-  ...modes.map(m=>zb[m])
- ];
-
+ const all=[...modes.map(m=>br[m]),...modes.map(m=>zb[m])];
  const totalMatches=all.reduce((a,x)=>a+x.matches,0);
  const totalWins=all.reduce((a,x)=>a+x.wins,0);
  const totalKills=all.reduce((a,x)=>a+x.kills,0);
  const totalDeaths=all.reduce((a,x)=>a+x.deaths,0);
  const totalMinutes=all.reduce((a,x)=>a+x.minutes,0);
  const matchedPlaylists=all.filter(x=>x.keysFound>0).length;
-
  if(!matchedPlaylists){
   throw Error("No supported lifetime Build or Zero Build playlist statistics were found. Nothing was saved, so your existing statistics are safe.");
  }
-
  if(!totalMatches&&!totalWins&&!totalKills){
   throw Error("The API returned no lifetime match data. Nothing was saved.");
  }
-
  return {
-  br,zb,
-  totalMatches,totalWins,totalKills,totalDeaths,
+  br,zb,totalMatches,totalWins,totalKills,totalDeaths,
   totalKD:totalDeaths>0?round(totalKills/totalDeaths):null,
-  playHours:round(totalMinutes/60),
-  matchedPlaylists
+  playHours:round(totalMinutes/60),matchedPlaylists
  };
 }
 
@@ -998,7 +1030,6 @@ function statCards(d){
  const wr=safeRate(num(d.totalWins),num(d.totalMatches))+"%";
  const kd=hasNumber(d.kdRatio)?round(d.kdRatio):"N/A";
  const pt=hasNumber(d.playHours)?fmt(d.playHours)+"h":"N/A";
-
  return `<div class="stat-grid">
  ${[
   ["Matches",d.totalMatches],
@@ -1021,15 +1052,7 @@ function modeTable(title,obj){
   const x=obj[m]||{matches:0,wins:0,kills:0,kd:null};
   const kd=(num(x.matches)>0||num(x.kills)>0)&&hasNumber(x.kd)?round(x.kd):"N/A";
   const wr=safeRate(num(x.wins),num(x.matches));
-
-  return `<tr>
-   <td>${m.toUpperCase()}</td>
-   <td>${fmt(x.matches)}</td>
-   <td>${fmt(x.wins)}</td>
-   <td>${fmt(x.kills)}</td>
-   <td>${kd}</td>
-   <td>${wr}%</td>
-  </tr>`;
+  return `<tr><td>${m.toUpperCase()}</td><td>${fmt(x.matches)}</td><td>${fmt(x.wins)}</td><td>${fmt(x.kills)}</td><td>${kd}</td><td>${wr}%</td></tr>`;
  }).join("")}
  </tbody></table></div>`;
 }
@@ -1038,11 +1061,8 @@ function renderImport(d,username){
  $("importPreview").innerHTML=`
  <div class="section-title"><h3>${esc(username)}</h3><span class="pill">API DATA</span></div>
  ${statCards({
-  totalMatches:d.totalMatches,
-  totalWins:d.totalWins,
-  totalKills:d.totalKills,
-  kdRatio:d.totalKD,
-  playHours:d.playHours
+  totalMatches:d.totalMatches,totalWins:d.totalWins,totalKills:d.totalKills,
+  kdRatio:d.totalKD,playHours:d.playHours
  })}
  ${modeTable("Battle Royale · Build",d.br)}
  ${modeTable("Zero Build",d.zb)}
@@ -1052,27 +1072,20 @@ function renderImport(d,username){
 
 async function fetchFortniteStats(){
  if(!currentUser)return note("importMessage","Please log in before importing statistics.");
-
  const username=parseEpicName($("importName").value);
-
  if(!username||username.length>64){
   return note("importMessage","Enter a valid Epic username or Fortnite Tracker profile URL.");
  }
-
  $("searchImportButton").disabled=true;
  $("searchImportButton").textContent="SEARCHING…";
  $("importPreview").innerHTML="";
  lastImported=null;
-
  note("importMessage","Looking up player and retrieving statistics…",true);
-
  try{
   const {data:sd,error:sessionError}=await db.auth.getSession();
   if(sessionError)throw sessionError;
-
   const token=sd.session?.access_token;
   if(!token)throw Error("Your login session has expired. Please log in again.");
-
   const response=await fetch(FORTNITE_FUNCTION,{
    method:"POST",
    headers:{
@@ -1082,28 +1095,21 @@ async function fetchFortniteStats(){
    },
    body:JSON.stringify({username})
   });
-
   let result;
-
   try{result=await response.json();}
   catch(e){throw Error("The stats service returned an invalid response.");}
-
   if(!response.ok||!result.success){
    throw Error(result.error||result.message||"Player lookup failed. HTTP "+response.status);
   }
-
   const data=extractStats(result);
-
   lastImported={
    username:result.player?.username||username,
    accountId:result.player?.accountId||"",
    data,
    fetchedAt:result.fetchedAt||new Date().toISOString()
   };
-
   renderImport(data,lastImported.username);
   note("importMessage","Player found. Review the statistics and save them to your profile.",true);
-
  }catch(e){
   note("importMessage",e.message||"Could not retrieve player statistics.");
  }finally{
@@ -1113,11 +1119,10 @@ async function fetchFortniteStats(){
 }
 
 async function saveImportedStats(){
- if(!currentUser)return note("importMessage","Log in first.");
- if(!lastImported)return note("importMessage","Search for a player first.");
+ if(!currentUser){note("importMessage","Log in first.");return false;}
+ if(!lastImported){note("importMessage","Search for a player first.");return false;}
 
  const {username,accountId,data,fetchedAt}=lastImported;
-
  const record={
   season:"lifetime",
   user_id:currentUser.id,
@@ -1139,17 +1144,14 @@ async function saveImportedStats(){
  ["solo","duo","trio","squad"].forEach(m=>{
   const b=data.br[m];
   const z=data.zb[m];
-
   record["br_"+m+"_matches"]=b.matches;
   record["br_"+m+"_wins"]=b.wins;
   record["br_"+m+"_kills"]=b.kills;
   record["br_"+m+"_kd"]=b.kd;
-
   record["zb_"+m+"_matches"]=z.matches;
   record["zb_"+m+"_wins"]=z.wins;
   record["zb_"+m+"_kills"]=z.kills;
   record["zb_"+m+"_kd"]=z.kd;
-
   record[m+"_matches"]=b.matches;
   record[m+"_wins"]=b.wins;
   record[m+"_kills"]=b.kills;
@@ -1158,11 +1160,7 @@ async function saveImportedStats(){
  });
 
  const button=$("saveImportedButton");
-
- if(button){
-  button.disabled=true;
-  button.textContent="SAVING…";
- }
+ if(button){button.disabled=true;button.textContent="SAVING…";}
 
  try{
   const {error}=await db.from("player_stats").upsert(record,{onConflict:"user_id"});
@@ -1170,63 +1168,43 @@ async function saveImportedStats(){
 
   const {data:existing,error:lookupError}=await db.from("player_profiles")
    .select("user_id").eq("user_id",currentUser.id).maybeSingle();
-
   if(lookupError)throw lookupError;
 
   if(existing){
    const {error:profileError}=await db.from("player_profiles")
     .update({epic_username:username,updated_at:new Date().toISOString()})
     .eq("user_id",currentUser.id);
-
    if(profileError)throw profileError;
   }else{
    const {error:profileError}=await db.from("player_profiles").insert({
-    user_id:currentUser.id,
-    epic_username:username,
-    platform:"PC",
-    region:"EU",
-    bio:""
+    user_id:currentUser.id,epic_username:username,platform:"PC",region:"EU",bio:""
    });
-
    if(profileError)throw profileError;
   }
 
   await logActivity("fortnite_stats_imported",{
-   epic_username:username,
-   source:"API-Fortnite.com"
+   epic_username:username,source:"API-Fortnite.com"
   });
-
   note("importMessage","Fortnite statistics successfully imported and saved to your profile.",true);
-
   await Promise.all([loadStats(),loadLeaderboard(),loadHome()]);
-
-  if(button){
-   button.textContent="SAVED";
-   button.disabled=false;
-  }
+  if(button){button.textContent="SAVED";button.disabled=false;}
+  return true;
 
  }catch(e){
   note("importMessage","Save failed: "+(e.message||"Unknown database error"));
-
-  if(button){
-   button.disabled=false;
-   button.textContent="SAVE TO MY PROFILE";
-  }
+  if(button){button.disabled=false;button.textContent="SAVE TO MY PROFILE";}
+  return false;
  }
 }
 
 function savedMode(data,mode,prefix){
  const brM=data[prefix+mode+"_matches"];
  const oldM=data[mode+"_matches"];
-
  const brW=data[prefix+mode+"_wins"];
  const oldW=data[mode+"_wins"];
-
  const brK=data[prefix+mode+"_kills"];
  const oldK=data[mode+"_kills"];
-
  const useOld=prefix==="br_"&&num(brM)===0&&num(oldM)>0;
-
  return {
   matches:useOld?oldM:(brM??oldM??0),
   wins:useOld?(oldW??0):(brW??oldW??0),
@@ -1240,26 +1218,38 @@ async function loadStats(){
   $("statsPreview").textContent="Log in to view your imported stats.";
   return;
  }
-
  const {data,error}=await db.from("player_stats")
   .select("*").eq("user_id",currentUser.id).maybeSingle();
-
  if(error){$("statsPreview").textContent=error.message;return;}
  if(!data){$("statsPreview").textContent="No statistics imported yet.";return;}
 
  const modes={},zb={};
-
  ["solo","duo","trio","squad"].forEach(m=>{
   modes[m]=savedMode(data,m,"br_");
   zb[m]=savedMode(data,m,"zb_");
  });
 
- const noModes=
-  ["solo","duo","trio","squad"].every(m=>num(modes[m].matches)===0)&&
-  ["solo","duo","trio","squad"].every(m=>num(zb[m].matches)===0);
+ const selectedGame=$("savedGameMode")?.value||"br";
+ const selectedPlaylist=$("savedPlaylist")?.value||"solo";
+ const selectedModes=selectedGame==="zb"?zb:modes;
+ const selected=selectedModes[selectedPlaylist];
+ const gameLabel=selectedGame==="zb"?"Zero Build":"Battle Royale · Build";
 
  $("statsPreview").innerHTML=`
  <h3>${esc(data.epic_username)}</h3>
+ <div class="selected-mode-card">
+  <span class="pill">${esc(gameLabel)}</span>
+  <h3>${selectedPlaylist.toUpperCase()} STATISTICS</h3>
+  <p class="small">Your saved lifetime statistics for this playlist.</p>
+  ${statCards({
+   totalMatches:selected.matches,
+   totalWins:selected.wins,
+   totalKills:selected.kills,
+   kdRatio:selected.kd,
+   playHours:null
+  })}
+ </div>
+ <h3>All-time combined statistics</h3>
  ${statCards({
   totalMatches:data.total_matches,
   totalWins:data.total_wins,
@@ -1267,76 +1257,90 @@ async function loadStats(){
   kdRatio:data.kd_ratio,
   playHours:data.play_time_hours
  })}
- ${noModes&&num(data.total_matches)>0
-  ?'<div class="notice error">Your saved mode breakdown is out of date. Re-import your Fortnite Tracker profile to refresh Build and Zero Build. Your saved totals remain intact.</div>'
-  :""}
  ${modeTable("Battle Royale · Build",modes)}
  ${modeTable("Zero Build",zb)}
  <p class="small">Source: ${esc(data.stats_source||"Unknown")}</p>
  <p class="small">Last imported: ${data.api_fetched_at?new Date(data.api_fetched_at).toLocaleString():"Not available"}</p>`;
 }
 
+async function reloadSavedStats(){
+ if(!currentUser)return note("reloadStatsMessage","Please log in first.");
+ const button=$("reloadStatsButton");
+ button.disabled=true;
+ button.textContent="RELOADING…";
+
+ try{
+  note("reloadStatsMessage","Loading your saved Epic username…",true);
+  const [{data:profile,error:profileError},{data:saved,error:savedError}]=await Promise.all([
+   db.from("player_profiles").select("epic_username").eq("user_id",currentUser.id).maybeSingle(),
+   db.from("player_stats").select("epic_username").eq("user_id",currentUser.id).maybeSingle()
+  ]);
+  if(profileError)throw profileError;
+  if(savedError)throw savedError;
+
+  const username=(profile?.epic_username||saved?.epic_username||"").trim();
+  if(!username)throw Error("No saved Epic username. Import your stats first.");
+
+  $("importName").value=username;
+  await fetchFortniteStats();
+
+  if(!lastImported)throw Error("Could not retrieve fresh Fortnite statistics. Check the Import Stats message.");
+
+  const savedSuccessfully=await saveImportedStats();
+  if(!savedSuccessfully)throw Error("The new statistics could not be saved.");
+
+  await loadStats();
+  note("reloadStatsMessage","Your Fortnite statistics have been successfully refreshed!",true);
+
+ }catch(error){
+  note("reloadStatsMessage",error.message||"Could not reload statistics.");
+ }finally{
+  button.disabled=false;
+  button.textContent="↻ RELOAD STATS";
+ }
+}
+
 async function loadLeaderboard(){
  const {data,error}=await db.from("player_stats")
   .select("*").order("total_wins",{ascending:false}).limit(100);
-
  if(error){
   $("leaderboardBody").innerHTML=`<tr><td colspan="7">${esc(error.message)}</td></tr>`;
   return;
  }
-
  const rows=(data||[]).map(p=>{
   let matches=num(p.total_matches);
   let wins=num(p.total_wins);
   let kills=num(p.total_kills);
   let kd=hasNumber(p.kd_ratio)?p.kd_ratio:"N/A";
-
   if(leaderboardMode==="br"||leaderboardMode==="zb"){
    const pre=leaderboardMode==="br"?"br_":"zb_";
    matches=0;wins=0;kills=0;
-
    ["solo","duo","trio","squad"].forEach(m=>{
     matches+=num(p[pre+m+"_matches"]);
     wins+=num(p[pre+m+"_wins"]);
     kills+=num(p[pre+m+"_kills"]);
    });
-
    kd="N/A";
   }
-
-  return {
-   ...p,
-   _matches:matches,
-   _wins:wins,
-   _kills:kills,
-   _kd:kd,
-   _wr:safeRate(wins,matches)
-  };
-
+  return {...p,_matches:matches,_wins:wins,_kills:kills,_kd:kd,_wr:safeRate(wins,matches)};
  }).sort((a,b)=>b._wins-a._wins||b._kills-a._kills);
 
  $("leaderboardBody").innerHTML=rows.length
   ?rows.map((p,i)=>`<tr>
-   <td>${i+1}</td>
-   <td><strong>${esc(p.epic_username)}</strong></td>
-   <td>${fmt(p._matches)}</td>
-   <td>${fmt(p._wins)}</td>
-   <td>${fmt(p._kills)}</td>
-   <td>${p._kd==="N/A"?"N/A":esc(p._kd)}</td>
-   <td>${p._wr}%</td>
-  </tr>`).join("")
+   <td>${i+1}</td><td><strong>${esc(p.epic_username)}</strong></td>
+   <td>${fmt(p._matches)}</td><td>${fmt(p._wins)}</td>
+   <td>${fmt(p._kills)}</td><td>${p._kd==="N/A"?"N/A":esc(p._kd)}</td>
+   <td>${p._wr}%</td></tr>`).join("")
   :'<tr><td colspan="7">No player statistics uploaded yet.</td></tr>';
 }
 
 function setLeaderboardMode(mode){
  leaderboardMode=mode;
-
  ["combined","br","zb"].forEach(m=>{
   const id=m==="combined"?"lbCombined":m==="br"?"lbBR":"lbZB";
   $(id).classList.toggle("selected",mode===m);
   $(id).classList.toggle("secondary",mode!==m);
  });
-
  loadLeaderboard();
 }
 
@@ -1344,10 +1348,8 @@ async function loadPlayers(){
  const {data,error}=await db.from("player_profiles")
   .select("user_id,epic_username,platform,region,bio")
   .order("epic_username").limit(100);
-
  if(error){$("allPlayers").textContent=error.message;return;}
  if(!data?.length){$("allPlayers").textContent="No profiles created yet.";return;}
-
  $("allPlayers").innerHTML=data.map(p=>`
  <div class="feed-item">
   <strong>${esc(p.epic_username)}</strong>
@@ -1360,13 +1362,10 @@ async function loadPlayers(){
 async function searchPlayers(){
  const name=$("searchName").value.trim();
  if(!name)return;
-
  const {data,error}=await db.from("player_profiles")
   .select("user_id,epic_username,platform,region,bio")
   .ilike("epic_username","%"+name+"%").limit(30);
-
  if(error){$("searchResults").textContent=error.message;return;}
-
  $("searchResults").innerHTML=data?.length
   ?data.map(p=>`
    <div class="feed-item">
@@ -1382,44 +1381,31 @@ async function viewPlayer(id){
   db.from("player_profiles").select("*").eq("user_id",id).maybeSingle(),
   db.from("player_stats").select("*").eq("user_id",id).maybeSingle()
  ]);
-
  if(error||!p){alert(error?.message||"Profile not found.");return;}
-
- let html=`
- <h2>${esc(p.epic_username)}</h2>
+ let html=`<h2>${esc(p.epic_username)}</h2>
  <span class="pill">${esc(p.region)} · ${esc(p.platform)}</span>
  <p>${esc(p.bio||"")}</p>`;
-
  if(s){
   html+=statCards({
-   totalMatches:s.total_matches,
-   totalWins:s.total_wins,
-   totalKills:s.total_kills,
-   kdRatio:s.kd_ratio,
-   playHours:s.play_time_hours
+   totalMatches:s.total_matches,totalWins:s.total_wins,totalKills:s.total_kills,
+   kdRatio:s.kd_ratio,playHours:s.play_time_hours
   });
-
   const b={},z={};
-
   ["solo","duo","trio","squad"].forEach(m=>{
    b[m]=savedMode(s,m,"br_");
    z[m]=savedMode(s,m,"zb_");
   });
-
   html+=modeTable("Battle Royale · Build",b);
   html+=modeTable("Zero Build",z);
  }else{
   html+="<p>No lifetime stats imported.</p>";
  }
-
  $("searchResults").innerHTML=html;
 }
 
 $("submissionForm").onsubmit=async e=>{
  e.preventDefault();
-
  if(!currentUser)return note("prMessage","Log in first.");
-
  try{
   const {error}=await db.from("result_submissions").insert({
    user_id:currentUser.id,
@@ -1431,14 +1417,11 @@ $("submissionForm").onsubmit=async e=>{
    evidence_url:$("prEvidence").value.trim(),
    status:"pending"
   });
-
   if(error)return note("prMessage",error.message);
-
   await logActivity("pr_submitted",{event:$("prEvent").value.trim()});
   note("prMessage","Tournament result sent for review.",true);
   e.target.reset();
   await loadSubmissions();
-
  }catch(err){note("prMessage",err.message||"Submission failed.");}
 };
 
@@ -1447,13 +1430,10 @@ async function loadSubmissions(){
   $("mySubmissions").textContent="Log in to view submissions.";
   return;
  }
-
  const {data,error}=await db.from("result_submissions")
   .select("*").eq("user_id",currentUser.id)
   .order("created_at",{ascending:false});
-
  if(error){$("mySubmissions").textContent=error.message;return;}
-
  $("mySubmissions").innerHTML=data?.length
   ?data.map(r=>`
    <div class="feed-item">
@@ -1466,9 +1446,7 @@ async function loadSubmissions(){
 
 $("postForm").onsubmit=async e=>{
  e.preventDefault();
-
  if(!currentUser)return note("postMessage","Log in first.");
-
  try{
   const {error}=await db.from("community_posts").insert({
    user_id:currentUser.id,
@@ -1477,23 +1455,18 @@ $("postForm").onsubmit=async e=>{
    title:$("postTitle").value.trim(),
    body:$("postBody").value.trim()
   });
-
   if(error)return note("postMessage",error.message);
-
   await logActivity("community_post_created",{title:$("postTitle").value});
   note("postMessage","Post published.",true);
   e.target.reset();
   await loadCommunity();
-
  }catch(err){note("postMessage",err.message||"Post failed.");}
 };
 
 async function loadCommunity(){
  const {data,error}=await db.from("community_posts")
   .select("*").order("created_at",{ascending:false}).limit(50);
-
  if(error){$("communityFeed").textContent=error.message;return;}
-
  $("communityFeed").innerHTML=data?.length
   ?data.map(p=>`
    <div class="feed-item">
@@ -1507,23 +1480,18 @@ async function loadCommunity(){
 
 async function loadNews(){
  $("newsFeed").textContent="Loading…";
-
  try{
   const r=await fetch("https://fortnite-api.com/v2/news?language=en");
   if(!r.ok)throw Error("Provider returned "+r.status);
-
   const j=await r.json();
   const items=[...(j.data?.br?.motds||[]),...(j.data?.stw?.motds||[])];
-
   if(!items.length)throw Error("No news items available.");
-
   $("newsFeed").innerHTML=items.slice(0,15).map(x=>`
    <div class="feed-item">
     <h3>${esc(x.title)}</h3>
     <p>${esc(x.body||"")}</p>
     ${x.image?`<img src="${esc(x.image)}" style="width:100%;max-height:220px;object-fit:cover;border-radius:9px" alt="">`:""}
    </div>`).join("");
-
  }catch(e){
   $("newsFeed").innerHTML=`
    <div class="notice error">News unavailable: ${esc(e.message)}</div>
@@ -1536,21 +1504,15 @@ async function loadAdmin(){
   $("adminStatus").textContent="ACCESS DENIED";
   return;
  }
-
  $("adminStatus").textContent="ADMIN VERIFIED";
-
  const {data,error}=await db.from("result_submissions")
   .select("*").order("created_at",{ascending:false}).limit(100);
-
  if(error){$("adminResults").textContent=error.message;return;}
-
  const rows=data||[];
  const pending=rows.filter(x=>x.status==="pending");
-
  $("pendingCount").textContent=pending.length;
  $("approvedCount").textContent=rows.filter(x=>x.status==="approved").length;
  $("rejectedCount").textContent=rows.filter(x=>x.status==="rejected").length;
-
  $("adminResults").innerHTML=pending.length
   ?pending.map(r=>`
    <div class="feed-item">
@@ -1563,55 +1525,42 @@ async function loadAdmin(){
     </div>
    </div>`).join("")
   :"No pending submissions.";
-
  await loadActivity();
 }
 
 async function review(id,decision){
  if(!isAdmin)return;
  if(!confirm("Confirm "+decision+"?"))return;
-
  const {error}=await db.rpc("review_result_submission",{
-  submission_id:id,
-  decision
+  submission_id:id,decision
  });
-
  if(error)return alert(error.message);
-
  await logActivity("pr_reviewed",{submission_id:id,decision});
  alert("Review completed.");
-
  await loadAdmin();
  await loadHome();
 }
 
 async function moderateUser(){
  if(!isAdmin)return note("modMessage","Admin only.");
-
  const {error}=await db.rpc("admin_moderate_user",{
   target_user_id:$("modUser").value.trim(),
   moderation_action:$("modAction").value,
   moderation_reason:$("modReason").value.trim()
  });
-
  if(error)return note("modMessage",error.message);
-
  await logActivity("user_moderated",{
   target_user_id:$("modUser").value.trim(),
   action:$("modAction").value
  });
-
  note("modMessage","Moderation record saved.",true);
  await loadActivity();
 }
 
 async function loadActivity(){
  if(!isAdmin)return;
-
  const {data,error}=await db.rpc("admin_list_activity",{limit_count:50});
-
  if(error){$("activityFeed").textContent=error.message;return;}
-
  $("activityFeed").innerHTML=data?.length
   ?data.map(a=>`
    <div class="feed-item">
@@ -1624,7 +1573,6 @@ async function loadActivity(){
 
 loadNews();
 refresh();
-
 </script>
 </body>
 </html>
