@@ -4,779 +4,389 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#090611">
-<title>YOUR STATS | Fortnite Competitive</title>
+<meta name="theme-color" content="#090b12">
+<title>YOUR STATS — Competitive Fortnite Hub</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
 <style>
-:root {
- --bg:#090611;
- --panel:#151020;
- --panel2:#211532;
- --border:#382653;
- --purple:#a855f7;
- --pink:#e879f9;
- --white:#f8f3ff;
- --muted:#a99ab9;
- --green:#4ce0a0;
- --red:#ff5d72;
-}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--white);font-family:Arial,sans-serif}
-button,input,select,textarea{font:inherit}
-button{cursor:pointer}
-a{color:var(--pink)}
-#loader{
- position:fixed;inset:0;background:#090611;z-index:999;
- display:flex;align-items:center;justify-content:center;
- flex-direction:column;transition:opacity .5s;
-}
-.loader-logo{font-size:65px;font-weight:1000;letter-spacing:7px;color:var(--purple)}
-.loader-logo span{color:white}
-.loader-line{width:180px;height:4px;background:#241633;border-radius:9px;overflow:hidden;margin-top:25px}
-.loader-line:after{content:"";display:block;width:40%;height:100%;background:var(--pink);animation:loading 1s infinite}
-@keyframes loading{from{transform:translateX(-100%)}to{transform:translateX(450%)}}
-header{
- height:68px;display:flex;align-items:center;justify-content:space-between;
- padding:0 4%;border-bottom:1px solid var(--border);
- background:#0d0917;position:sticky;top:0;z-index:30
-}
-.logo{font-size:25px;font-weight:1000;letter-spacing:3px;color:var(--purple)}
-.logo span{color:white}
-.header-right{display:flex;gap:10px;align-items:center}
-.pill{border:1px solid var(--border);border-radius:30px;padding:8px 12px;color:var(--muted);font-size:10px}
-.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--green);margin-right:6px}
-.layout{display:flex;min-height:calc(100vh - 68px)}
-nav{width:220px;flex-shrink:0;padding:15px 10px;border-right:1px solid var(--border);background:#0d0917}
-.nav-label{font-size:9px;color:#806b9e;letter-spacing:3px;padding:14px 12px 7px}
-nav button{width:100%;text-align:left;padding:12px;margin:3px 0;border:0;border-radius:8px;background:none;color:#c2b4d4;font-size:13px}
-nav button:hover,nav button.active{background:#29183d;color:#e5b8ff;box-shadow:inset 3px 0 var(--purple)}
-main{flex:1;min-width:0;max-width:1600px;padding:28px 4%}
-.page{display:none}.page.active{display:block}
-.tag{font-size:10px;letter-spacing:4px;color:var(--pink);font-weight:bold}
-h1{font-size:clamp(29px,4vw,46px);margin:12px 0}
-h1 span{color:var(--purple)}
-h2{font-size:20px}
-.sub{color:var(--muted);line-height:1.7;font-size:13px}
-.heading{font-size:11px;letter-spacing:3px;color:var(--muted);margin:26px 0 13px}
-.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
-.card{background:linear-gradient(145deg,var(--panel),#100b19);border:1px solid var(--border);border-radius:13px;padding:18px;min-width:0}
-.card small{font-size:10px;letter-spacing:1px;color:var(--muted)}
-.number{font-size:28px;font-weight:900;margin-top:12px;overflow-wrap:anywhere}
-.purple{color:var(--purple)}.pink{color:var(--pink)}.green{color:var(--green)}.red{color:var(--red)}
-.hero{border:1px solid #7136a0;border-radius:16px;padding:30px;background:radial-gradient(ellipse at 90% 20%,#54247b 0,transparent 48%),linear-gradient(120deg,#211333,#100b19)}
-.hero h2{font-size:clamp(23px,3vw,38px)}
-.btn{border:0;border-radius:8px;padding:11px 15px;background:linear-gradient(100deg,#7c3aed,var(--purple));color:white;font-weight:bold}
-.btn.secondary{background:#241633;border:1px solid var(--border)}
-.btn.danger{background:#702637}
-.btn:disabled{opacity:.5;cursor:not-allowed}
-.field-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;margin:17px 0}
-.field label{display:block;color:var(--muted);font-size:10px;margin-bottom:7px}
-.field input,.field select,.field textarea{
- width:100%;padding:12px;background:#0b0812;border:1px solid var(--border);
- border-radius:8px;color:white
-}
-.search{max-width:400px;width:100%;padding:12px;border:1px solid var(--border);border-radius:8px;background:#0b0812;color:white;margin:10px 0 18px}
-.table-wrap{overflow-x:auto}
-table{width:100%;border-collapse:collapse;min-width:500px}
-th,td{text-align:left;padding:12px 9px;border-bottom:1px solid var(--border);font-size:12px}
-th{color:var(--muted);font-size:10px;letter-spacing:1px}
-.badge{display:inline-block;padding:5px 8px;border-radius:5px;font-size:9px;background:#321b4b;color:#d9a8ff}
-.badge.green{background:#12382c;color:var(--green)}
-.badge.red{background:#421d29;color:var(--red)}
-.notice{padding:14px 17px;border:1px solid #563477;background:#1c122b;border-radius:9px;color:#d9c1f2;font-size:12px;line-height:1.7;margin-top:18px}
-.feed-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;margin-top:18px}
-.feed-card{background:var(--panel);border:1px solid var(--border);border-radius:12px;overflow:hidden;min-width:0}
-.feed-card img{width:100%;height:165px;object-fit:cover;background:#100b19}
-.feed-body{padding:14px}
-.feed-body h3{font-size:15px;line-height:1.4}
-.feed-body p{font-size:12px;line-height:1.6;color:var(--muted)}
-.feed-meta{font-size:10px;color:var(--muted);margin:8px 0}
-.season-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid var(--border)}
-.season-row>div{min-width:0}
-.hidden{display:none!important}
-.modal{position:fixed;inset:0;background:#05030bdc;z-index:100;display:none;align-items:center;justify-content:center;padding:16px}
-.modal.open{display:flex}
-.modal-box{background:#151020;border:1px solid var(--purple);border-radius:14px;padding:22px;width:min(700px,100%);max-height:85vh;overflow:auto}
-.modal-close{float:right;background:#30203f;color:white;border:0;border-radius:6px;padding:8px 12px}
-footer{border-top:1px solid var(--border);padding:23px;text-align:center;color:var(--muted);font-size:10px}
-@media(max-width:1000px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}nav{width:185px}.feed-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:650px){
- header{height:60px;padding:0 13px}.header-right .pill:first-child{display:none}
- .layout{display:block}
- nav{width:100%;display:flex;overflow-x:auto;padding:6px;position:sticky;top:60px;z-index:20;border:0;border-bottom:1px solid var(--border)}
- .nav-label{display:none}nav button{width:auto;min-width:max-content;margin:0 3px;padding:11px}
- main{padding:21px 12px}.grid{gap:8px}.card{padding:13px}.number{font-size:23px}
- .feed-grid,.field-grid{grid-template-columns:1fr}.hero{padding:20px}
-}
-@media(max-width:350px){.grid{grid-template-columns:1fr}}
+:root{--bg:#090b12;--panel:#111622;--panel2:#171f2e;--line:#273247;--text:#f4f6fb;--muted:#8d9ab0;--blue:#55a6ff;--cyan:#50e3db;--red:#ff5268;--green:#48d69a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,Arial,sans-serif}button,input,select,textarea{font:inherit}button{cursor:pointer;border:0;border-radius:9px;padding:11px 15px;background:var(--blue);color:#06101d;font-weight:800}button.secondary{background:#222d40;color:white;border:1px solid var(--line)}button.danger{background:#54202b;color:#fff}button:disabled{opacity:.5;cursor:not-allowed}
+header{height:68px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 5%;position:sticky;top:0;background:#090b12ed;backdrop-filter:blur(12px);z-index:10}.logo{font-size:21px;font-weight:1000;letter-spacing:1px}.logo span{color:var(--blue)}.header-right{display:flex;gap:9px;align-items:center}
+nav{display:flex;gap:7px;overflow:auto;padding:13px 5%;border-bottom:1px solid var(--line);scrollbar-width:none}nav button{white-space:nowrap;background:transparent;color:var(--muted);border:1px solid transparent;padding:9px 12px}nav button.active,nav button:hover{background:var(--panel2);border-color:var(--line);color:white}
+main{max-width:1250px;margin:auto;padding:28px 5% 80px}.page{display:none}.page.active{display:block}.eyebrow{color:var(--cyan);font-size:11px;font-weight:900;letter-spacing:2px;text-transform:uppercase}.hero{padding:32px;border:1px solid var(--line);border-radius:18px;background:radial-gradient(circle at 90% 10%,#1d4771 0,transparent 38%),linear-gradient(135deg,#151d2d,#0d111b);margin-bottom:20px}.hero h1{font-size:clamp(32px,6vw,58px);margin:12px 0}.hero p,.muted{color:var(--muted);line-height:1.6}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:14px}.card h2,.card h3{margin-top:0}.stat{font-size:30px;font-weight:900;margin-top:8px}.section-title{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:25px 0 14px}.section-title h2{margin:0}input,select,textarea{width:100%;background:#0b111c;border:1px solid var(--line);border-radius:9px;padding:12px;color:white;margin:6px 0 13px;outline:none}input:focus,textarea:focus,select:focus{border-color:var(--blue)}label{font-size:12px;color:var(--muted);font-weight:700}textarea{min-height:100px;resize:vertical}.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:560px}th,td{text-align:left;padding:13px;border-bottom:1px solid var(--line);font-size:13px}th{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:1px}.pill{display:inline-block;padding:5px 9px;border-radius:30px;background:#202c40;color:#9bcaff;font-size:11px;font-weight:800}.status{color:var(--green)}.danger-text{color:var(--red)}.feed-item{padding:14px 0;border-bottom:1px solid var(--line)}.feed-item:last-child{border:0}.feed-item h3{margin:5px 0}.feed-item p{color:var(--muted);line-height:1.5}.notice{padding:12px;border-radius:9px;background:#18283b;color:#b8d8ff;margin:12px 0;font-size:13px}.error{background:#3a1c27;color:#ffc0ca}.success{background:#153629;color:#a9f5d0}.hidden{display:none!important}.actions{display:flex;gap:8px;flex-wrap:wrap}.small{font-size:12px;color:var(--muted)}footer{border-top:1px solid var(--line);padding:25px 5%;text-align:center;color:var(--muted);font-size:12px}
+@media(max-width:750px){.grid{grid-template-columns:1fr 1fr}.form-grid{grid-template-columns:1fr}.hero{padding:22px}header{padding:0 4%}main{padding:22px 4%}.header-right .user-label{display:none}}
+@media(max-width:460px){.grid{grid-template-columns:1fr}.logo{font-size:18px}}
 </style>
 </head>
-
 <body>
-<div id="loader">
- <div class="loader-logo">YS<span>.</span></div>
- <div style="letter-spacing:5px;color:#a99ab9;font-size:10px;margin-top:8px">YOUR STATS</div>
- <div class="loader-line"></div>
- <p class="sub">LOADING YOUR COMPETITIVE HUB</p>
-</div>
-
 <header>
- <div>
-  <div class="logo">YS<span>.</span></div>
-  <div style="font-size:9px;letter-spacing:3px;color:var(--muted)">YOUR STATS</div>
- </div>
- <div class="header-right">
-  <div class="pill">FORTNITE COMPETITIVE</div>
-  <div class="pill"><span class="dot" id="statusDot"></span><span id="statusText">CONNECTING</span></div>
- </div>
+  <div class="logo">YOUR<span>STATS</span></div>
+  <div class="header-right">
+    <span id="userLabel" class="small user-label">Not logged in</span>
+    <button id="accountButton" class="secondary" onclick="showPage('account')">ACCOUNT</button>
+  </div>
 </header>
-
-<div class="layout">
-<nav>
- <div class="nav-label">MAIN MENU</div>
- <button class="active" data-page="home">◫ Overview</button>
- <button data-page="profile">◎ Player Profile</button>
- <button data-page="leaderboard">♜ Leaderboard</button>
- <button data-page="tournaments">◈ Tournaments</button>
- <button data-page="submit">＋ Submit Results</button>
- <div class="nav-label">DISCOVER</div>
- <button data-page="news">▤ Fortnite News</button>
- <button data-page="competitive">♛ Competitive</button>
- <button data-page="patches">▧ Patch Notes</button>
- <button data-page="leaks">◇ Leaks</button>
- <div class="nav-label">GAME DATABASE</div>
- <button data-page="shop">▣ Item Shop</button>
- <button data-page="cosmetics">✦ Cosmetics</button>
- <button data-page="gameinfo">⌖ Game Info</button>
- <div class="nav-label">COMMUNITY</div>
- <button data-page="community">◎ Community</button>
- <button data-page="account">⚙ Account</button>
- <button data-page="admin" id="adminNav" class="hidden">♛ Admin HQ</button>
+<nav id="navigation">
+  <button class="active" data-page="home" onclick="showPage('home')">Overview</button>
+  <button data-page="players" onclick="showPage('players')">Players</button>
+  <button data-page="leaderboard" onclick="showPage('leaderboard')">Leaderboard</button>
+  <button data-page="submit" onclick="showPage('submit')">Upload PR</button>
+  <button data-page="tournaments" onclick="showPage('tournaments')">Tournaments</button>
+  <button data-page="news" onclick="showPage('news')">News</button>
+  <button data-page="community" onclick="showPage('community')">Community</button>
+  <button data-page="account" onclick="showPage('account')">Account</button>
+  <button data-page="admin" id="adminNav" class="hidden" onclick="showPage('admin')">Admin HQ</button>
 </nav>
 
 <main>
-<section class="page active" id="home">
- <div class="tag">YOUR COMPETITIVE DESTINATION</div>
- <div class="hero">
-  <div class="tag">WELCOME TO YOUR STATS</div>
-  <h2>TRACK YOUR GAME.<br><span class="pink">OWN THE LEADERBOARD.</span></h2>
-  <p class="sub">Your Fortnite competitive career, all in one place.</p>
-  <button class="btn" onclick="go('profile')">VIEW PLAYER PROFILES →</button>
- </div>
- <div class="heading">PLATFORM OVERVIEW</div>
- <div class="grid">
-  <div class="card"><small>PLAYERS WITH APPROVED RESULTS</small><div class="number" id="playerCount">—</div></div>
-  <div class="card"><small>APPROVED RESULTS</small><div class="number" id="resultCount">—</div></div>
-  <div class="card"><small>FORTNITE PLAYERS ONLINE*</small><div class="number purple" id="fortniteLiveCount">—</div><p class="sub" id="fortniteLiveUpdated">Loading tracker...</p></div>
-  <div class="card"><small>YOUR PR</small><div class="number purple" id="myPR">—</div></div>
- </div>
- <div class="card" style="margin-top:15px">
-  <div class="heading">LATEST NEWS</div>
-  <div id="homeNews" class="sub">Loading news...</div>
- </div>
- <div class="notice">*Third-party player count estimates are not official Epic Games statistics. Rankings only use approved YOUR STATS submissions.</div>
-</section>
-
-<section class="page" id="profile">
- <div class="tag">PLAYER DATABASE</div><h1>Player <span>Profiles.</span></h1>
- <input class="search" id="profileSearch" placeholder="Search Epic username...">
- <button class="btn" onclick="searchProfile()">SEARCH PLAYER</button>
- <div id="profileResult" class="card" style="margin-top:20px"><p class="sub">Search for a player with approved results.</p></div>
-</section>
-
-<section class="page" id="leaderboard">
- <div class="tag">GLOBAL COMPETITION</div><h1>Global <span>Leaderboard.</span></h1>
- <p class="sub">Rankings are calculated from approved submissions.</p>
- <select id="regionFilter" class="search" onchange="renderLeaderboard()">
-  <option value="">All regions</option><option>EU</option><option>NA Central</option><option>NA West</option><option>OCE</option><option>ASIA</option><option>BR</option><option>ME</option>
- </select>
- <input class="search" id="leaderSearch" placeholder="Search players..." oninput="renderLeaderboard()">
- <div class="card table-wrap"><table><thead><tr><th>RANK</th><th>PLAYER</th><th>PR</th><th>RESULTS</th><th>REGION</th></tr></thead><tbody id="leaderRows"><tr><td colspan="5">Loading...</td></tr></tbody></table></div>
-</section>
-
-<section class="page" id="tournaments">
- <div class="tag">COMPETITIVE EVENTS</div><h1>Tournament <span>Center.</span></h1>
- <div class="card">
-  <h2>Fortnite Competitive Events</h2>
-  <p class="sub">Official schedules and event details are not currently available through the YOUR STATS database. We will show event information here when a reliable data source is connected.</p>
-  <a href="https://www.fortnite.com/competitive" target="_blank" rel="noopener">Epic competitive event information ↗</a>
- </div>
- <div class="heading">YOUR SUBMISSIONS</div>
- <div class="card table-wrap"><table><thead><tr><th>EVENT</th><th>PLACEMENT</th><th>PR CLAIMED</th><th>STATUS</th></tr></thead><tbody id="mySubmissions"><tr><td colspan="4">Log in to view submissions.</td></tr></tbody></table></div>
-</section>
-
-<section class="page" id="submit">
- <div class="tag">PLAYER SUBMISSIONS</div><h1>Submit <span>Results.</span></h1>
- <p class="sub">Sign in to submit tournament results for review.</p>
- <div class="card">
-  <form id="submitForm">
-   <div class="field-grid">
-    <div class="field"><label>EPIC USERNAME</label><input id="submitEpic" maxlength="64" required></div>
-    <div class="field"><label>TOURNAMENT NAME</label><input id="submitEvent" maxlength="120" required></div>
-    <div class="field"><label>REGION</label><select id="submitRegion"><option>EU</option><option>NA Central</option><option>NA West</option><option>OCE</option><option>ASIA</option><option>BR</option><option>ME</option></select></div>
-    <div class="field"><label>PLACEMENT</label><input id="submitPlacement" type="number" min="1" max="10000" required></div>
-    <div class="field"><label>PR CLAIMED</label><input id="submitPR" type="number" min="0" max="1000000" required></div>
-    <div class="field"><label>EVIDENCE URL (HTTPS)</label><input id="submitEvidence" type="url" placeholder="https://..." required></div>
-   </div>
-   <button class="btn" id="submitButton">SEND FOR REVIEW</button>
-   <p class="sub" id="submitMessage">Submissions remain pending until reviewed.</p>
-  </form>
- </div>
-</section>
-
-<section class="page" id="news">
- <div class="tag">FORTNITE NEWS FEED</div><h1>Fortnite <span>News.</span></h1>
- <p class="sub" id="newsStatus">Connecting...</p>
- <div class="feed-grid" id="newsGrid"><div class="card">Loading...</div></div>
-</section>
-
-<section class="page" id="competitive">
- <div class="tag">COMPETITIVE UPDATES</div><h1>Competitive <span>News.</span></h1>
- <p class="sub" id="competitiveStatus">Connecting...</p>
- <div class="feed-grid" id="competitiveGrid"><div class="card">Loading...</div></div>
-</section>
-
-<section class="page" id="patches">
- <div class="tag">GAME UPDATES</div><h1>Patch Notes <span>& Updates.</span></h1>
- <p class="sub" id="patchStatus">Connecting...</p>
- <div class="feed-grid" id="patchGrid"><div class="card">Loading...</div></div>
-</section>
-
-<section class="page" id="leaks">
- <div class="tag">UNCONFIRMED INFORMATION</div><h1>Leaks & <span>Rumours.</span></h1>
- <div class="notice">Leaks are unconfirmed information and may be inaccurate. YOUR STATS does not present rumours as official announcements.</div>
- <div class="card" style="margin-top:18px">
-  <h2>Leak feed not connected</h2>
-  <p class="sub">A reliable feed has not yet been configured. No fabricated leaks will be displayed.</p>
- </div>
-</section>
-
-<section class="page" id="shop">
- <div class="tag">LIVE COSMETIC TRACKER</div><h1>Item <span>Shop.</span></h1>
- <p class="sub" id="shopStatus">Loading current shop...</p>
- <div class="feed-grid" id="shopGrid"><div class="card">Loading...</div></div>
-</section>
-
-<section class="page" id="cosmetics">
- <div class="tag">FORTNITE DATABASE</div><h1>Cosmetics <span>Database.</span></h1>
- <p class="sub">The full cosmetics catalogue requires a connected cosmetics data provider. No incomplete or invented catalogue is shown.</p>
- <div class="card">
-  <h2>Cosmetics search</h2>
-  <p class="sub">The catalogue API is not connected yet. This section will become searchable when the provider is configured.</p>
- </div>
-</section>
-
-<section class="page" id="gameinfo">
- <div class="tag">GAME DATABASE</div><h1>Weapons, Maps <span>& Modes.</span></h1>
- <div class="card">
-  <h2>Game information database</h2>
-  <p class="sub">Weapon statistics, map locations and game mode data require a dedicated game-data provider. These datasets are not connected yet.</p>
- </div>
-</section>
-
-<section class="page" id="community">
- <div class="tag">YOUR STATS COMMUNITY</div><h1>Community <span>Hub.</span></h1>
- <div class="card">
-  <h2>Community discussions</h2>
-  <p class="sub">Community posts and notifications need their own Supabase tables and access policies. They are not enabled yet, so this page will not pretend that messages are being saved.</p>
- </div>
-</section>
-
-<section class="page" id="account">
- <div class="tag">PLAYER ACCESS</div><h1>Your <span>Account.</span></h1>
- <div class="card" style="max-width:600px">
-  <div id="authForms">
-   <h2>Register</h2>
-   <p class="sub">Create an account to submit results.</p>
-   <form id="registerForm">
-    <div class="field"><label>EMAIL</label><input id="registerEmail" type="email" required></div>
-    <div class="field" style="margin-top:12px"><label>PASSWORD</label><input id="registerPassword" type="password" minlength="8" required></div>
-    <button class="btn" style="margin-top:14px">CREATE ACCOUNT</button>
-   </form>
-   <hr style="border-color:var(--border);margin:25px 0">
-   <h2>Login</h2>
-   <form id="loginForm">
-    <div class="field"><label>EMAIL</label><input id="loginEmail" type="email" required></div>
-    <div class="field" style="margin-top:12px"><label>PASSWORD</label><input id="loginPassword" type="password" required></div>
-    <button class="btn" style="margin-top:14px">LOGIN</button>
-   </form>
-   <p><button class="btn secondary" id="forgotButton" type="button">FORGOT PASSWORD?</button></p>
+<section id="home" class="page active">
+  <div class="hero">
+    <div class="eyebrow">The Fortnite competitive hub</div>
+    <h1>YOUR STATS.<br><span style="color:var(--blue)">YOUR GAME.</span></h1>
+    <p>Track competitive results, discover players and follow the Fortnite scene.</p>
+    <div class="actions">
+      <button onclick="showPage('leaderboard')">VIEW LEADERBOARD</button>
+      <button class="secondary" onclick="showPage('submit')">SUBMIT YOUR PR</button>
+    </div>
   </div>
-  <div id="signedIn" class="hidden">
-   <h2>Account connected</h2>
-   <p class="sub" id="accountEmail"></p>
-   <button class="btn danger" id="logoutButton">LOG OUT</button>
+  <div class="grid">
+    <div class="card"><div class="eyebrow">Approved results</div><div class="stat" id="homeResults">—</div><div class="small">Verified submissions</div></div>
+    <div class="card"><div class="eyebrow">Players ranked</div><div class="stat" id="homePlayers">—</div><div class="small">Players with approved results</div></div>
+    <div class="card"><div class="eyebrow">Your account</div><div class="stat" id="homeAccount">Guest</div><div class="small">Sign in to submit results</div></div>
   </div>
-  <p class="sub" id="authMessage"></p>
- </div>
+  <div class="section-title"><h2>Latest approved results</h2><button class="secondary" onclick="showPage('leaderboard')">See all</button></div>
+  <div class="card"><div id="homeLatest" class="muted">Loading results…</div></div>
 </section>
 
-<section class="page" id="admin">
- <div class="tag">RESTRICTED ACCESS</div><h1>Admin <span>Headquarters.</span></h1>
- <div class="notice">Admin access is verified by Supabase. Only accounts authorised in the database can open this section.</div>
- <div class="grid">
-  <div class="card"><small>PENDING REVIEWS</small><div class="number" id="pendingCount">—</div></div>
-  <div class="card"><small>APPROVED RESULTS</small><div class="number" id="approvedCount">—</div></div>
-  <div class="card"><small>REJECTED RESULTS</small><div class="number" id="rejectedCount">—</div></div>
-  <div class="card"><small>ADMIN STATUS</small><div class="number purple" id="adminStatus">CHECKING</div></div>
- </div>
- <div class="heading">PENDING SUBMISSIONS</div>
- <div class="card" id="adminQueue"><p class="sub">Loading...</p></div>
- <div class="heading">ADMIN TOOLS NOT YET CONFIGURED</div>
- <div class="card">
-  <p class="sub">User bans, warnings, user lists, activity logs, reports and analytics require additional database tables and secure admin functions. They are not enabled by this frontend update.</p>
- </div>
+<section id="players" class="page">
+  <div class="section-title"><h2>Player profiles</h2></div>
+  <div class="card">
+    <label>Search Epic username</label>
+    <input id="playerSearch" placeholder="Enter player username">
+    <button onclick="searchPlayer()">SEARCH PLAYER</button>
+  </div>
+  <div id="playerResults" class="card muted">Search for a player to see approved results.</div>
+</section>
+
+<section id="leaderboard" class="page">
+  <div class="section-title"><h2>Global leaderboard</h2><button class="secondary" onclick="loadLeaderboard()">REFRESH</button></div>
+  <div class="card"><div class="table-wrap"><table><thead><tr><th>#</th><th>Player</th><th>Events</th><th>Best placement</th><th>PR</th></tr></thead><tbody id="leaderboardBody"><tr><td colspan="5">Loading…</td></tr></tbody></table></div></div>
+  <p class="small">Only approved results are included. Rankings are based on the PR values stored in the database.</p>
+</section>
+
+<section id="submit" class="page">
+  <div class="section-title"><h2>Submit tournament result</h2></div>
+  <div class="card">
+    <div class="notice">Your submission is sent to Admin HQ for review. It will not appear publicly until approved.</div>
+    <form id="submissionForm">
+      <label>Epic username</label><input id="epicName" required maxlength="40" placeholder="Your Epic display name">
+      <div class="form-grid">
+        <div><label>Tournament / event</label><input id="eventName" required maxlength="100" placeholder="Tournament name"></div>
+        <div><label>Region</label><select id="region"><option value="EU">Europe</option><option value="NAC">North America Central</option><option value="NAW">North America West</option><option value="BR">Brazil</option><option value="ASIA">Asia</option><option value="ME">Middle East</option><option value="OCE">Oceania</option></select></div>
+        <div><label>Placement</label><input id="placement" required type="number" min="1" placeholder="e.g. 12"></div>
+        <div><label>PR claimed</label><input id="prClaimed" required type="number" min="0" placeholder="e.g. 250"></div>
+      </div>
+      <label>Proof link (public tournament result)</label><input id="evidenceUrl" type="url" required placeholder="https://…">
+      <button type="submit" id="submitButton">SEND FOR REVIEW</button>
+      <div id="submissionMessage"></div>
+    </form>
+  </div>
+  <div class="section-title"><h2>My submissions</h2></div>
+  <div class="card" id="mySubmissions">Sign in to view your submissions.</div>
+</section>
+
+<section id="tournaments" class="page">
+  <div class="section-title"><h2>Tournament center</h2></div>
+  <div class="card">
+    <div class="eyebrow">Competitive events</div>
+    <h3>Fortnite competitive events</h3>
+    <p class="muted">Tournament schedules and event details are not yet connected to an official live events feed. We won't display invented tournament dates.</p>
+    <a href="https://www.fortnite.com/competitive" target="_blank" rel="noopener" style="color:var(--blue)">Official Fortnite competitive page ↗</a>
+  </div>
+</section>
+
+<section id="news" class="page">
+  <div class="section-title"><h2>Fortnite news</h2><button class="secondary" onclick="loadNews()">REFRESH</button></div>
+  <div class="card"><div id="newsFeed" class="muted">Loading Fortnite news…</div></div>
+  <p class="small">News availability depends on the public data provider. Articles open in a new tab when the provider supplies a source link.</p>
+</section>
+
+<section id="community" class="page">
+  <div class="section-title"><h2>Community</h2></div>
+  <div class="card">
+    <h3>Create a post</h3>
+    <form id="postForm">
+      <label>Post type</label><select id="postType"><option value="discussion">Discussion</option><option value="question">Question</option><option value="looking_for_team">Looking for team</option><option value="announcement">Announcement</option></select>
+      <label>Title</label><input id="postTitle" required maxlength="100" placeholder="Post title">
+      <label>Message</label><textarea id="postBody" required maxlength="2000" placeholder="Write your post…"></textarea>
+      <button type="submit">PUBLISH POST</button><div id="postMessage"></div>
+    </form>
+  </div>
+  <div class="section-title"><h2>Latest posts</h2><button class="secondary" onclick="loadCommunity()">REFRESH</button></div>
+  <div class="card" id="communityFeed">Loading community…</div>
+</section>
+
+<section id="account" class="page">
+  <div class="section-title"><h2>Your account</h2></div>
+  <div class="grid">
+    <div class="card">
+      <h3>Register</h3>
+      <form id="registerForm">
+        <label>Email</label><input id="registerEmail" type="email" required>
+        <label>Password</label><input id="registerPassword" type="password" required minlength="8">
+        <button type="submit">CREATE ACCOUNT</button>
+      </form>
+    </div>
+    <div class="card">
+      <h3>Login</h3>
+      <form id="loginForm">
+        <label>Email</label><input id="loginEmail" type="email" required>
+        <label>Password</label><input id="loginPassword" type="password" required>
+        <button type="submit">LOGIN</button>
+      </form>
+    </div>
+    <div class="card">
+      <h3>Password recovery</h3>
+      <label>Your account email</label><input id="resetEmail" type="email" placeholder="you@example.com">
+      <button class="secondary" onclick="resetPassword()">SEND RESET EMAIL</button>
+      <div id="accountMessage"></div>
+    </div>
+  </div>
+  <div class="card">
+    <h3>Account status</h3><div id="accountStatus" class="muted">You are not logged in.</div>
+    <button class="danger hidden" id="logoutButton" onclick="logout()">LOG OUT</button>
+  </div>
+</section>
+
+<section id="admin" class="page">
+  <div class="hero">
+    <div class="eyebrow">Restricted access</div>
+    <h1>ADMIN HQ</h1>
+    <p>Moderation and result verification. Access is checked against the Supabase admin allowlist.</p>
+    <span id="adminVerification" class="pill">Checking access…</span>
+  </div>
+  <div class="grid">
+    <div class="card"><div class="eyebrow">Pending</div><div class="stat" id="pendingCount">—</div></div>
+    <div class="card"><div class="eyebrow">Approved</div><div class="stat" id="approvedCount">—</div></div>
+    <div class="card"><div class="eyebrow">Rejected</div><div class="stat" id="rejectedCount">—</div></div>
+  </div>
+  <div class="section-title"><h2>Pending result submissions</h2><button class="secondary" onclick="loadAdmin()">REFRESH</button></div>
+  <div class="card" id="adminSubmissions">Loading…</div>
+  <div class="section-title"><h2>User moderation</h2></div>
+  <div class="card">
+    <p class="small">Warnings and bans recorded here are YOUR STATS moderation records. They do not independently disable a Supabase login.</p>
+    <label>User ID</label><input id="moderationUserId" placeholder="Supabase user UUID">
+    <label>Action</label><select id="moderationAction"><option value="warning">Warning</option><option value="ban">Ban record</option><option value="unban">Remove ban record</option></select>
+    <label>Reason</label><textarea id="moderationReason" placeholder="Explain the moderation decision"></textarea>
+    <button class="danger" onclick="moderateUser()">SUBMIT MODERATION</button>
+    <div id="moderationMessage"></div>
+  </div>
+  <div class="section-title"><h2>Recent activity</h2></div>
+  <div class="card" id="adminActivity">Loading…</div>
 </section>
 </main>
-</div>
-
-<div class="modal" id="readerModal" onclick="if(event.target===this)closeReader()">
- <div class="modal-box">
-  <button class="modal-close" onclick="closeReader()">CLOSE ✕</button>
-  <div id="readerContent"></div>
- </div>
-</div>
-
-<footer>YOUR STATS · Independent Fortnite project · Not affiliated with Epic Games</footer>
+<footer>YOUR STATS · Independent Fortnite community platform · Not affiliated with Epic Games</footer>
 
 <script>
-'use strict';
+const SUPABASE_URL = "https://tlbbclagtyjwceqyvhtg.supabase.co";
+const SUPABASE_KEY = "sb_publishable_4TfLb-2nruQyldRt1ryF0A_it36wyEP";
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+let currentUser = null;
+let isAdmin = false;
 
-const SUPABASE_URL='https://tlbbclagtyjwceqyvhtg.supabase.co';
-const SUPABASE_KEY='sb_publishable_4TfLb-2nruQyldRt1ryF0A_it36wyEP';
+const $ = id => document.getElementById(id);
+const escapeHTML = value => String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const message = (id, text, good=false) => { const el=$(id); if(el) el.innerHTML='<div class="notice '+(good?'success':'error')+'">'+escapeHTML(text)+'</div>'; };
 
-const RSS_URL='https://rsshub.app/fortnite/news';
-const SHOP_URL='https://itemshop.gg/api/v1/shop/fortnite';
-const TRACKER_URL='https://fortnite.gg/player-count';
-
-let db=null,user=null,approved=[],isAdmin=false,newsItems=[],shopLoaded=false;
-const $=id=>document.getElementById(id);
-
-const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({
- '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
-}[c]));
-
-const safeUrl=value=>{
- try{const u=new URL(value);return u.protocol==='https:'?u.href:null}
- catch{return null}
-};
-const fmt=n=>Number(n||0).toLocaleString();
-
-function go(id){
- document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===id));
- document.querySelectorAll('nav button[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===id));
- if(id==='shop'&&!shopLoaded)loadShop();
- if(id==='leaderboard')renderLeaderboard();
- if(id==='tournaments')loadMySubmissions();
- if(id==='admin')loadAdmin();
-}
-document.querySelectorAll('nav button[data-page]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.page)));
-
-function setStatus(message,ok){
- $('statusText').textContent=message;
- $('statusDot').style.background=ok?'#4ce0a0':'#ff5d72';
+function showPage(page) {
+  if(page==="admin" && !isAdmin){alert("Admin access required.");return;}
+  document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id===page));
+  document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===page));
+  if(page==="leaderboard")loadLeaderboard();
+  if(page==="community")loadCommunity();
+  if(page==="submit")loadMySubmissions();
+  if(page==="admin")loadAdmin();
+  window.scrollTo({top:0,behavior:"smooth"});
 }
 
-async function init(){
- loadNews();
- loadFortnitePlayers();
+async function checkAdmin() {
+  if(!currentUser){isAdmin=false;return false;}
+  const {data,error}=await db.rpc("is_site_admin");
+  if(error){console.error("Admin check:",error);isAdmin=false;return false;}
+  isAdmin=data===true;
+  return isAdmin;
+}
 
- try{
-  db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
-  const {data,error}=await db.auth.getSession();
-  if(error)throw error;
-  user=data.session?.user||null;
-
-  db.auth.onAuthStateChange((_event,session)=>{
-   user=session?.user||null;
-   updateAccountUI();
-   setTimeout(async()=>{
-    await checkAdmin();
-    await loadMySubmissions();
-   },0);
-  });
-
-  updateAccountUI();
-  setStatus('DATABASE CONNECTED',true);
+async function refreshSession() {
+  const {data}=await db.auth.getSession();
+  currentUser=data.session?.user||null;
   await checkAdmin();
-  await loadPublicStats();
-  await loadMySubmissions();
-  await loadMyPR();
- }catch(e){
-  setStatus('DATABASE OFFLINE',false);
-  $('authMessage').textContent='Connection error: '+e.message;
-  console.error(e);
- }
-
- setTimeout(()=>{
-  const loader=$('loader');
-  loader.style.opacity='0';
-  setTimeout(()=>loader.remove(),550);
- },700);
+  updateAccountUI();
+  loadHome();
 }
-
 function updateAccountUI(){
- const loggedIn=!!user&&!user.is_anonymous;
- $('authForms').classList.toggle('hidden',loggedIn);
- $('signedIn').classList.toggle('hidden',!loggedIn);
- $('accountEmail').textContent=loggedIn?user.email:'';
+  $("userLabel").textContent=currentUser?(currentUser.email||"Logged in"):"Not logged in";
+  $("accountButton").textContent=currentUser?"MY ACCOUNT":"LOGIN";
+  $("adminNav").classList.toggle("hidden",!isAdmin);
+  $("accountStatus").textContent=currentUser?"Logged in as "+currentUser.email+(isAdmin?" · Admin verified":" · Standard account"):"You are not logged in.";
+  $("logoutButton").classList.toggle("hidden",!currentUser);
+  $("homeAccount").textContent=currentUser?"Member":"Guest";
 }
 
-$('registerForm').addEventListener('submit',async e=>{
- e.preventDefault();
- if(!db){$('authMessage').textContent='Database is unavailable.';return}
- const email=$('registerEmail').value.trim();
- const password=$('registerPassword').value;
- $('authMessage').textContent='Creating your account...';
- try{
-  const {error}=await db.auth.signUp({email,password,options:{emailRedirectTo:location.origin+location.pathname}});
-  if(error)throw error;
-  $('authMessage').textContent='Registration received. Check your email if confirmation is enabled.';
- }catch(err){$('authMessage').textContent='Registration failed: '+err.message}
+$("registerForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const email=$("registerEmail").value.trim(),password=$("registerPassword").value;
+  const {data,error}=await db.auth.signUp({email,password});
+  if(error){message("accountMessage",error.message);return;}
+  message("accountMessage",data.session?"Account created and logged in.":"Account created. Check your email for the confirmation link.",true);
+  await refreshSession();
+});
+$("loginForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const {error}=await db.auth.signInWithPassword({email:$("loginEmail").value.trim(),password:$("loginPassword").value});
+  if(error){message("accountMessage",error.message);return;}
+  message("accountMessage","Login successful.",true);
+  await refreshSession();
+});
+async function logout(){
+  const {error}=await db.auth.signOut();
+  if(error){alert(error.message);return;}
+  currentUser=null;isAdmin=false;updateAccountUI();showPage("home");
+}
+async function resetPassword(){
+  const email=$("resetEmail").value.trim();
+  if(!email){message("accountMessage","Enter your email address first.");return;}
+  const {error}=await db.auth.resetPasswordForEmail(email,{redirectTo:location.origin});
+  message("accountMessage",error?error.message:"Password reset email requested. Check your inbox.",!error);
+}
+db.auth.onAuthStateChange(async()=>{
+  setTimeout(refreshSession,0);
 });
 
-$('loginForm').addEventListener('submit',async e=>{
- e.preventDefault();
- if(!db)return;
- $('authMessage').textContent='Logging in...';
- try{
-  const {error}=await db.auth.signInWithPassword({
-   email:$('loginEmail').value.trim(),
-   password:$('loginPassword').value
+async function loadHome(){
+  const {data,error}=await db.from("approved_results").select("epic_username,event_name,placement,pr_awarded,region").order("pr_awarded",{ascending:false}).limit(5);
+  if(error){$("homeLatest").textContent="Could not load approved results: "+error.message;return;}
+  $("homeResults").textContent=data.length;
+  $("homePlayers").textContent=new Set(data.map(x=>x.epic_username?.toLowerCase()).filter(Boolean)).size;
+  $("homeLatest").innerHTML=data.length?data.map(r=>`<div class="feed-item"><strong>${escapeHTML(r.epic_username)}</strong> <span class="pill">${escapeHTML(r.region||"")}</span><p>${escapeHTML(r.event_name)} · Placement #${escapeHTML(r.placement)} · ${escapeHTML(r.pr_awarded)} PR</p></div>`).join(""):"No approved results yet.";
+}
+async function loadLeaderboard(){
+  const {data,error}=await db.from("approved_results").select("epic_username,event_name,placement,pr_awarded,region");
+  if(error){$("leaderboardBody").innerHTML=`<tr><td colspan="5">Could not load leaderboard: ${escapeHTML(error.message)}</td></tr>`;return;}
+  const players={};
+  data.forEach(r=>{
+    const key=(r.epic_username||"").toLowerCase();if(!key)return;
+    if(!players[key])players[key]={name:r.epic_username,events:0,best:Infinity,pr:0};
+    players[key].events++;players[key].best=Math.min(players[key].best,Number(r.placement)||Infinity);players[key].pr+=Number(r.pr_awarded)||0;
   });
-  if(error)throw error;
-  $('authMessage').textContent='Login successful.';
- }catch(err){$('authMessage').textContent='Login failed: '+err.message}
-});
-
-$('forgotButton').addEventListener('click',async()=>{
- const email=$('loginEmail').value.trim();
- if(!email){$('authMessage').textContent='Enter your email in the Login email field first.';return}
- try{
-  const {error}=await db.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});
-  if(error)throw error;
-  $('authMessage').textContent='Password reset email sent.';
- }catch(err){$('authMessage').textContent=err.message}
-});
-
-$('logoutButton').addEventListener('click',async()=>{
- const {error}=await db.auth.signOut();
- if(error)$('authMessage').textContent=error.message;
- else location.reload();
-});
-
-async function checkAdmin(){
- if(!db||!user||user.is_anonymous){isAdmin=false}
- else{
-  try{
-   const {data,error}=await db.rpc('is_site_admin');
-   if(error)throw error;
-   isAdmin=data===true;
-  }catch(e){isAdmin=false;console.warn('Admin check:',e.message)}
- }
- $('adminNav').classList.toggle('hidden',!isAdmin);
- $('adminStatus').textContent=isAdmin?'VERIFIED':'NO ACCESS';
+  const list=Object.values(players).sort((a,b)=>b.pr-a.pr||a.best-b.best);
+  $("leaderboardBody").innerHTML=list.length?list.map((p,i)=>`<tr><td>${i+1}</td><td><strong>${escapeHTML(p.name)}</strong></td><td>${p.events}</td><td>${p.best===Infinity?"—":"#"+p.best}</td><td><strong>${p.pr}</strong></td></tr>`).join(""):`<tr><td colspan="5">No approved players yet.</td></tr>`;
+}
+async function searchPlayer(){
+  const name=$("playerSearch").value.trim();
+  if(!name){$("playerResults").textContent="Enter a username.";return;}
+  const {data,error}=await db.from("approved_results").select("*").ilike("epic_username",name).order("pr_awarded",{ascending:false});
+  if(error){$("playerResults").textContent="Search failed: "+error.message;return;}
+  $("playerResults").innerHTML=data.length?`<h3>${escapeHTML(name)}</h3>`+data.map(r=>`<div class="feed-item"><strong>${escapeHTML(r.event_name)}</strong><p>Placement #${escapeHTML(r.placement)} · ${escapeHTML(r.pr_awarded)} PR · ${escapeHTML(r.region)}</p></div>`).join(""):"No approved results found for this player.";
 }
 
-async function loadPublicStats(){
- if(!db)return;
- try{
-  const {data,error}=await db.from('approved_results')
-   .select('epic_username,event_name,placement,pr_awarded,region');
-  if(error)throw error;
-  approved=data||[];
-  $('resultCount').textContent=fmt(approved.length);
-  $('playerCount').textContent=fmt(new Set(
-   approved.map(r=>String(r.epic_username||'').trim().toLowerCase()).filter(Boolean)
-  ).size);
-  $('approvedCount').textContent=fmt(approved.length);
-  renderLeaderboard();
- }catch(e){console.warn('Results:',e.message)}
-}
-
-function playerTotals(){
- const players={};
- approved.forEach(r=>{
-  const name=String(r.epic_username||'').trim();
-  if(!name)return;
-  const key=name.toLowerCase();
-  if(!players[key])players[key]={name,pr:0,results:0,regions:new Set()};
-  players[key].pr+=Number(r.pr_awarded||0);
-  players[key].results++;
-  if(r.region)players[key].regions.add(r.region);
- });
- return Object.values(players);
-}
-
-function renderLeaderboard(){
- const query=($('leaderSearch')?.value||'').trim().toLowerCase();
- const region=$('regionFilter')?.value||'';
- const rows=playerTotals()
-  .filter(p=>p.name.toLowerCase().includes(query))
-  .filter(p=>!region||p.regions.has(region))
-  .sort((a,b)=>b.pr-a.pr||a.name.localeCompare(b.name));
-
- $('leaderRows').innerHTML=rows.length?rows.map((p,i)=>`
-  <tr><td>#${i+1}</td><td><strong>${esc(p.name)}</strong></td>
-  <td class="pink">${fmt(p.pr)}</td><td>${p.results}</td>
-  <td>${esc([...p.regions].join(', ')||'—')}</td></tr>
- `).join(''):'<tr><td colspan="5">No approved results found.</td></tr>';
-}
-
-function searchProfile(){
- const name=$('profileSearch').value.trim();
- if(!name)return;
- const rows=approved.filter(r=>String(r.epic_username||'').trim().toLowerCase()===name.toLowerCase());
- if(!rows.length){
-  $('profileResult').innerHTML='<p class="sub">No approved profile found for '+esc(name)+'.</p>';
-  return;
- }
- const pr=rows.reduce((s,r)=>s+Number(r.pr_awarded||0),0);
- $('profileResult').innerHTML=`
-  <div class="tag">APPROVED PLAYER PROFILE</div><h2>${esc(name)}</h2>
-  <div class="grid">
-   <div><small>POWER RANKING</small><div class="number pink">${fmt(pr)}</div></div>
-   <div><small>APPROVED RESULTS</small><div class="number">${rows.length}</div></div>
-  </div>
-  <div class="heading">TOURNAMENT HISTORY</div>
-  ${rows.map(r=>`<div class="season-row"><strong>${esc(r.event_name)}</strong><span>#${esc(r.placement)} · ${fmt(r.pr_awarded)} PR</span></div>`).join('')}
- `;
-}
-
-async function loadMyPR(){
- const name=$('submitEpic').value.trim().toLowerCase();
- if(!name){$('myPR').textContent='—';return}
- const total=approved.filter(r=>String(r.epic_username||'').trim().toLowerCase()===name)
-  .reduce((s,r)=>s+Number(r.pr_awarded||0),0);
- $('myPR').textContent=fmt(total);
-}
-$('submitEpic').addEventListener('input',loadMyPR);
-
-$('submitForm').addEventListener('submit',async e=>{
- e.preventDefault();
- if(!user||user.is_anonymous){
-  $('submitMessage').textContent='Please register or log in before submitting results.';
-  go('account');return;
- }
- const btn=$('submitButton');btn.disabled=true;
- try{
-  const evidence=safeUrl($('submitEvidence').value.trim());
-  if(!evidence)throw new Error('Evidence must be a valid HTTPS link.');
-  const payload={
-   epic_username:$('submitEpic').value.trim(),
-   event_name:$('submitEvent').value.trim(),
-   region:$('submitRegion').value,
-   placement:Number($('submitPlacement').value),
-   pr_claimed:Number($('submitPR').value),
-   evidence_url:evidence,
-   user_id:user.id,
-   status:'pending'
+$("submissionForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+  if(!currentUser){message("submissionMessage","You must log in before submitting a result.");return;}
+  const url=$("evidenceUrl").value.trim();
+  try{const parsed=new URL(url);if(!["http:","https:"].includes(parsed.protocol))throw new Error();}catch{message("submissionMessage","Enter a valid proof URL.");return;}
+  $("submitButton").disabled=true;
+  const record={
+    epic_username:$("epicName").value.trim(),
+    event_name:$("eventName").value.trim(),
+    region:$("region").value,
+    placement:Number($("placement").value),
+    pr_claimed:Number($("prClaimed").value),
+    evidence_url:url,
+    user_id:currentUser.id,
+    status:"pending"
   };
-  if(!payload.epic_username||!payload.event_name)throw new Error('Enter your Epic username and event name.');
-  if(!Number.isInteger(payload.placement)||payload.placement<1)throw new Error('Invalid placement.');
-  if(!Number.isInteger(payload.pr_claimed)||payload.pr_claimed<0)throw new Error('Invalid PR amount.');
-  const {error}=await db.from('result_submissions').insert(payload);
-  if(error)throw error;
-  $('submitMessage').textContent='Submission received and waiting for review.';
-  e.target.reset();
-  await loadMySubmissions();
- }catch(err){$('submitMessage').textContent='Submission failed: '+err.message}
- finally{btn.disabled=false}
+  const {error}=await db.from("result_submissions").insert(record);
+  $("submitButton").disabled=false;
+  if(error){message("submissionMessage","Submission failed: "+error.message);return;}
+  $("submissionForm").reset();
+  message("submissionMessage","Your result has been submitted for admin review.",true);
+  loadMySubmissions();
 });
-
 async function loadMySubmissions(){
- if(!db||!user||user.is_anonymous)return;
- try{
-  const {data,error}=await db.from('result_submissions')
-   .select('event_name,placement,pr_claimed,status')
-   .eq('user_id',user.id).order('created_at',{ascending:false});
-  if(error)throw error;
-  const rows=data||[];
-  $('mySubmissions').innerHTML=rows.length?rows.map(r=>`
-   <tr><td>${esc(r.event_name)}</td><td>#${esc(r.placement)}</td>
-   <td>${fmt(r.pr_claimed)}</td>
-   <td><span class="badge ${r.status==='approved'?'green':r.status==='rejected'?'red':''}">${esc(r.status)}</span></td></tr>
-  `).join(''):'<tr><td colspan="4">No submissions yet.</td></tr>';
- }catch(e){
-  $('mySubmissions').innerHTML='<tr><td colspan="4">Could not load submissions: '+esc(e.message)+'</td></tr>';
- }
+  if(!currentUser){$("mySubmissions").textContent="Log in to view your submissions.";return;}
+  const {data,error}=await db.from("result_submissions").select("epic_username,event_name,region,placement,pr_claimed,status,created_at").eq("user_id",currentUser.id).order("created_at",{ascending:false});
+  if(error){$("mySubmissions").textContent="Could not load submissions: "+error.message;return;}
+  $("mySubmissions").innerHTML=data.length?data.map(r=>`<div class="feed-item"><strong>${escapeHTML(r.event_name)}</strong><p>${escapeHTML(r.epic_username)} · #${escapeHTML(r.placement)} · ${escapeHTML(r.region)} · ${escapeHTML(r.pr_claimed)} claimed PR</p><span class="pill">${escapeHTML(r.status)}</span></div>`).join(""):"You have not submitted any results yet.";
 }
 
-async function loadAdmin(){
- if(!isAdmin){$('adminQueue').innerHTML='<p class="sub">Administrator access required.</p>';return}
- try{
-  const [pending,approvedRows,rejected]=await Promise.all([
-   db.from('result_submissions').select('*',{count:'exact',head:true}).eq('status','pending'),
-   db.from('result_submissions').select('*',{count:'exact',head:true}).eq('status','approved'),
-   db.from('result_submissions').select('*',{count:'exact',head:true}).eq('status','rejected')
-  ]);
-  if(pending.error)throw pending.error;
-  if(approvedRows.error)throw approvedRows.error;
-  if(rejected.error)throw rejected.error;
-  $('pendingCount').textContent=fmt(pending.count);
-  $('approvedCount').textContent=fmt(approvedRows.count);
-  $('rejectedCount').textContent=fmt(rejected.count);
-
-  const {data,error}=await db.from('result_submissions')
-   .select('*').eq('status','pending').order('created_at');
-  if(error)throw error;
-
-  $('adminQueue').innerHTML=data.length?data.map(r=>{
-   const evidence=safeUrl(r.evidence_url);
-   return `<div class="season-row">
-    <div><strong>${esc(r.epic_username)}</strong><br>
-     <span class="sub">${esc(r.event_name)} · #${esc(r.placement)} · ${esc(r.region)}</span><br>
-     ${evidence?`<a href="${esc(evidence)}" target="_blank" rel="noopener">View evidence ↗</a>`:'Invalid evidence link'}
-    </div>
-    <div>
-     <button class="btn" data-review="${esc(r.id)}" data-decision="approved">APPROVE</button>
-     <button class="btn danger" data-review="${esc(r.id)}" data-decision="rejected">REJECT</button>
-    </div>
-   </div>`;
-  }).join(''):'<p class="sub">No pending submissions.</p>';
-
-  $('adminQueue').querySelectorAll('[data-review]').forEach(b=>
-   b.addEventListener('click',()=>reviewResult(b.dataset.review,b.dataset.decision))
-  );
- }catch(e){$('adminQueue').textContent='Admin permissions or setup error: '+e.message}
-}
-
-async function reviewResult(id,decision){
- if(!isAdmin)return;
- if(!confirm('Confirm '+decision+' this result?'))return;
- try{
-  const {error}=await db.rpc('review_result_submission',{submission_id:id,decision});
-  if(error)throw error;
-  await loadAdmin();await loadPublicStats();
- }catch(e){alert('Review failed: '+e.message)}
-}
-
-async function loadFortnitePlayers(){
- try{
-  const proxy='https://api.allorigins.win/raw?url='+encodeURIComponent(TRACKER_URL);
-  const response=await fetch(proxy,{cache:'no-store'});
-  if(!response.ok)throw new Error('Tracker unavailable');
-  const html=await response.text();
-  const doc=new DOMParser().parseFromString(html,'text/html');
-  const text=(doc.body?.textContent||'').replace(/\s+/g,' ');
-  const patterns=[/([\d,]+)\s*Online now/i,/Online now\s*([\d,]+)/i,/([\d,]+)\s*players online/i];
-  let match=null;
-  for(const pattern of patterns){match=text.match(pattern);if(match)break}
-  if(!match)throw new Error('Could not read player total');
-  $('fortniteLiveCount').textContent=fmt(Number(match[1].replace(/,/g,'')));
-  $('fortniteLiveUpdated').textContent='Third-party tracker · '+new Date().toLocaleTimeString();
- }catch(e){
-  $('fortniteLiveCount').textContent='Unavailable';
-  $('fortniteLiveUpdated').textContent='Tracker temporarily unavailable';
- }
-}
-
-function parseFeed(xml){
- const doc=new DOMParser().parseFromString(xml,'text/xml');
- if(doc.querySelector('parsererror'))throw new Error('Invalid RSS feed');
- return [...doc.querySelectorAll('item')].map(item=>{
-  const get=tag=>item.getElementsByTagName(tag)[0]?.textContent||'';
-  const media=item.getElementsByTagName('media:content')[0];
-  const enclosure=item.querySelector('enclosure');
-  return {title:get('title'),link:get('link'),description:get('description'),date:get('pubDate'),
-   image:media?.getAttribute('url')||enclosure?.getAttribute('url')||''};
- }).filter(x=>x.title&&x.link);
-}
-function plainText(html){
- return new DOMParser().parseFromString(html||'','text/html').body.textContent||'';
-}
-
-function openReader(index){
- const item=newsItems[index];if(!item)return;
- const image=safeUrl(item.image);
- $('readerContent').innerHTML=`
-  <div class="tag">YOUR STATS NEWS READER</div>
-  <h2>${esc(item.title)}</h2><p class="sub">${esc(item.date)}</p>
-  ${image?`<img src="${esc(image)}" style="width:100%;max-height:280px;object-fit:cover;border-radius:9px">`:''}
-  <p style="line-height:1.8;color:#d8cce5">${esc(plainText(item.description))}</p>
-  <p class="sub">This is the article preview supplied by the feed; a full article is not always provided.</p>
-  <a href="${esc(safeUrl(item.link)||'#')}" target="_blank" rel="noopener">Open original article ↗</a>
- `;
- $('readerModal').classList.add('open');
-}
-function closeReader(){$('readerModal').classList.remove('open')}
-
-function renderFeed(target,items,label){
- $(target).innerHTML=items.length?items.slice(0,18).map(item=>{
-  const index=newsItems.indexOf(item);
-  const image=safeUrl(item.image);
-  const desc=plainText(item.description).slice(0,190);
-  return `<article class="feed-card">
-   ${image?`<img src="${esc(image)}" loading="lazy" alt="">`:''}
-   <div class="feed-body"><span class="badge">${label}</span>
-    <h3>${esc(item.title)}</h3><p>${esc(desc)}</p>
-    <div class="feed-meta">${esc(item.date)}</div>
-    <button class="btn secondary" onclick="openReader(${index})">READ INSIDE YOUR STATS</button>
-   </div>
-  </article>`;
- }).join(''):'<div class="card">No matching articles found.</div>';
+$("postForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+  if(!currentUser){message("postMessage","Log in to publish a community post.");return;}
+  const {error}=await db.from("community_posts").insert({
+    user_id:currentUser.id,
+    author_name:currentUser.email?.split("@")[0]||"Player",
+    post_type:$("postType").value,
+    title:$("postTitle").value.trim(),
+    body:$("postBody").value.trim()
+  });
+  if(error){message("postMessage","Could not publish: "+error.message);return;}
+  $("postForm").reset();message("postMessage","Your post has been published.",true);loadCommunity();
+});
+async function loadCommunity(){
+  const {data,error}=await db.from("community_posts").select("id,user_id,author_name,post_type,title,body,created_at").order("created_at",{ascending:false}).limit(50);
+  if(error){$("communityFeed").textContent="Could not load community: "+error.message;return;}
+  $("communityFeed").innerHTML=data.length?data.map(p=>`<div class="feed-item"><span class="pill">${escapeHTML(p.post_type.replaceAll("_"," "))}</span><h3>${escapeHTML(p.title)}</h3><p>${escapeHTML(p.body)}</p><div class="small">By ${escapeHTML(p.author_name||"Player")} · ${new Date(p.created_at).toLocaleString()}</div></div>`).join(""):"No community posts yet. Start the conversation!";
 }
 
 async function loadNews(){
- try{
-  const response=await fetch(RSS_URL,{cache:'no-store'});
-  if(!response.ok)throw new Error('RSS unavailable');
-  newsItems=parseFeed(await response.text());
-  if(!newsItems.length)throw new Error('Feed empty');
-  renderFeed('newsGrid',newsItems,'FORTNITE NEWS');
-  const competitive=newsItems.filter(x=>/fncs|competitive|tournament|cup|championship|cash cup/i.test(x.title+' '+x.description));
-  const patches=newsItems.filter(x=>/update|patch|hotfix|downtime|v\d+\.\d+/i.test(x.title+' '+x.description));
-  renderFeed('competitiveGrid',competitive,'COMPETITIVE');
-  renderFeed('patchGrid',patches,'PATCH UPDATE');
-  const time=new Date().toLocaleTimeString();
-  $('newsStatus').textContent='Feed updated '+time;
-  $('competitiveStatus').textContent='Feed updated '+time;
-  $('patchStatus').textContent='Feed updated '+time;
-  $('homeNews').innerHTML=newsItems.slice(0,4).map(x=>{
-   const index=newsItems.indexOf(x);
-   return `<p><button class="btn secondary" onclick="openReader(${index})">${esc(x.title)}</button></p>`;
-  }).join('');
- }catch(e){
-  ['newsStatus','competitiveStatus','patchStatus'].forEach(id=>$(id).textContent='Live feed temporarily unavailable.');
-  ['newsGrid','competitiveGrid','patchGrid'].forEach(id=>$(id).innerHTML='<div class="card">News feed unavailable right now.</div>');
-  $('homeNews').textContent='News feed temporarily unavailable.';
-  console.warn('News:',e.message);
- }
+  $("newsFeed").textContent="Loading news…";
+  try{
+    const response=await fetch("https://fortnite-api.com/v2/news?language=en");
+    if(!response.ok)throw new Error("News provider returned "+response.status);
+    const json=await response.json();
+    const sections=json.data||{};
+    const items=[...(sections.br?.motds||[]),...(sections.stw?.motds||[])];
+    if(!items.length)throw new Error("No news items were returned by the provider.");
+    $("newsFeed").innerHTML=items.slice(0,12).map(item=>`<div class="feed-item"><h3>${escapeHTML(item.title||"Fortnite update")}</h3><p>${escapeHTML(item.body||item.tabTitle||"")}</p>${item.image?`<img src="${escapeHTML(item.image)}" alt="" style="width:100%;max-height:230px;object-fit:cover;border-radius:9px">`:""}</div>`).join("");
+  }catch(err){$("newsFeed").innerHTML=`<div class="notice error">News feed unavailable right now. ${escapeHTML(err.message)}</div><a style="color:var(--blue)" href="https://www.fortnite.com/news" target="_blank" rel="noopener">Fortnite News ↗</a>`;}
 }
 
-async function loadShop(){
- $('shopStatus').textContent='Loading current Fortnite Item Shop...';
- $('shopGrid').innerHTML='<div class="card">Loading shop...</div>';
- try{
-  const response=await fetch(SHOP_URL,{cache:'no-store'});
-  if(!response.ok)throw new Error('Item Shop API unavailable');
-  const json=await response.json();
-  const data=json.data||{};
-  const items=(data.sections||[]).filter(s=>!s.upcoming).flatMap(s=>s.items||[]);
-  $('shopGrid').innerHTML=items.length?items.map(i=>{
-   const image=safeUrl(i.images?.card||i.images?.render||'');
-   const price=i.price?.amount!=null?fmt(i.price.amount)+' V-Bucks':(i.price?.label||'Price unavailable');
-   return `<article class="feed-card">
-    ${image?`<img src="${esc(image)}" loading="lazy" alt="${esc(i.name)}">`:''}
-    <div class="feed-body"><span class="badge">${esc(i.rarity?.name||i.type||'COSMETIC')}</span>
-     <h3>${esc(i.name)}</h3><p class="pink">${esc(price)}</p>
-    </div>
-   </article>`;
-  }).join(''):'<div class="card">No shop items returned.</div>';
-  $('shopStatus').textContent='Latest available shop · '+items.length+' items';
-  shopLoaded=true;
- }catch(e){
-  $('shopStatus').textContent='Shop feed temporarily unavailable.';
-  $('shopGrid').innerHTML='<div class="card">Could not load the shop right now.</div>';
-  console.warn('Shop:',e.message);
- }
+async function loadAdmin(){
+  if(!isAdmin){$("adminVerification").textContent="ACCESS DENIED";return;}
+  $("adminVerification").textContent="ADMIN VERIFIED";
+  const {data,error}=await db.from("result_submissions").select("*").order("created_at",{ascending:false}).limit(100);
+  if(error){$("adminSubmissions").textContent="Could not load submissions: "+error.message;return;}
+  const pending=data.filter(r=>r.status==="pending");
+  $("pendingCount").textContent=pending.length;
+  $("approvedCount").textContent=data.filter(r=>r.status==="approved").length;
+  $("rejectedCount").textContent=data.filter(r=>r.status==="rejected").length;
+  $("adminSubmissions").innerHTML=pending.length?pending.map(r=>`<div class="feed-item"><h3>${escapeHTML(r.epic_username)} · ${escapeHTML(r.event_name)}</h3><p>Region: ${escapeHTML(r.region)} · Placement: #${escapeHTML(r.placement)} · Claimed PR: ${escapeHTML(r.pr_claimed)}</p><p class="small">User ID: ${escapeHTML(r.user_id)}</p><p><a style="color:var(--blue)" href="${escapeHTML(r.evidence_url)}" target="_blank" rel="noopener">OPEN PROOF ↗</a></p><div class="actions"><button onclick="reviewResult('${r.id}','approve')">APPROVE</button><button class="danger" onclick="reviewResult('${r.id}','reject')">REJECT</button></div></div>`).join(""):"No pending submissions.";
+  loadActivity();
+}
+async function reviewResult(id,decision){
+  if(!isAdmin){alert("Admin access required.");return;}
+  if(!confirm("Are you sure you want to "+decision+" this submission?"))return;
+  const {error}=await db.rpc("review_result_submission",{submission_id:id,decision});
+  if(error){alert("Review failed: "+error.message);return;}
+  alert("Submission review completed.");loadAdmin();loadHome();
+}
+async function moderateUser(){
+  if(!isAdmin){message("moderationMessage","Admin access required.");return;}
+  const userId=$("moderationUserId").value.trim(),action=$("moderationAction").value,reason=$("moderationReason").value.trim();
+  if(!userId||!reason){message("moderationMessage","Enter a user UUID and a reason.");return;}
+  const {error}=await db.rpc("admin_moderate_user",{target_user_id:userId,moderation_action:action,moderation_reason:reason});
+  if(error){message("moderationMessage","Moderation failed: "+error.message);return;}
+  message("moderationMessage","Moderation record saved.",true);
+  $("moderationReason").value="";loadActivity();
+}
+async function loadActivity(){
+  const {data,error}=await db.rpc("admin_list_activity",{limit_count:50});
+  if(error){$("adminActivity").textContent="Activity log unavailable: "+error.message;return;}
+  $("adminActivity").innerHTML=data?.length?data.map(a=>`<div class="feed-item"><strong>${escapeHTML(a.action)}</strong><p class="small">${escapeHTML(JSON.stringify(a.details||{}))}</p><span class="small">${new Date(a.created_at).toLocaleString()}</span></div>`).join(""):"No activity recorded yet.";
 }
 
-init();
-setInterval(loadNews,10*60*1000);
-setInterval(loadFortnitePlayers,60*1000);
-setInterval(()=>{if(shopLoaded)loadShop()},10*60*1000);
+loadNews();
+refreshSession();
 </script>
 </body>
 </html>
