@@ -26,30 +26,40 @@ function humanizeEventId(value) {
     .trim();
 }
 
+function readableEventName(value) {
+  if (typeof value !== "string") return "";
+  const name = value.trim();
+  if (!name) return "";
+  if (/^[a-z][_-]?\d+$/i.test(name)) return "";
+  if (/^epicgames_/i.test(name)) return "";
+  if (/^(event|tournament|template)[_-]/i.test(name) && !/\b(cup|tournament|arena|cash|division|ranked)\b/i.test(name)) return "";
+  return name;
+}
+
 function eventTitle(event, templates, templateIds) {
   const template = templateIds.map(id => templates.get(id)).find(Boolean);
   const metadata = event?.metadata || {};
   const templateMetadata = template?.metadata || template || {};
   const candidates = [
-    metadata.longName,
-    metadata.shortName,
-    metadata.eventName,
-    metadata.tournamentName,
-    metadata.title,
-    metadata.displayName,
-    metadata.name,
-    metadata.webId,
-    templateMetadata.longName,
-    templateMetadata.shortName,
-    templateMetadata.eventName,
-    templateMetadata.tournamentName,
-    templateMetadata.title,
-    templateMetadata.displayName,
-    templateMetadata.name,
-    templateMetadata.webId
+    readableEventName(metadata.longName),
+    readableEventName(metadata.shortName),
+    readableEventName(metadata.eventName),
+    readableEventName(metadata.tournamentName),
+    readableEventName(metadata.title),
+    readableEventName(metadata.displayName),
+    readableEventName(metadata.name),
+    readableEventName(templateMetadata.longName),
+    readableEventName(templateMetadata.shortName),
+    readableEventName(templateMetadata.eventName),
+    readableEventName(templateMetadata.tournamentName),
+    readableEventName(templateMetadata.title),
+    readableEventName(templateMetadata.displayName),
+    readableEventName(templateMetadata.name)
   ];
-  const title = candidates.find(value => typeof value === "string" && value.trim());
-  return title?.trim() || humanizeEventId(event?.eventId) || "Fortnite tournament";
+  const title = candidates.find(Boolean);
+  if (title) return title;
+  const eventIdName = readableEventName(event?.eventId) || readableEventName(humanizeEventId(event?.eventId));
+  return eventIdName || "Fortnite Competitive Cup";
 }
 
 module.exports = async function handler(req, res) {
