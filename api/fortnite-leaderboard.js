@@ -1,4 +1,4 @@
-const { getEpicSession } = require("../lib/epic-auth");
+const { getGlobalEpicSession } = require("../lib/epic-auth");
 
 function safeId(value) {
   return typeof value === "string" && /^[A-Za-z0-9_.:-]{1,200}$/.test(value) ? value : null;
@@ -29,12 +29,11 @@ module.exports = async function handler(req, res) {
   const page = Number(req.query.page ?? 0);
   if (!eventId || !windowId) return res.status(400).json({ error: "invalid_tournament" });
   if (!Number.isInteger(page) || page < 0 || page > 99) return res.status(400).json({ error: "invalid_page" });
-  const session = getEpicSession(req);
-  if (!session) return res.status(401).json({ error: "epic_login_required" });
-
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 10000);
   try {
+    const session = await getGlobalEpicSession();
+    if (!session) return res.status(503).json({ error: "epic_account_not_connected" });
     const url = new URL(`https://events-public-service-live.ol.epicgames.com/api/v1/leaderboards/Fortnite/${encodeURIComponent(eventId)}/${encodeURIComponent(windowId)}/${encodeURIComponent(session.accountId)}`);
     url.searchParams.set("page", String(page));
     url.searchParams.set("rank", "0");
@@ -85,7 +84,7 @@ module.exports = async function handler(req, res) {
     entries.forEach(entry => {
       entry.teamName = entry.teamAccountIds.map(id => names.get(id) || id).join(" · ");
     });
-    res.setHeader("Cache-Control", "private, no-store");
+    res.setHeader("Cache-Control", "public, s-maxage=30, stale-while-revalidate=60");
     return res.status(200).json({
       eventId,
       windowId,

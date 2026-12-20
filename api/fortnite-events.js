@@ -1,8 +1,9 @@
 const regions = new Set(["EU", "NAC", "NAW", "BR", "ME", "ASIA", "OCE"]);
 const sourceUrl = "https://fortnitecontent-website-prod07.ol.epicgames.com/content/api/pages/fortnite-game";
-const { getEpicSession } = require("../lib/epic-auth");
+const { getGlobalEpicSession } = require("../lib/epic-auth");
 
-async function getEpicEventData(region, session) {
+async function getEpicEventData(region) {
+  const session = await getGlobalEpicSession();
   if (!session) return null;
   const url = new URL(`https://events-public-service-live.ol.epicgames.com/api/v1/events/Fortnite/data/${encodeURIComponent(session.accountId)}`);
   url.searchParams.set("region", region);
@@ -34,8 +35,7 @@ module.exports = async function handler(req, res) {
   const timeout = setTimeout(() => controller.abort(), 10000);
 
   try {
-    const session = getEpicSession(req);
-    const epicData = await getEpicEventData(region, session);
+    const epicData = await getEpicEventData(region);
     if (epicData) {
       const templates = new Map((epicData.templates || []).map(template => [template.eventTemplateId, template]));
       const events = (epicData.events || [])
@@ -63,7 +63,7 @@ module.exports = async function handler(req, res) {
         })
         .filter(event => event.windows.length);
 
-      res.setHeader("Cache-Control", "private, no-store");
+      res.setHeader("Cache-Control", "public, s-maxage=60, stale-while-revalidate=300");
       return res.status(200).json({
         events,
         fetchedAt: new Date().toISOString(),

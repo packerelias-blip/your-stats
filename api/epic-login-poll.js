@@ -1,11 +1,13 @@
 const {
   FLOW_COOKIE,
-  SESSION_COOKIE,
   clearCookie,
   clientCredentials,
   encodeSigned,
+  getSiteAdmin,
   getSignedCookie,
-  setCookie
+  saveStoredCredentials,
+  setCookie,
+  serviceKey
 } = require("../lib/epic-auth");
 
 module.exports = async function handler(req, res) {
@@ -15,6 +17,8 @@ module.exports = async function handler(req, res) {
     return res.status(405).json({ error: "method_not_allowed" });
   }
   if (!clientCredentials()) return res.status(503).json({ error: "epic_client_not_configured" });
+  if (!serviceKey()) return res.status(503).json({ error: "epic_storage_not_configured" });
+  if (!await getSiteAdmin(req)) return res.status(403).json({ error: "site_admin_required" });
 
   const flow = getSignedCookie(req, FLOW_COOKIE);
   if (!flow || typeof flow.deviceCode !== "string" || flow.expiresAt <= Date.now()) {
@@ -54,18 +58,23 @@ module.exports = async function handler(req, res) {
     }
 
     const expiresIn = Number(token.expires_in);
-    if (!token.access_token || !token.account_id || !Number.isFinite(expiresIn)) {
+    if (!token.access_token || !token.account_id || !token.refresh_token || !Number.isFinite(expiresIn)) {
       clearCookie(res, FLOW_COOKIE);
       return res.status(502).json({ error: "epic_auth_invalid_token" });
     }
     const expiresAt = Date.now() + expiresIn * 1000;
-    setCookie(res, SESSION_COOKIE, encodeSigned({
-      accessToken: token.access_token,
-      accountId: token.account_id,
-      expiresAt
-    }), Math.max(1, Math.floor(expiresIn)));
+    try {
+      await saveStoredCredentials(token.account_id, {
+        accessToken: token.access_token,
+        refreshToken: token.refresh_token
+      }, expiresAt);
+    } catch (error) {
+      console.error("Epic token persistence failed:", error.message);
+      clearCookie(res, FLOW_COOKIE);
+      return res.status(503).json({ error: "epic_storage_unavailable" });
+    }
     clearCookie(res, FLOW_COOKIE);
-    return res.status(200).json({ status: "authorized", expiresAt: new Date(expiresAt).toISOString() });
+    return res.status(200).json({ status: "authorized" });
   } catch (error) {
     console.error("Epic device login polling failed:", error.name || "unknown error");
     return res.status(502).json({ error: "epic_auth_unavailable" });

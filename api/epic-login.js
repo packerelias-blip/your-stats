@@ -1,7 +1,12 @@
 const {
-  SESSION_COOKIE,
-  clearCookie,
-  getEpicSession,
+  clearStoredCredentials,
+  clientCredentials,
+  encodeSigned,
+  FLOW_COOKIE,
+  getAppAccessToken,
+  getSiteAdmin,
+  getStoredCredentials,
+  serviceKey,
   setCookie
 } = require("../lib/epic-auth");
 
@@ -9,16 +14,25 @@ module.exports = async function handler(req, res) {
   res.setHeader("Cache-Control", "no-store");
 
   if (req.method === "GET") {
-    const session = getEpicSession(req);
-    return res.status(200).json({
-      authenticated: Boolean(session),
-      expiresAt: session ? new Date(session.expiresAt).toISOString() : null
-    });
+    try {
+      if (!serviceKey()) return res.status(200).json({ configured: false, connected: false });
+      const session = await getStoredCredentials();
+      return res.status(200).json({ configured: true, connected: Boolean(session) });
+    } catch (error) {
+      console.error("Epic auth storage status failed:", error.message);
+      return res.status(503).json({ configured: false, connected: false });
+    }
   }
 
   if (req.method === "DELETE") {
-    clearCookie(res, SESSION_COOKIE);
-    return res.status(200).json({ authenticated: false });
+    if (!await getSiteAdmin(req)) return res.status(403).json({ error: "site_admin_required" });
+    try {
+      await clearStoredCredentials();
+      return res.status(200).json({ connected: false });
+    } catch (error) {
+      console.error("Epic auth disconnect failed:", error.message);
+      return res.status(503).json({ error: "epic_storage_unavailable" });
+    }
   }
 
   if (req.method !== "POST") {
@@ -26,8 +40,16 @@ module.exports = async function handler(req, res) {
     return res.status(405).json({ error: "method_not_allowed" });
   }
 
-  const { clientCredentials, encodeSigned, FLOW_COOKIE, getAppAccessToken } = require("../lib/epic-auth");
   if (!clientCredentials()) return res.status(503).json({ error: "epic_client_not_configured" });
+  if (!serviceKey()) return res.status(503).json({ error: "epic_storage_not_configured" });
+  if (!await getSiteAdmin(req)) return res.status(403).json({ error: "site_admin_required" });
+
+  try {
+    await getStoredCredentials();
+  } catch (error) {
+    console.error("Epic auth storage is unavailable:", error.message);
+    return res.status(503).json({ error: "epic_storage_unavailable" });
+  }
 
   try {
     const appToken = await getAppAccessToken();

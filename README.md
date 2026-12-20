@@ -9,11 +9,18 @@ page, so no third-party API key or browser-side secret is required.
 
 ## Epic sign-in and live leaderboards
 
-Set `EPIC_OAUTH_CLIENT_ID` and `EPIC_OAUTH_CLIENT_SECRET` as server-side Vercel
-environment variables. The schedule page starts Epic's device-code flow and
-shows the user a sign-in link and code. Epic access tokens are kept in a signed,
-HttpOnly, Secure cookie and are never returned to browser JavaScript.
+Run `supabase/epic_service_auth.sql` in the Supabase SQL Editor. Add these
+server-side Vercel environment variables:
 
-Each visitor must sign in with Epic to view exact event windows and live
-leaderboards. Tokens are short-lived; visitors sign in again after expiry. Never
-put Epic client credentials or access tokens in `index.html`, commits, or chat.
+- `EPIC_OAUTH_CLIENT_ID` and `EPIC_OAUTH_CLIENT_SECRET` for Epic's
+  `fortniteNewSwitch` OAuth client
+- `SUPABASE_SERVICE_ROLE_KEY`
+
+Sign into YOUR STATS with the site-admin account, open the schedule page and
+select **Connect Epic account**. Approve Epic's one-time sign-in code. The Epic
+refresh token is encrypted before it is stored in the RLS-protected Supabase
+table; visitors can then view public tournament windows and live leaderboards
+without signing into Epic themselves. Access tokens are refreshed server-side.
+
+Never put Epic credentials, Supabase service-role keys, or Epic tokens in
+`index.html`, commits, or chat.

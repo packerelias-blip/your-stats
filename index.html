@@ -339,8 +339,8 @@ footer:before{content:"❄ YOUR STATS ❄";display:block;color:#f4c66a;font-size
    <button id="tournamentScheduleRefreshButton" class="secondary" onclick="loadTournamentSchedule()">↻ REFRESH SCHEDULE</button>
   </div>
   <div class="epic-login-panel">
-   <div><strong>Connect Epic account</strong><p id="epicLoginStatus" class="small">Sign in with Epic to view exact cup times and live leaderboards.</p><div id="epicLoginDetails" hidden><a id="epicLoginLink" class="epic-login-link" target="_blank" rel="noopener noreferrer">Open Epic sign-in ↗</a><p class="small">Enter this code on Epic: <span id="epicLoginCode" class="epic-login-code"></span></p></div></div>
-   <button id="epicLoginButton" class="secondary" type="button" onclick="startEpicLogin()">LOG IN WITH EPIC</button>
+   <div><strong>Live Epic data</strong><p id="epicLoginStatus" class="small">The site admin connects Epic once; everyone can view the leaderboard.</p><div id="epicLoginDetails" hidden><a id="epicLoginLink" class="epic-login-link" target="_blank" rel="noopener noreferrer">Open Epic sign-in ↗</a><p class="small">Enter this code on Epic: <span id="epicLoginCode" class="epic-login-code"></span></p></div></div>
+   <button id="epicLoginButton" class="secondary" type="button" onclick="startEpicLogin()">CONNECT EPIC ACCOUNT</button>
   </div>
   <p id="tournamentScheduleStatus" class="small" role="status" aria-live="polite">Tournament schedule will load when you open this page.</p>
   <div id="tournamentScheduleList" class="tournament-list"></div>
@@ -638,28 +638,46 @@ async function updateEpicLoginStatus(){
  try{
   const response=await fetch("/api/epic-login",{headers:{Accept:"application/json"}});
   const result=await response.json();
-  if(result.authenticated){
-   status.textContent="Epic account connected. Session expires "+new Date(result.expiresAt).toLocaleTimeString()+".";
-   button.textContent="LOG OUT";button.onclick=logoutEpic;
+  if(!response.ok||!result.configured){
+   status.textContent="Epic sign-in needs server setup in Vercel and the Supabase table.";
+   button.textContent="EPIC SETUP REQUIRED";button.disabled=true;
+   details.hidden=true;
+   return false;
+  }
+  if(result.connected){
+   status.textContent="Epic account connected by the site admin. Leaderboards are available to everyone.";
+   button.textContent=isAdmin?"RECONNECT EPIC ACCOUNT":"EPIC ACCOUNT CONNECTED";
+   button.disabled=!isAdmin;
+   button.onclick=isAdmin?startEpicLogin:null;
    details.hidden=true;
    return true;
   }
-  status.textContent="Sign in with Epic to view exact cup times and live leaderboards.";
-  button.textContent="LOG IN WITH EPIC";button.onclick=startEpicLogin;
+  status.textContent=isAdmin?"Connect the site's Epic service account once to enable public live leaderboards.":"The site admin needs to connect Epic before live leaderboards are available.";
+  button.textContent=isAdmin?"CONNECT EPIC ACCOUNT":"WAITING FOR SITE ADMIN";
+  button.disabled=!isAdmin;button.onclick=isAdmin?startEpicLogin:null;
   return false;
  }catch(error){
   status.textContent="Epic sign-in is temporarily unavailable.";
+  button.disabled=true;
   return false;
  }
+}
+async function epicAdminHeaders(){
+ if(!isAdmin)throw Error("Sign in to your YOUR STATS admin account to connect Epic.");
+ const {data,error}=await db.auth.getSession();
+ if(error)throw error;
+ const token=data?.session?.access_token;
+ if(!token)throw Error("Your YOUR STATS admin session expired. Sign in again.");
+ return {Accept:"application/json",Authorization:"Bearer "+token};
 }
 async function startEpicLogin(){
  const button=$("epicLoginButton"),status=$("epicLoginStatus"),details=$("epicLoginDetails");
  button.disabled=true;button.textContent="CONNECTING…";
  try{
-  const response=await fetch("/api/epic-login",{method:"POST",headers:{Accept:"application/json"}});
+  const response=await fetch("/api/epic-login",{method:"POST",headers:await epicAdminHeaders()});
   const result=await response.json();
   if(!response.ok){
-   const messages={epic_client_not_configured:"Epic sign-in needs OAuth client settings in Vercel.",epic_auth_unavailable:"Could not start Epic sign-in. Try again shortly.",epic_device_login_unavailable:"Epic could not create a sign-in code right now."};
+   const messages={epic_client_not_configured:"Epic sign-in needs OAuth client settings in Vercel.",epic_storage_not_configured:"Add the Supabase service-role key in Vercel.",epic_storage_unavailable:"The Epic token table is not ready in Supabase.",site_admin_required:"Only a YOUR STATS admin can connect Epic.",epic_auth_unavailable:"Could not start Epic sign-in. Try again shortly.",epic_device_login_unavailable:"Epic could not create a sign-in code right now."};
    throw Error(messages[result.error]||"Could not start Epic sign-in.");
   }
   $("epicLoginLink").href=result.verificationUri;
@@ -683,10 +701,13 @@ function pollEpicLogin(interval,expiresAt){
  }
  epicLoginPollTimer=setTimeout(async()=>{
   try{
-   const response=await fetch("/api/epic-login-poll",{method:"POST",headers:{Accept:"application/json"}});
+   const response=await fetch("/api/epic-login-poll",{method:"POST",headers:await epicAdminHeaders()});
    const result=await response.json();
    if(response.status===202){pollEpicLogin(result.interval||interval,expiresAt);return}
-   if(!response.ok)throw Error(result.error==="epic_device_code_expired"?"Epic sign-in code expired. Start again.":"Epic sign-in was not completed.");
+   if(!response.ok){
+    const messages={epic_device_code_expired:"Epic sign-in code expired. Start again.",epic_storage_unavailable:"Could not save the Epic connection. Check Supabase setup.",site_admin_required:"Only a YOUR STATS admin can connect Epic."};
+    throw Error(messages[result.error]||"Epic sign-in was not completed.");
+   }
    $("epicLoginDetails").hidden=true;
    $("epicLoginButton").disabled=false;
    await updateEpicLoginStatus();
@@ -700,7 +721,8 @@ function pollEpicLogin(interval,expiresAt){
 }
 async function logoutEpic(){
  if(epicLoginPollTimer){clearTimeout(epicLoginPollTimer);epicLoginPollTimer=null}
- await fetch("/api/epic-login",{method:"DELETE"});
+ const response=await fetch("/api/epic-login",{method:"DELETE",headers:await epicAdminHeaders()});
+ if(!response.ok){$("epicLoginStatus").textContent="Could not disconnect the Epic account.";return}
  $("epicLoginButton").disabled=false;
  $("tournamentLeaderboardPanel").hidden=true;
  await updateEpicLoginStatus();
@@ -724,7 +746,7 @@ async function loadTournamentLeaderboard(eventId,windowId,title){
    if(requestId!==tournamentLeaderboardRequestId)return;
    if(!response.ok){
     const messages={
-     epic_login_required:"Log in with Epic above to see the live leaderboard.",
+     epic_account_not_connected:"The site admin needs to connect Epic before live leaderboards are available.",
      epic_rate_limited:"Epic is temporarily limiting leaderboard requests.",
      leaderboard_request_failed:"Epic could not return this leaderboard.",
      leaderboard_unreachable:"Could not connect to Epic's leaderboard service."
