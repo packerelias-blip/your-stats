@@ -21,13 +21,23 @@ html{scroll-behavior:smooth;scroll-padding-top:130px}
 body{
  margin:0;background:radial-gradient(ellipse at 15% -10%,#8c182b45,transparent 40%),
  radial-gradient(ellipse at 100% 30%,#c58a291b,transparent 35%),
- linear-gradient(150deg,#100509,#1a080e 55%,#100509);
+ radial-gradient(ellipse at 5% 100%,#14614330,transparent 38%),
+ linear-gradient(150deg,#100b0b,#17100f 55%,#09150f);
  color:var(--text);font-family:Inter,Arial,Helvetica,sans-serif;min-height:100vh
 }
 body:before{
  content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.10;
  background-image:linear-gradient(#b65b6522 1px,transparent 1px),linear-gradient(90deg,#b65b6522 1px,transparent 1px);
  background-size:42px 42px
+}
+@media(prefers-reduced-motion:no-preference){
+ header:before{
+  content:"";position:absolute;inset:0 5% auto;height:5px;pointer-events:none;
+  background:
+   radial-gradient(ellipse at center,#ffe7a7 0 2px,transparent 3px) 0 0/58px 5px,
+   linear-gradient(90deg,transparent,#42a879 8%,#42a879 92%,transparent);
+  filter:drop-shadow(0 0 5px #f4c66a75)
+ }
 }
 .snow{position:fixed;inset:0;pointer-events:none;z-index:20;overflow:hidden}
 .snowflake{position:absolute;top:-20px;color:#fff;opacity:.75;text-shadow:0 0 8px #fff;animation:fall linear infinite}
@@ -46,8 +56,8 @@ button.danger{background:linear-gradient(135deg,#b82143,#74172e);border-color:#f
 button:disabled{opacity:.5;cursor:not-allowed;transform:none}
 header{
  display:flex;justify-content:space-between;align-items:center;gap:15px;
- padding:15px max(5%,calc((100% - 1450px)/2));border-bottom:1px solid #63303a;
- position:sticky;top:0;background:#18080dee;backdrop-filter:blur(18px);
+ padding:15px max(5%,calc((100% - 1450px)/2));border-bottom:1px solid #365543;
+ position:sticky;top:0;background:#10110fee;backdrop-filter:blur(18px);
  -webkit-backdrop-filter:blur(18px);z-index:30
 }
 .logo{display:flex;align-items:center;gap:11px;font-size:19px;font-weight:1000;letter-spacing:2px}
@@ -62,30 +72,49 @@ header{
 #userLabel{max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 nav{
  display:flex;gap:6px;padding:11px 5%;overflow-x:auto;scrollbar-width:none;
- border-bottom:1px solid #51232e;background:#1a080eea;position:sticky;top:69px;z-index:29
+ border-bottom:1px solid #35483a;background:#11120fea;position:sticky;top:69px;z-index:29
 }
 nav::-webkit-scrollbar{display:none}
 nav button{background:transparent;color:#c09da5;border:1px solid transparent;box-shadow:none;padding:11px 14px;white-space:nowrap;font-size:10px}
 nav button:hover{background:#38131e;color:white;border-color:#63303a}
-nav button.active{background:linear-gradient(135deg,#762033,#40131f);border-color:#ff526575;color:white;box-shadow:inset 0 -2px #ff5265,0 0 16px #ff365f18}
+nav button.active{background:linear-gradient(135deg,#23573e,#40131f);border-color:#f4c66a75;color:white;box-shadow:inset 0 -2px #f4c66a,0 0 16px #42dca020}
 main{position:relative;z-index:1;max-width:1450px;margin:auto;padding:32px 5% 80px;min-height:70vh}
 .page{display:none;animation:pageIn .25s ease}
 .page.active{display:block}
 @keyframes pageIn{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
 .hero{
  position:relative;overflow:hidden;padding:clamp(25px,5vw,55px);
- border:1px solid #8d3547;border-radius:18px;
+ border:1px solid #786144;border-radius:18px;
  background:radial-gradient(ellipse at 85% 15%,#ff52652c,transparent 42%),
+ radial-gradient(ellipse at 0% 100%,#16825335,transparent 48%),
  radial-gradient(ellipse at 100% 100%,#e3ae401c,transparent 35%),
- linear-gradient(125deg,#511626,#210b13 70%);margin-bottom:22px;box-shadow:var(--shadow),var(--glow)
+ linear-gradient(125deg,#32151d,#172018 75%);margin-bottom:22px;box-shadow:var(--shadow),var(--glow)
 }
+.hero:before{content:"";position:absolute;top:0;left:8%;right:8%;height:2px;background:linear-gradient(90deg,transparent,#42dca0,#f4c66a,#ff5265,#42dca0,transparent);opacity:.85}
 .hero:after{content:"❄";position:absolute;right:5%;top:50%;transform:translateY(-50%) rotate(-8deg);font-size:clamp(100px,19vw,250px);line-height:1;color:#ffffff09;pointer-events:none}
 .hero>*{position:relative;z-index:1}
 .hero h1{font-size:clamp(38px,7vw,76px);line-height:.98;letter-spacing:-2px;margin:18px 0;font-weight:1000}
-.hero h1 span{color:#ff6876;text-shadow:0 0 30px #ff365f55}
+.hero h1 span{color:#f4c66a;text-shadow:0 0 30px #f4c66a40}
 .hero p{color:#e0bfc5;max-width:620px;line-height:1.7;font-size:14px}
 .eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:10px;color:var(--cyan);letter-spacing:2.2px;font-weight:1000}
-.eyebrow:before{content:"";width:17px;height:2px;background:#ff5265;box-shadow:0 0 10px #ff5265}
+.eyebrow:before{content:"";width:17px;height:2px;background:#42dca0;box-shadow:0 0 10px #42dca0}
+.quick-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;margin:0 0 26px}
+.quick-action{
+ display:grid;grid-template-columns:48px minmax(0,1fr) 18px;align-items:center;gap:13px;
+ min-height:94px;width:100%;padding:15px;text-align:left;letter-spacing:0;
+ background:linear-gradient(145deg,#193324,#24131a);border:1px solid #3c634b;
+ border-radius:12px;box-shadow:0 7px 22px #0003
+}
+.quick-action:hover{transform:translateY(-3px);border-color:#f4c66a;background:linear-gradient(145deg,#21452f,#31151e);box-shadow:0 10px 24px #0005,0 0 16px #f4c66a18}
+.quick-action:focus-visible{outline:3px solid #f4c66a;outline-offset:3px}
+.quick-action-icon{display:grid;place-items:center;width:46px;height:46px;border:1px solid #f4c66a66;border-radius:12px;background:#f4c66a12;font-size:23px}
+.quick-action-copy{display:grid;gap:5px;min-width:0}
+.quick-action-copy strong{font-size:13px;letter-spacing:.1px;color:#fff5f3}
+.quick-action-copy small{font-size:11px;line-height:1.45;font-weight:500;letter-spacing:0;text-transform:none;color:#cbb9b8}
+.quick-action-arrow{font-size:20px;color:#f4c66a;transition:transform .2s}
+.quick-action:hover .quick-action-arrow{transform:translate(2px,-2px)}
+.schedule-frame-wrap{height:min(78vh,900px);min-height:600px;overflow:hidden;border:1px solid #536a56;border-radius:12px;background:#11120f}
+.schedule-frame{width:100%;height:100%;border:0;background:#11120f}
 .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
 .card{position:relative;background:linear-gradient(145deg,#2b1019,#1b0a11);border:1px solid var(--line);border-radius:13px;padding:20px;margin-bottom:15px;box-shadow:0 7px 22px #0003;min-width:0}
 .card:hover{border-color:#a44a5b}
@@ -133,8 +162,8 @@ a{color:var(--cyan);text-decoration:none}
 a:hover{text-decoration:underline}
 #ownProfilePreview h2{margin-top:0}
 #accountStatus{font-size:13px;color:#f0d5d9;margin:12px 0}
-footer{text-align:center;border-top:1px solid #51232e;padding:27px 15px;color:#a88990;font-size:10px;letter-spacing:1px;background:#18080e;position:relative;z-index:1}
-footer:before{content:"❄ YOUR STATS ❄";display:block;color:#ff6876;font-size:17px;font-weight:1000;margin-bottom:7px;letter-spacing:2px}
+footer{text-align:center;border-top:1px solid #35483a;padding:27px 15px;color:#a9b5aa;font-size:10px;letter-spacing:1px;background:#10110f;position:relative;z-index:1}
+footer:before{content:"❄ YOUR STATS ❄";display:block;color:#f4c66a;font-size:17px;font-weight:1000;margin-bottom:7px;letter-spacing:2px}
 
 /* ITEM SHOP */
 .shop-toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
@@ -165,6 +194,8 @@ footer:before{content:"❄ YOUR STATS ❄";display:block;color:#ff6876;font-size
 @media(max-width:850px){
  header{padding:13px 4%}nav{padding:9px 4%;top:65px}
  main{padding:25px 4% 65px}.hero:after{right:1%;opacity:.7}
+ .quick-actions{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .schedule-frame-wrap{height:75vh;min-height:520px}
  .shop-sections{grid-template-columns:repeat(2,minmax(0,1fr))}
  .rank-grid{grid-template-columns:1fr 1fr}
 }
@@ -179,6 +210,9 @@ footer:before{content:"❄ YOUR STATS ❄";display:block;color:#ff6876;font-size
  .card{padding:15px;margin-bottom:11px;border-radius:11px}.grid .card{padding:14px}
  .stat{font-size:27px}.section-title{margin:23px 0 12px;align-items:center}
  .section-title h2{font-size:17px}.section-title button{padding:9px 10px;font-size:9px}
+ .quick-actions{grid-template-columns:1fr;gap:9px;margin-bottom:21px}
+ .quick-action{min-height:82px;padding:13px}
+ .schedule-frame-wrap{height:72vh;min-height:480px}
  .form-grid{grid-template-columns:1fr;gap:0}.stat-grid{grid-template-columns:1fr 1fr;gap:8px}
  .stat-box{padding:12px}.stat-box strong{font-size:21px}button{padding:11px 13px;font-size:10px}
  .actions{gap:7px}.mode-tabs{gap:6px}.mode-tabs button{flex:1;padding:10px 7px}
@@ -192,6 +226,11 @@ footer:before{content:"❄ YOUR STATS ❄";display:block;color:#ff6876;font-size
  .grid{grid-template-columns:1fr}.logo{font-size:13px}
  #userLabel{max-width:65px}.stat-grid{grid-template-columns:1fr 1fr}
  .shop-sections{grid-template-columns:1fr 1fr}
+}
+@media(prefers-reduced-motion:reduce){
+ html{scroll-behavior:auto}
+ *,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}
+ .snow{display:none}
 }
 </style>
 </head>
@@ -207,6 +246,7 @@ footer:before{content:"❄ YOUR STATS ❄";display:block;color:#ff6876;font-size
 <nav>
  <button class="active" data-page="home" onclick="showPage('home')">Overview</button>
  <button data-page="players" onclick="showPage('players')">Players</button>
+ <button data-page="schedule" onclick="showPage('schedule')">Cup schedule</button>
  <button data-page="leaderboard" onclick="showPage('leaderboard')">Leaderboard</button>
  <button data-page="profile" onclick="showPage('profile')">My profile</button>
  <button data-page="stats" onclick="showPage('stats')">Import stats</button>
@@ -224,12 +264,44 @@ footer:before{content:"❄ YOUR STATS ❄";display:block;color:#ff6876;font-size
   <div class="eyebrow">🎄 FORTNITE COMPETITIVE PLATFORM 🎄</div>
   <h1>YOUR STATS.<br><span>YOUR GAME.</span></h1>
   <p>Search Fortnite players, import lifetime statistics and track competitive progress. Your competitive journey starts here.</p>
-  <div class="actions">
-   <button onclick="showPage('stats')">IMPORT YOUR STATS</button>
-   <button class="secondary" onclick="showPage('leaderboard')">LEADERBOARD</button>
-   <button class="secondary" onclick="showPage('players')">FIND PLAYERS</button>
-   <button class="secondary" onclick="showPage('shop')">ITEM SHOP</button>
-  </div>
+ </div>
+ <div class="section-title"><h2>What would you like to do?</h2><span class="pill">QUICK ACTIONS</span></div>
+ <div class="quick-actions" aria-label="Quick actions">
+  <button class="quick-action" type="button" onclick="showPage('players')">
+   <span class="quick-action-icon" aria-hidden="true">🔎</span>
+   <span class="quick-action-copy"><strong>Find players</strong><small>Search Fortnite players and explore profiles.</small></span>
+   <span class="quick-action-arrow" aria-hidden="true">↗</span>
+  </button>
+  <button class="quick-action" type="button" onclick="showPage('stats')">
+   <span class="quick-action-icon" aria-hidden="true">📊</span>
+   <span class="quick-action-copy"><strong>Import your stats</strong><small>View your lifetime stats, Reload numbers and Ranked progress.</small></span>
+   <span class="quick-action-arrow" aria-hidden="true">↗</span>
+  </button>
+  <button class="quick-action" type="button" onclick="showPage('leaderboard')">
+   <span class="quick-action-icon" aria-hidden="true">🏆</span>
+   <span class="quick-action-copy"><strong>Open leaderboard</strong><small>See how players rank across the community.</small></span>
+   <span class="quick-action-arrow" aria-hidden="true">↗</span>
+  </button>
+  <button class="quick-action" type="button" onclick="showPage('schedule')">
+   <span class="quick-action-icon" aria-hidden="true">📅</span>
+   <span class="quick-action-copy"><strong>Check cup schedule</strong><small>See Fortnite's official competitive schedule by region.</small></span>
+   <span class="quick-action-arrow" aria-hidden="true">↗</span>
+  </button>
+  <button class="quick-action" type="button" onclick="showPage('shop')">
+   <span class="quick-action-icon" aria-hidden="true">🎁</span>
+   <span class="quick-action-copy"><strong>Browse Item Shop</strong><small>Check today's Fortnite cosmetics and bundles.</small></span>
+   <span class="quick-action-arrow" aria-hidden="true">↗</span>
+  </button>
+  <button class="quick-action" type="button" onclick="showPage('submit')">
+   <span class="quick-action-icon" aria-hidden="true">🎯</span>
+   <span class="quick-action-copy"><strong>Submit a result</strong><small>Share a tournament placement for PR review.</small></span>
+   <span class="quick-action-arrow" aria-hidden="true">↗</span>
+  </button>
+  <button class="quick-action" type="button" onclick="showPage('profile')">
+   <span class="quick-action-icon" aria-hidden="true">🎮</span>
+   <span class="quick-action-copy"><strong>Set up your profile</strong><small>Add your Epic name, platform and region.</small></span>
+   <span class="quick-action-arrow" aria-hidden="true">↗</span>
+  </button>
  </div>
  <div class="grid">
   <div class="card"><div class="eyebrow">REGISTERED PLAYERS</div><div class="stat" id="totalPlayers">—</div></div>
@@ -238,6 +310,22 @@ footer:before{content:"❄ YOUR STATS ❄";display:block;color:#ff6876;font-size
  </div>
  <div class="section-title"><h2>Top players</h2><button class="secondary" onclick="showPage('leaderboard')">VIEW ALL</button></div>
  <div class="card" id="homePlayers">Loading players…</div>
+</section>
+
+<section id="schedule" class="page">
+ <div class="hero">
+  <div class="eyebrow">FORTNITE COMPETITIVE</div>
+  <h1>CUP <span>SCHEDULE.</span></h1>
+  <p>Check upcoming tournaments and start times from the official Fortnite schedule without leaving YOUR STATS.</p>
+ </div>
+ <div class="card">
+  <div class="shop-toolbar">
+   <div><label for="cupScheduleRegion">Region</label><select id="cupScheduleRegion" onchange="loadOfficialSchedule()"><option value="EU">Europe (EU)</option><option value="NAC">North America Central (NAC)</option><option value="NAW">North America West (NAW)</option><option value="BR">Brazil (BR)</option><option value="ASIA">Asia</option><option value="ME">Middle East (ME)</option><option value="OCE">Oceania (OCE)</option></select></div>
+   <a id="cupScheduleLink" class="pill" href="https://www.fortnite.com/competitive/schedule?region=EU" target="_blank" rel="noopener noreferrer">OPEN OFFICIAL SCHEDULE ↗</a>
+  </div>
+  <p class="small">This page is embedded from Fortnite.com. If Epic blocks in-page viewing, use the official schedule button above.</p>
+  <div class="schedule-frame-wrap"><iframe id="cupScheduleFrame" class="schedule-frame" title="Official Fortnite competitive schedule" src="about:blank" loading="eager" referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
+ </div>
 </section>
 
 <section id="profile" class="page">
@@ -448,9 +536,16 @@ function showPage(id){
  if(id==="admin"&&!isAdmin){alert("Admin access required.");return}
  document.querySelectorAll(".page").forEach(x=>x.classList.toggle("active",x.id===id));
  document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("active",x.dataset.page===id));
- const actions={players:loadPlayers,leaderboard:loadLeaderboard,profile:loadProfile,stats:loadStats,shop:loadItemShop,submit:loadSubmissions,community:loadCommunity,news:loadNews,admin:loadAdmin};
+ const actions={players:loadPlayers,schedule:loadOfficialSchedule,leaderboard:loadLeaderboard,profile:loadProfile,stats:loadStats,shop:loadItemShop,submit:loadSubmissions,community:loadCommunity,news:loadNews,admin:loadAdmin};
  if(actions[id])Promise.resolve().then(actions[id]).catch(console.error);
  window.scrollTo(0,0);
+}
+function loadOfficialSchedule(){
+ const region=$("cupScheduleRegion")?.value||"EU";
+ const url="https://www.fortnite.com/competitive/schedule?region="+encodeURIComponent(region);
+ const frame=$("cupScheduleFrame"),link=$("cupScheduleLink");
+ if(frame&&frame.dataset.scheduleUrl!==url){frame.dataset.scheduleUrl=url;frame.src=url}
+ if(link)link.href=url;
 }
 
 async function logActivity(action,details={}){
