@@ -113,8 +113,13 @@ main{position:relative;z-index:1;max-width:1450px;margin:auto;padding:32px 5% 80
 .quick-action-copy small{font-size:11px;line-height:1.45;font-weight:500;letter-spacing:0;text-transform:none;color:#cbb9b8}
 .quick-action-arrow{font-size:20px;color:#f4c66a;transition:transform .2s}
 .quick-action:hover .quick-action-arrow{transform:translate(2px,-2px)}
-.schedule-frame-wrap{height:min(78vh,900px);min-height:600px;overflow:hidden;border:1px solid #536a56;border-radius:12px;background:#11120f}
-.schedule-frame{width:100%;height:100%;border:0;background:#11120f}
+.tournament-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;margin-top:16px}
+.tournament-card{background:linear-gradient(145deg,#193324,#24131a);border:1px solid #3c634b;border-radius:12px;padding:17px;min-width:0}
+.tournament-card h3{margin:0 0 7px;color:#fff5f3;line-height:1.4}
+.tournament-meta{font-size:11px;color:#cbb9b8;line-height:1.6}
+.tournament-window{border-top:1px solid #ffffff20;margin-top:13px;padding-top:12px}
+.tournament-countdown{display:inline-flex;margin-top:10px;padding:6px 9px;border:1px solid #f4c66a66;border-radius:30px;color:#f4c66a;font-size:11px;font-weight:900}
+.tournament-countdown.live{border-color:#42dca080;color:#8ef0b9}
 .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
 .card{position:relative;background:linear-gradient(145deg,#2b1019,#1b0a11);border:1px solid var(--line);border-radius:13px;padding:20px;margin-bottom:15px;box-shadow:0 7px 22px #0003;min-width:0}
 .card:hover{border-color:#a44a5b}
@@ -195,7 +200,7 @@ footer:before{content:"❄ YOUR STATS ❄";display:block;color:#f4c66a;font-size
  header{padding:13px 4%}nav{padding:9px 4%;top:65px}
  main{padding:25px 4% 65px}.hero:after{right:1%;opacity:.7}
  .quick-actions{grid-template-columns:repeat(2,minmax(0,1fr))}
- .schedule-frame-wrap{height:75vh;min-height:520px}
+ .tournament-list{grid-template-columns:1fr}
  .shop-sections{grid-template-columns:repeat(2,minmax(0,1fr))}
  .rank-grid{grid-template-columns:1fr 1fr}
 }
@@ -212,7 +217,6 @@ footer:before{content:"❄ YOUR STATS ❄";display:block;color:#f4c66a;font-size
  .section-title h2{font-size:17px}.section-title button{padding:9px 10px;font-size:9px}
  .quick-actions{grid-template-columns:1fr;gap:9px;margin-bottom:21px}
  .quick-action{min-height:82px;padding:13px}
- .schedule-frame-wrap{height:72vh;min-height:480px}
  .form-grid{grid-template-columns:1fr;gap:0}.stat-grid{grid-template-columns:1fr 1fr;gap:8px}
  .stat-box{padding:12px}.stat-box strong{font-size:21px}button{padding:11px 13px;font-size:10px}
  .actions{gap:7px}.mode-tabs{gap:6px}.mode-tabs button{flex:1;padding:10px 7px}
@@ -284,7 +288,7 @@ footer:before{content:"❄ YOUR STATS ❄";display:block;color:#f4c66a;font-size
   </button>
   <button class="quick-action" type="button" onclick="showPage('schedule')">
    <span class="quick-action-icon" aria-hidden="true">📅</span>
-   <span class="quick-action-copy"><strong>Check cup schedule</strong><small>See Fortnite's official competitive schedule by region.</small></span>
+   <span class="quick-action-copy"><strong>Check cup schedule</strong><small>See upcoming Fortnite cups and regional countdowns.</small></span>
    <span class="quick-action-arrow" aria-hidden="true">↗</span>
   </button>
   <button class="quick-action" type="button" onclick="showPage('shop')">
@@ -316,15 +320,15 @@ footer:before{content:"❄ YOUR STATS ❄";display:block;color:#f4c66a;font-size
  <div class="hero">
   <div class="eyebrow">FORTNITE COMPETITIVE</div>
   <h1>CUP <span>SCHEDULE.</span></h1>
-  <p>Check upcoming tournaments and start times from the official Fortnite schedule without leaving YOUR STATS.</p>
+  <p>See upcoming cups, regional start times and live countdowns without leaving YOUR STATS.</p>
  </div>
  <div class="card">
   <div class="shop-toolbar">
-   <div><label for="cupScheduleRegion">Region</label><select id="cupScheduleRegion" onchange="loadOfficialSchedule()"><option value="EU">Europe (EU)</option><option value="NAC">North America Central (NAC)</option><option value="NAW">North America West (NAW)</option><option value="BR">Brazil (BR)</option><option value="ASIA">Asia</option><option value="ME">Middle East (ME)</option><option value="OCE">Oceania (OCE)</option></select></div>
-   <a id="cupScheduleLink" class="pill" href="https://www.fortnite.com/competitive/schedule?region=EU" target="_blank" rel="noopener noreferrer">OPEN OFFICIAL SCHEDULE ↗</a>
+   <div><label for="cupScheduleRegion">Region</label><select id="cupScheduleRegion" onchange="loadTournamentSchedule()"><option value="EU">Europe (EU)</option><option value="NAC">North America Central (NAC)</option><option value="NAW">North America West (NAW)</option><option value="BR">Brazil (BR)</option><option value="ASIA">Asia</option><option value="ME">Middle East (ME)</option><option value="OCE">Oceania (OCE)</option></select></div>
+   <button id="tournamentScheduleRefreshButton" class="secondary" onclick="loadTournamentSchedule()">↻ REFRESH SCHEDULE</button>
   </div>
-  <p class="small">This page is embedded from Fortnite.com. If Epic blocks in-page viewing, use the official schedule button above.</p>
-  <div class="schedule-frame-wrap"><iframe id="cupScheduleFrame" class="schedule-frame" title="Official Fortnite competitive schedule" src="about:blank" loading="eager" referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
+  <p id="tournamentScheduleStatus" class="small" role="status" aria-live="polite">Tournament schedule will load when you open this page.</p>
+  <div id="tournamentScheduleList" class="tournament-list"></div>
  </div>
 </section>
 
@@ -505,6 +509,7 @@ const ITEM_SHOP_CACHE_TIME=5*60*1000;
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
 let currentUser=null,isAdmin=false,leaderboardMode="combined",lastImported=null,lastReloadStats=null;
+let tournamentTimer=null,tournamentRequestId=0;
 let shopLoading=false,shopTimer=null;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -534,18 +539,108 @@ function note(id,message,ok=false){const el=$(id);if(el)el.innerHTML='<div class
 
 function showPage(id){
  if(id==="admin"&&!isAdmin){alert("Admin access required.");return}
+ if(id!=="schedule"&&tournamentTimer){clearInterval(tournamentTimer);tournamentTimer=null}
  document.querySelectorAll(".page").forEach(x=>x.classList.toggle("active",x.id===id));
  document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("active",x.dataset.page===id));
- const actions={players:loadPlayers,schedule:loadOfficialSchedule,leaderboard:loadLeaderboard,profile:loadProfile,stats:loadStats,shop:loadItemShop,submit:loadSubmissions,community:loadCommunity,news:loadNews,admin:loadAdmin};
+ const actions={players:loadPlayers,schedule:loadTournamentSchedule,leaderboard:loadLeaderboard,profile:loadProfile,stats:loadStats,shop:loadItemShop,submit:loadSubmissions,community:loadCommunity,news:loadNews,admin:loadAdmin};
  if(actions[id])Promise.resolve().then(actions[id]).catch(console.error);
  window.scrollTo(0,0);
 }
-function loadOfficialSchedule(){
- const region=$("cupScheduleRegion")?.value||"EU";
- const url="https://www.fortnite.com/competitive/schedule?region="+encodeURIComponent(region);
- const frame=$("cupScheduleFrame"),link=$("cupScheduleLink");
- if(frame&&frame.dataset.scheduleUrl!==url){frame.dataset.scheduleUrl=url;frame.src=url}
- if(link)link.href=url;
+function tournamentCountdown(start,end){
+ const remaining=Math.max(0,Math.floor(((Date.now()<start?start:end)-Date.now())/1000));
+ const days=Math.floor(remaining/86400),hours=Math.floor(remaining%86400/3600),
+  minutes=Math.floor(remaining%3600/60),seconds=remaining%60;
+ const parts=[];
+ if(days)parts.push(days+"d");
+ if(hours||days)parts.push(hours+"h");
+ if(minutes||hours||days)parts.push(minutes+"m");
+ parts.push(seconds+"s");
+ return Date.now()<start?"Starts in "+parts.join(" "):"LIVE · ends in "+parts.join(" ");
+}
+function updateTournamentCountdowns(){
+ const now=Date.now();
+ document.querySelectorAll(".tournament-countdown").forEach(el=>{
+  const start=Number(el.dataset.start),end=Number(el.dataset.end);
+  if(now<start){el.classList.remove("live");el.textContent=tournamentCountdown(start,end)}
+  else if(now<end){el.classList.add("live");el.textContent=tournamentCountdown(start,end)}
+  else{el.classList.remove("live");el.textContent="Finished"}
+ });
+}
+function renderTournamentSchedule(events){
+ const now=Date.now(),windows=[];
+ if(tournamentTimer){clearInterval(tournamentTimer);tournamentTimer=null}
+ (events||[]).forEach(event=>{
+  if(!event||typeof event!=="object")return;
+  const items=Array.isArray(event.windows)&&event.windows.length?event.windows:[event];
+  items.forEach(item=>{
+   if(!item||typeof item!=="object")return;
+   const start=Date.parse(item.beginTime||item.startTime||item.eventStart||event.beginTime||event.startTime),
+    end=Date.parse(item.endTime||item.eventEnd||event.endTime);
+   if(Number.isFinite(start)&&Number.isFinite(end)&&end>now)windows.push({event,item,start,end});
+  });
+ });
+ windows.sort((a,b)=>a.start-b.start);
+ const list=$("tournamentScheduleList");
+ if(!windows.length&&!events?.length){list.innerHTML='<div class="notice">No tournament listings were returned.</div>';return}
+ if(windows.length){
+ list.innerHTML=windows.map(({event,item,start,end})=>{
+  const title=[event.name_line1,event.name_line2].filter(Boolean).join(" · ")||event.eventName||event.name||event.eventType||"Fortnite tournament";
+  const region=event.region||$("cupScheduleRegion").value;
+  const platforms=Array.isArray(event.platforms)?event.platforms.join(", "):event.platforms;
+  return `<article class="tournament-card"><h3>${esc(title)}</h3>
+   <div class="tournament-meta">${esc(region)}${platforms?" · "+esc(platforms):""}</div>
+   <div class="tournament-window">
+    <div class="tournament-meta">Starts ${esc(new Date(start).toLocaleString())}</div>
+    <div class="tournament-meta">Ends ${esc(new Date(end).toLocaleString())}</div>
+    <span class="tournament-countdown" data-start="${start}" data-end="${end}"></span>
+   </div></article>`;
+ }).join("");
+ updateTournamentCountdowns();
+ tournamentTimer=setInterval(updateTournamentCountdowns,1000);
+  return;
+ }
+ list.innerHTML=(events||[]).map(event=>{
+  const title=[event.name_line1,event.name_line2].filter(Boolean).join(" · ")||event.eventName||event.name||event.eventType||"Fortnite tournament";
+  const schedule=event.schedule?`<div class="tournament-meta">${esc(event.schedule)}</div>`:"";
+  const description=event.description?`<div class="tournament-meta">${esc(event.description)}</div>`:"";
+  const poster=safeUrl(event.poster);
+  return `<article class="tournament-card">${poster?`<img src="${esc(poster)}" alt="" style="width:100%;max-height:190px;object-fit:cover;border-radius:9px;margin-bottom:12px" loading="lazy">`:""}<h3>${esc(title)}</h3>${schedule}${description}<div class="tournament-window"><a class="small" href="https://www.fortnite.com/competitive/schedule?region=${encodeURIComponent(event.region||"EU")}" target="_blank" rel="noopener noreferrer">Open official cup schedule ↗</a></div></article>`;
+ }).join("");
+}
+async function loadTournamentSchedule(){
+ const region=$("cupScheduleRegion")?.value||"EU",status=$("tournamentScheduleStatus"),
+  list=$("tournamentScheduleList"),button=$("tournamentScheduleRefreshButton"),
+  requestId=++tournamentRequestId;
+ if(!status||!list)return;
+ status.textContent="Loading the "+region+" tournament schedule…";
+ if(button){button.disabled=true;button.textContent="LOADING…"}
+ try{
+  const response=await fetch("/api/fortnite-events?region="+encodeURIComponent(region),{headers:{Accept:"application/json"}});
+  let result;
+  try{result=await response.json()}catch(error){throw Error("The tournament service returned an invalid response.")}
+  if(requestId!==tournamentRequestId)return;
+  if(!response.ok){
+   const messages={
+    provider_rate_limited:"Epic's tournament service is temporarily busy. Try again later.",
+    provider_request_failed:"Epic's tournament service could not be reached.",
+    provider_invalid_response:"Epic returned tournament data in an unexpected format.",
+    provider_unreachable:"Could not connect to Epic's tournament service."
+   };
+   throw Error(messages[result?.error]||"Could not load the tournament schedule. Try again later.");
+  }
+  if(!Array.isArray(result.events))throw Error("The tournament service returned an invalid event list.");
+  renderTournamentSchedule(result.events);
+  status.textContent="Updated "+new Date(result.fetchedAt||Date.now()).toLocaleTimeString()+" · Source: Epic Games tournament content";
+ }catch(error){
+  if(requestId!==tournamentRequestId)return;
+  if(tournamentTimer){clearInterval(tournamentTimer);tournamentTimer=null}
+  const message=error.message||"Could not load the tournament schedule.";
+  status.textContent=message;
+  const notice=document.createElement("div");notice.className="notice error";notice.textContent=message;
+  list.replaceChildren(notice);
+ }finally{
+  if(requestId===tournamentRequestId&&button){button.disabled=false;button.textContent="↻ REFRESH SCHEDULE"}
+ }
 }
 
 async function logActivity(action,details={}){
