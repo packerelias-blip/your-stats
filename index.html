@@ -280,11 +280,17 @@ footer:before{content:"❄ YOUR STATS ❄";display:block;color:#ff6876;font-size
 
  <div class="card">
   <div class="section-title"><h3>Reload statistics</h3><span class="pill">FORTNITE TRACKER</span></div>
-  <label>Fortnite Tracker / Fortnite.gg Reload profile URL</label>
-  <input id="reloadTrackerUrl" type="url" value="https://fortnitetracker.com/fortnite/profile/epic/Xset%20SNX/matchmaking/reload" placeholder="Paste your Reload profile URL">
-  <button id="reloadFetchButton" onclick="fetchReloadStats()">FETCH RELOAD STATS</button>
+  <div class="notice">Fortnite Tracker does not allow automatic fetching, so type in your lifetime Reload numbers from your Tracker profile. Your Reload <strong>rank</strong> is fetched automatically and shown under Ranked statistics.</div>
+  <input id="reloadTrackerUrl" type="url" class="hidden" value="">
+  <div class="form-grid">
+   <div><label>Matches</label><input id="ysRlM" type="number" min="0"></div>
+   <div><label>Wins</label><input id="ysRlW" type="number" min="0"></div>
+   <div><label>Kills</label><input id="ysRlK" type="number" min="0"></div>
+   <div><label>Deaths</label><input id="ysRlD" type="number" min="0"></div>
+  </div>
+  <button id="reloadFetchButton" onclick="fetchReloadStats()">SAVE RELOAD STATS</button>
   <div id="reloadSourceMessage"></div>
-  <div id="reloadPreview" class="small">Paste a Reload profile URL and fetch its statistics.</div>
+  <div id="reloadPreview" class="small">No Reload statistics saved yet. Type in your numbers above and press Save Reload Stats.</div>
  </div>
 
  <div class="card">
@@ -647,6 +653,33 @@ function findValue(obj,keys){
  }
  return null;
 }
+const YS_RK=/(rank|division|tier|league|rating|ranked|unreal)/i;
+function findEntry(obj,keys){
+ if(!obj||typeof obj!=="object")return null;
+ const wanted=(keys||[]).map(normalizedKey);
+ for(const [key,value] of Object.entries(obj)){
+  if(wanted.length&&!wanted.includes(normalizedKey(key)))continue;
+  if(value!==null&&value!==undefined&&typeof value!=="object"){
+   return {key,value};
+  }
+ }
+ return null;
+}
+async function ysCall(url,body,label){
+ const {data:sd,error:sessionError}=await db.auth.getSession();
+ if(sessionError)throw sessionError;
+ const token=sd.session?.access_token;
+ if(!token)throw Error("Your login session has expired. Please log in again.");
+ const response=await fetch(url,{
+  method:"POST",
+  headers:{"Content-Type":"application/json","apikey":SUPABASE_KEY,"Authorization":"Bearer "+token},
+  body:JSON.stringify(body)
+ });
+ let result;
+ try{result=await response.json()}catch(e){throw Error("The stats service returned an invalid response.");}
+ if(!response.ok||result.success===false)throw Error(result.error||label||"Request failed. HTTP "+response.status);
+ return result;
+}
 function rankedModeFromPath(path){
  const p=normalizedKey(path);
  if(p.includes("reload"))return "reload";
@@ -668,45 +701,39 @@ function rankedDivisionName(value){
  if(Number.isInteger(n)&&n>=0&&n<divisions.length)return divisions[n];
  return String(value);
 }
-function collectRankedObjects(value,path="",out=[],depth=0){
- if(depth>8||!value||typeof value!=="object")return out;
- if(Array.isArray(value)){
-  value.forEach((v,i)=>collectRankedObjects(v,path+" "+i,out,depth+1));return out;
+function collectRankedObjects(v,path="",out=[],d=0){
+ if(d>8||!v||typeof v!=="object")return out;
+ if(Array.isArray(v)){v.forEach(x=>collectRankedObjects(x,path,out,d+1));return out}
+ if(findEntry(v,["rankName","currentRankName","currentDivisionName","divisionName","rankedTier","league","tier","rank","division","divisionIndex","currentDivision","rankPoints","rankProgress","promotionProgress","progressPercent","unrealRank","hasPlayed"])){
+  const ex=["rankingType","gameMode","mode","playlist","type","track","trackName","ruleset","name","displayName","title","label"].map(k=>{const e=findEntry(v,[k]);return e&&typeof e.value==="string"?e.value:""}).join(" ");
+  const mode=rankedModeFromPath(ex)||rankedModeFromPath(path)||"other";
+  if(!(mode==="other"&&v.hasPlayed===false)){
+   const gm=findEntry(v,["gameMode","name","displayName","title"]);
+   out.push({mode,obj:v,path,label:gm&&typeof gm.value==="string"?gm.value:ex.trim()});
+  }
  }
- const rankFields=["rankName","currentRank","rank","divisionName","division","league","tier","rankedTier","currentDivision","divisionIndex"];
- const rankValue=findValue(value,rankFields);
- const mode=rankedModeFromPath(path+" "+Object.keys(value).join(" "));
- if(rankValue!==null){
-  out.push({mode:mode||"other",obj:value,path});
- }
- for(const [k,v] of Object.entries(value)){
-  if(v&&typeof v==="object")collectRankedObjects(v,path+" "+k,out,depth+1);
- }
+ for(const [k,x] of Object.entries(v))if(x&&typeof x==="object")collectRankedObjects(x,path+" "+k,out,d+1);
  return out;
 }
-function rankedCard(title,item){
- const o=item.obj;
- const namedRank=findValue(o,["rankName","currentRank","divisionName","league","tier","rankedTier","name"]);
- const divisionIndex=findValue(o,["currentDivision","divisionIndex"]);
- const rawRank=namedRank!==null?namedRank:(divisionIndex!==null?divisionIndex:findValue(o,["division","rank"]));
- const division=rankedDivisionName(rawRank)??"Rank information unavailable";
- const points=findValue(o,["rankPoints","points","currentPoints","score","rating","rankedRating"]);
- let progress=findValue(o,["progressPercent","percentage","percent","progress","currentProgress","promotionProgress"]);
- if(progress!==null){
-  progress=Number(String(progress).replace("%",""));
-  if(progress>0&&progress<=1)progress*=100;
-  progress=Math.max(0,Math.min(100,Number.isFinite(progress)?progress:0));
- }
- const image=safeUrl(findValue(o,["imageUrl","iconUrl","largeIcon","smallIcon","image","icon","rankImage"]));
- return `<div class="rank-card">
-  <h3>${esc(title)}</h3>
-  ${image?`<img class="rank-icon" src="${esc(image)}" alt="${esc(division)}" loading="lazy">`:""}
-  <div class="rank-name">${esc(division)}</div>
-  ${divisionIndex!==null?`<div class="small">Division: <strong>${esc(fmt(divisionIndex))}</strong></div>`:""}
-  ${points!==null?`<div class="small">Rank points: <strong>${esc(fmt(points))}</strong></div>`:""}
-  ${progress!==null?`<div class="rank-progress"><span style="width:${progress}%"></span></div><div class="rank-muted">${progress}% progress</div>`:""}
-  <div class="rank-muted" style="margin-top:9px">Ranked mode</div>
- </div>`;
+function rankedCard(title,it){
+ const o=it.obj,pct=(v,f)=>{let n=Number(String(v).replace("%",""));if(!Number.isFinite(n))return null;if(f&&n<=1)n*=100;return Math.max(0,Math.min(100,Math.round(n)))};
+ const nm=findEntry(o,["rankName","currentRankName","currentDivisionName","divisionName","rankedTier","league","tier","currentRank"]),
+ ix=findEntry(o,["currentDivision","divisionIndex"]),gn=findEntry(o,["division","rank"]),r=nm||ix||gn,
+ division=r?rankedDivisionName(r.value,r.key):"Rank information unavailable",
+ pts=findEntry(o,["rankPoints","points","currentPoints","score","rating","rankedRating"]),
+ pk=findEntry(o,["highestRank","highestDivision","peakDivision","peakRank"]),
+ ur=findEntry(o,["unrealRank"]),
+ pe=findEntry(o,["progressPercent","percentage","percent"]),pf=findEntry(o,["rankProgress","promotionProgress","progress","currentProgress"]),
+ progress=pe?pct(pe.value,false):pf?pct(pf.value,true):null,
+ img=safeUrl(findValue(o,["imageUrl","iconUrl","largeIcon","smallIcon","image","icon","rankImage"]));
+ return `<div class="rank-card"><h3>${esc(title)}</h3>
+ ${img?`<img class="rank-icon" src="${esc(img)}" alt="${esc(division)}" loading="lazy" decoding="async">`:""}
+ <div class="rank-name">${esc(division)}</div>
+ ${pk?`<div class="small">Peak: <strong>${esc(rankedDivisionName(pk.value,pk.key))}</strong></div>`:""}
+ ${ur?`<div class="small">Unreal rank: <strong>#${esc(fmt(ur.value))}</strong></div>`:""}
+ ${pts?`<div class="small">Rank points: <strong>${esc(fmt(pts.value))}</strong></div>`:""}
+ ${progress!==null?`<div class="rank-progress"><span style="width:${progress}%"></span></div><div class="rank-muted">${progress}% progress to next division</div>`:""}
+ <div class="rank-muted" style="margin-top:9px">Ranked mode</div></div>`;
 }
 function renderRanked(ranked,rankedError){
  if(!ranked||typeof ranked!=="object"||!Object.keys(ranked).length){
@@ -776,40 +803,36 @@ function renderReload(reload){
 function renderSpecialStats(reload,ranked,rankedError){
  $("reloadPreview").innerHTML=renderReload(reload);
  $("rankedPreview").innerHTML=renderRanked(ranked,rankedError);
+ const e=reload&&Array.isArray(reload.entries)?reload.entries[0]:null;
+ if(e&&$("ysRlM")&&!$("ysRlM").value)[["ysRlM","matches"],["ysRlW","wins"],["ysRlK","kills"],["ysRlD","deaths"]].forEach(([id,k])=>{if(e[k]!==undefined)$(id).value=e[k]});
 }
 
-async function fetchReloadStats(){
- if(!currentUser)return note("reloadSourceMessage","Please log in before fetching Reload statistics.");
- const trackerUrl=$("reloadTrackerUrl")?.value.trim()||"";
- if(!trackerUrl)return note("reloadSourceMessage","Paste your Fortnite Tracker or Fortnite.gg Reload profile URL.");
- const button=$("reloadFetchButton");
- if(button){button.disabled=true;button.textContent="FETCHING…"}
- note("reloadSourceMessage","Fetching Reload statistics from the profile page…",true);
+async function fetchReloadStats(persist){
+ if(persist===false)return true;
+ if(!currentUser){note("reloadSourceMessage","Please log in before saving Reload statistics.");return false}
+ const g=id=>{const v=$(id).value.trim();return v===""?null:Number(v)};
+ const stats={matches:g("ysRlM"),wins:g("ysRlW"),kills:g("ysRlK"),deaths:g("ysRlD")};
+ Object.keys(stats).forEach(k=>{if(stats[k]===null||!Number.isFinite(stats[k])||stats[k]<0)delete stats[k]});
+ if(stats.matches===undefined&&stats.wins===undefined&&stats.kills===undefined){note("reloadSourceMessage","Enter at least matches, wins or kills.");return false}
+ if(stats.kills!==undefined&&stats.deaths>0)stats.kd=round(stats.kills/stats.deaths);
+ if(stats.matches>0&&stats.wins!==undefined)stats.winRate=safeRate(stats.wins,stats.matches);
+ const btn=$("reloadFetchButton");btn.disabled=true;btn.textContent="SAVING…";
  try{
-  const {data:sd,error:sessionError}=await db.auth.getSession();if(sessionError)throw sessionError;
-  const token=sd.session?.access_token;if(!token)throw Error("Your login session has expired. Please log in again.");
-  const response=await fetch(RELOAD_FUNCTION,{
-   method:"POST",
-   headers:{"Content-Type":"application/json","apikey":SUPABASE_KEY,"Authorization":"Bearer "+token},
-   body:JSON.stringify({trackerUrl})
-  });
-  let result;try{result=await response.json()}catch(e){throw Error("The Reload service returned an invalid response.")}
-  if(!response.ok||!result.success)throw Error(result.error||"Reload lookup failed. HTTP "+response.status);
-  lastReloadStats={reloadStats:result.reloadStats,sourceUrl:result.sourceUrl||trackerUrl,fetchedAt:result.fetchedAt||new Date().toISOString()};
-  $("reloadPreview").innerHTML=renderReload(result.reloadStats);
-  const {data:row,error:rowError}=await db.from("player_stats").select("reload_stats").eq("user_id",currentUser.id).maybeSingle();
-  if(rowError)throw rowError;
+  const result=await ysCall(RELOAD_FUNCTION,{stats},"Reload save failed");
+  lastReloadStats={reloadStats:result.reloadStats||{entries:[stats]},sourceUrl:"",fetchedAt:result.fetchedAt||new Date().toISOString()};
+  $("reloadPreview").innerHTML=renderReload(lastReloadStats.reloadStats);
+  const {data:row,error:re}=await db.from("player_stats").select("reload_stats").eq("user_id",currentUser.id).maybeSingle();
+  if(re)throw re;
   if(row){
    const prior=row.reload_stats&&typeof row.reload_stats==="object"?row.reload_stats:{};
-   const merged={...prior,reload:result.reloadStats,reloadUrl:lastReloadStats.sourceUrl,reloadFetchedAt:lastReloadStats.fetchedAt};
-   const {error:updateError}=await db.from("player_stats").update({reload_stats:merged}).eq("user_id",currentUser.id);
-   if(updateError)throw updateError;
-   note("reloadSourceMessage","Reload statistics fetched and saved to Supabase.",true);
-  }else{
-   note("reloadSourceMessage","Reload statistics fetched. Import your Battle Royale stats once to save both sections to your profile.",true);
-  }
- }catch(error){note("reloadSourceMessage",error.message||"Could not fetch Reload statistics.")}
- finally{if(button){button.disabled=false;button.textContent="FETCH RELOAD STATS"}}
+   const merged={...prior,reload:lastReloadStats.reloadStats,reloadFetchedAt:lastReloadStats.fetchedAt};
+   const {error:ue}=await db.from("player_stats").update({reload_stats:merged}).eq("user_id",currentUser.id);
+   if(ue)throw ue;
+   note("reloadSourceMessage","Reload statistics saved.",true);
+  }else note("reloadSourceMessage","Reload statistics ready. Import and save your stats once (Search player, then Save to my profile) to store them.",true);
+  return true;
+ }catch(e){note("reloadSourceMessage",e.message||"Could not save Reload statistics.");return false}
+ finally{btn.disabled=false;btn.textContent="SAVE RELOAD STATS"}
 }
 
 function renderImport(d,username){
