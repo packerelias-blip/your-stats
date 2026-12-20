@@ -113,29 +113,13 @@ main{position:relative;z-index:1;max-width:1450px;margin:auto;padding:32px 5% 80
 .quick-action-copy small{font-size:11px;line-height:1.45;font-weight:500;letter-spacing:0;text-transform:none;color:#cbb9b8}
 .quick-action-arrow{font-size:20px;color:#f4c66a;transition:transform .2s}
 .quick-action:hover .quick-action-arrow{transform:translate(2px,-2px)}
-.tournament-hero{position:relative;isolation:isolate;overflow:hidden;min-height:190px;margin:0 0 16px;padding:28px 30px;border:1px solid #8e3c45;border-radius:16px;background:radial-gradient(circle at 82% 35%,#c18a3b55,transparent 24%),radial-gradient(circle at 10% 110%,#17633e88,transparent 38%),linear-gradient(115deg,#13090e 0%,#501522 52%,#102b20 100%);box-shadow:0 16px 40px #0005}
-.tournament-hero:before{content:"❄  ✦  ❄  ✧  ❄";position:absolute;z-index:-1;right:18px;top:14px;color:#fff9;font-size:25px;letter-spacing:14px;text-shadow:0 0 16px #fff8}
-.tournament-hero:after{content:"🏆";position:absolute;z-index:-1;right:7%;bottom:-26px;font-size:150px;opacity:.18;filter:drop-shadow(0 0 18px #f4c66a)}
-.tournament-hero .eyebrow{color:#f4c66a;font-size:10px;font-weight:900;letter-spacing:3px}
-.tournament-hero h2{margin:10px 0 5px;font-size:clamp(30px,5vw,52px);line-height:1;font-weight:1000;letter-spacing:-1.5px;color:#fff}
-.tournament-hero h2 span{color:#f4c66a}
-.tournament-hero p{max-width:520px;margin:10px 0 0;color:#e6cdd0;font-size:12px}
-.tournament-hero .banner-tag{display:inline-flex;margin-top:16px;padding:7px 11px;border:1px solid #f4c66a77;border-radius:30px;color:#f4d28b;font-size:9px;font-weight:900;letter-spacing:1.4px}
-.tournament-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
-.tournament-card{position:relative;background:linear-gradient(145deg,#183426,#241018 78%);border:1px solid #41684d;border-radius:12px;padding:13px;min-width:0;box-shadow:0 6px 18px #0003}
-.tournament-card[hidden]{display:none}
-.tournament-card h3{margin:0 0 6px;color:#fff5f3;line-height:1.3;font-size:14px}
-.tournament-meta{font-size:10px;color:#cbb9b8;line-height:1.55}
-.tournament-window{border-top:1px solid #ffffff20;margin-top:9px;padding-top:9px}
-.tournament-countdown{display:inline-flex;margin-top:8px;padding:5px 8px;border:1px solid #f4c66a66;border-radius:30px;color:#f4c66a;font-size:10px;font-weight:900}
+.tournament-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;margin-top:16px}
+.tournament-card{background:linear-gradient(145deg,#193324,#24131a);border:1px solid #3c634b;border-radius:12px;padding:17px;min-width:0}
+.tournament-card h3{margin:0 0 7px;color:#fff5f3;line-height:1.4}
+.tournament-meta{font-size:11px;color:#cbb9b8;line-height:1.6}
+.tournament-window{border-top:1px solid #ffffff20;margin-top:13px;padding-top:12px}
+.tournament-countdown{display:inline-flex;margin-top:10px;padding:6px 9px;border:1px solid #f4c66a66;border-radius:30px;color:#f4c66a;font-size:11px;font-weight:900}
 .tournament-countdown.live{border-color:#42dca080;color:#8ef0b9}
-.tournament-status{display:inline-flex;margin-bottom:7px;padding:4px 7px;border-radius:20px;background:#ffffff12;color:#f4d28b;font-size:9px;font-weight:900;letter-spacing:1px}
-.tournament-status.live{background:#174b35;color:#8ef0b9}.tournament-status.completed{color:#c5b9bd}
-.tournament-filter-tabs{display:flex;flex-wrap:wrap;gap:7px;margin:15px 0 8px}
-.tournament-filter-tabs button{padding:9px 13px;border:1px solid #68404a;border-radius:8px;background:#1b0d13;color:#d9c5c8;font-size:10px;font-weight:900}
-.tournament-filter-tabs button.active{background:linear-gradient(120deg,#762333,#244b35);border-color:#d2a052;color:#fff}
-.tournament-filter-tabs small{margin-left:5px;color:#f4c66a}
-.tournament-empty{grid-column:1/-1;padding:18px;border:1px dashed #74505a;border-radius:10px;color:#cbb9b8;text-align:center;font-size:12px}
 .leaderboard-panel{margin-top:14px;border:1px solid #ffffff20;border-radius:12px;padding:14px;background:#160c10}
 .leaderboard-toolbar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
 .leaderboard-table-wrap{overflow-x:auto}
@@ -143,7 +127,7 @@ main{position:relative;z-index:1;max-width:1450px;margin:auto;padding:32px 5% 80
 .leaderboard-table th,.leaderboard-table td{text-align:left;padding:8px;border-bottom:1px solid #ffffff12;white-space:nowrap}
 .leaderboard-table th{color:#cbb9b8;text-transform:uppercase;font-size:10px}
 .leaderboard-table td:first-child{color:#f4c66a;font-weight:900}
-.epic-login-panel{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;padding:14px;margin:12px 0;border:1px solid #8a583c;border-radius:12px;background:linear-gradient(120deg,#1b110e,#172b20)}
+.epic-login-panel{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;padding:14px;margin:12px 0;border:1px solid #69513a;border-radius:12px;background:#1a110e}
 .epic-login-panel p{margin:4px 0}
 .epic-login-code{font-size:20px;letter-spacing:3px;color:#f4c66a;font-weight:900}
 .epic-login-link{color:#f4c66a;font-weight:800}
@@ -227,7 +211,7 @@ footer:before{content:"❄ YOUR STATS ❄";display:block;color:#f4c66a;font-size
  header{padding:13px 4%}nav{padding:9px 4%;top:65px}
  main{padding:25px 4% 65px}.hero:after{right:1%;opacity:.7}
  .quick-actions{grid-template-columns:repeat(2,minmax(0,1fr))}
- .tournament-list{grid-template-columns:1fr}.tournament-hero{padding:23px 19px;min-height:170px}.tournament-hero:after{right:-3%;font-size:120px}.tournament-filter-tabs{gap:5px}.tournament-filter-tabs button{flex:1;padding:9px 7px}
+ .tournament-list{grid-template-columns:1fr}
  .shop-sections{grid-template-columns:repeat(2,minmax(0,1fr))}
  .rank-grid{grid-template-columns:1fr 1fr}
 }
@@ -344,11 +328,10 @@ footer:before{content:"❄ YOUR STATS ❄";display:block;color:#f4c66a;font-size
 </section>
 
 <section id="schedule" class="page">
- <div class="tournament-hero">
-  <div class="eyebrow">❄ YOUR STATS · CHRISTMAS EDITION ❄</div>
-  <h2>TOURNAMENT <span>CENTER</span></h2>
-  <p>Your competitive season, in one place. Track upcoming cups, live events and leaderboard action.</p>
-  <div class="banner-tag">✦ COMPETE · IMPROVE · WIN ✦</div>
+ <div class="hero">
+  <div class="eyebrow">FORTNITE COMPETITIVE</div>
+  <h1>CUP <span>SCHEDULE.</span></h1>
+  <p>See upcoming cups, regional start times and live countdowns without leaving YOUR STATS.</p>
  </div>
  <div class="card">
   <div class="shop-toolbar">
@@ -360,12 +343,6 @@ footer:before{content:"❄ YOUR STATS ❄";display:block;color:#f4c66a;font-size
    <button id="epicLoginButton" class="secondary" type="button" onclick="startEpicLogin()">CONNECT EPIC ACCOUNT</button>
   </div>
   <p id="tournamentScheduleStatus" class="small" role="status" aria-live="polite">Tournament schedule will load when you open this page.</p>
-  <div class="tournament-filter-tabs" role="group" aria-label="Filter tournaments">
-   <button type="button" class="active" data-tournament-filter="upcoming" onclick="setTournamentFilter('upcoming')">UPCOMING <small id="tournamentCountUpcoming">0</small></button>
-   <button type="button" data-tournament-filter="live" onclick="setTournamentFilter('live')">LIVE <small id="tournamentCountLive">0</small></button>
-   <button type="button" data-tournament-filter="completed" onclick="setTournamentFilter('completed')">COMPLETED <small id="tournamentCountCompleted">0</small></button>
-   <button type="button" data-tournament-filter="all" onclick="setTournamentFilter('all')">ALL <small id="tournamentCountAll">0</small></button>
-  </div>
   <div id="tournamentScheduleList" class="tournament-list"></div>
   <div id="tournamentLeaderboardPanel" class="leaderboard-panel" hidden>
    <div class="leaderboard-toolbar"><strong id="tournamentLeaderboardTitle">Live leaderboard</strong><button id="tournamentLeaderboardRefresh" class="secondary" type="button">↻ REFRESH</button></div>
@@ -608,42 +585,14 @@ function formatTournamentDate(value){
   hour:"2-digit",minute:"2-digit",timeZoneName:"short"
  }).format(new Date(value));
 }
-let tournamentFilter="upcoming";
-function setTournamentFilter(filter){
- tournamentFilter=filter;
- document.querySelectorAll("[data-tournament-filter]").forEach(button=>button.classList.toggle("active",button.dataset.tournamentFilter===filter));
- applyTournamentFilter();
-}
-function applyTournamentFilter(){
- const cards=[...document.querySelectorAll("#tournamentScheduleList .tournament-card")];
- const counts={all:cards.length,live:0,upcoming:0,completed:0};
- cards.forEach(card=>{
-  const start=card.dataset.start ? Number(card.dataset.start) : NaN;
-  const end=card.dataset.end ? Number(card.dataset.end) : NaN;
-  const now=Date.now();
-  let status="upcoming";
-  if(Number.isFinite(end)&&end>0&&end<=now)status="completed";
-  else if(Number.isFinite(start)&&start<=now&&(!Number.isFinite(end)||end>now))status="live";
-  card.dataset.status=status;counts[status]++;
-  const badge=card.querySelector(".tournament-status");
-  if(badge){badge.className="tournament-status "+status;badge.textContent=status.toUpperCase();}
-  card.hidden=tournamentFilter!=="all"&&status!==tournamentFilter;
- });
- ["all","live","upcoming","completed"].forEach(key=>{const el=$("tournamentCount"+key[0].toUpperCase()+key.slice(1));if(el)el.textContent=counts[key]});
- const visible=cards.some(card=>!card.hidden);
- const empty=$("tournamentFilterEmpty");
- if(empty)empty.hidden=visible;
-}
 function updateTournamentCountdowns(){
  const now=Date.now();
  document.querySelectorAll(".tournament-countdown").forEach(el=>{
   const start=Number(el.dataset.start),end=Number(el.dataset.end);
-  if(!Number.isFinite(start)||!Number.isFinite(end))return;
   if(now<start){el.classList.remove("live");el.textContent=tournamentCountdown(start,end)}
   else if(now<end){el.classList.add("live");el.textContent=tournamentCountdown(start,end)}
   else{el.classList.remove("live");el.textContent="Finished"}
  });
- applyTournamentFilter();
 }
 function renderTournamentSchedule(events){
  const now=Date.now(),windows=[];
@@ -655,447 +604,589 @@ function renderTournamentSchedule(events){
    if(!item||typeof item!=="object")return;
    const start=Date.parse(item.beginTime||item.startTime||item.eventStart||event.beginTime||event.startTime),
     end=Date.parse(item.endTime||item.eventEnd||event.endTime);
-   if(item.isTBD||(!Number.isFinite(start)&&!Number.isFinite(end)))windows.push({event,item,start:NaN,end:NaN});
-   else if(Number.isFinite(start))windows.push({event,item,start,end});
+   if(item.isTBD || (!Number.isFinite(start)&&!Number.isFinite(end))){
+    windows.push({event,item,start:NaN,end:NaN});
+   }else if(Number.isFinite(start)&&(!Number.isFinite(end)||end>now)){
+    windows.push({event,item,start,end});
+   }
   });
  });
- const statusOf=w=>Number.isFinite(w.end)&&w.end<=now?"completed":Number.isFinite(w.start)&&w.start<=now&&(!Number.isFinite(w.end)||w.end>now)?"live":"upcoming";
  windows.sort((a,b)=>{
-  const order={live:0,upcoming:1,completed:2};
-  const diff=order[statusOf(a)]-order[statusOf(b)];if(diff)return diff;
-  if(statusOf(a)==="completed")return (b.end||0)-(a.end||0);
-  if(!Number.isFinite(a.start))return 1;if(!Number.isFinite(b.start))return -1;
+  if(!Number.isFinite(a.start)&&!Number.isFinite(b.start))return 0;
+  if(!Number.isFinite(a.start))return 1;
+  if(!Number.isFinite(b.start))return -1;
   return a.start-b.start;
  });
  const list=$("tournamentScheduleList");
- if(!windows.length&&!(events&&events.length)){list.innerHTML='<div class="tournament-empty">No tournament listings were returned for this region.</div>';return}
+ if(!windows.length&&!events?.length){list.innerHTML='<div class="notice">No tournament listings were returned.</div>';return}
  if(windows.length){
  list.innerHTML=windows.map(({event,item,start,end})=>{
   const title=[event.name_line1,event.name_line2].filter(Boolean).join(" · ")||event.eventName||event.name||event.eventType||"Fortnite tournament";
   const region=event.region||$("cupScheduleRegion").value;
   const platforms=Array.isArray(event.platforms)?event.platforms.join(", "):event.platforms;
-  const leaderboardButton=event.eventId&&item.id?'<button class="secondary tournament-leaderboard-button" type="button" data-event-id="'+esc(event.eventId)+'" data-window-id="'+esc(item.id)+'">VIEW LEADERBOARD</button>':"";
+  const leaderboardButton=event.eventId&&item.id?`<button class="secondary tournament-leaderboard-button" type="button" data-event-id="${esc(event.eventId)}" data-window-id="${esc(item.id)}">LIVE LEADERBOARD</button>`:"";
   const startLabel=Number.isFinite(start)?formatTournamentDate(start):"Time to be announced";
   const endLabel=Number.isFinite(end)?formatTournamentDate(end):"Time to be announced";
-  const roundLabel=item.round?' · Round '+esc(item.round):"";
-  const status=statusOf({start,end});
-  const countdown=Number.isFinite(start)&&Number.isFinite(end)?'<span class="tournament-countdown" data-start="'+start+'" data-end="'+end+'"></span>':'<span class="tournament-countdown">TBD · waiting for Epic schedule</span>';
-  return '<article class="tournament-card" data-start="'+(Number.isFinite(start)?start:"")+'" data-end="'+(Number.isFinite(end)?end:"")+'" data-status="'+status+'"><span class="tournament-status '+status+'">'+status.toUpperCase()+'</span><h3>'+esc(title)+'</h3><div class="tournament-meta">'+esc(region)+(platforms?' · '+esc(platforms):"")+roundLabel+'</div><div class="tournament-window"><div class="tournament-meta"><strong>Starts:</strong> '+esc(startLabel)+'</div><div class="tournament-meta"><strong>Ends:</strong> '+esc(endLabel)+'</div>'+countdown+(leaderboardButton?'<div style="margin-top:9px">'+leaderboardButton+'</div>':"")+'</div></article>';
+  const roundLabel=item.round?` · Round ${esc(item.round)}`:"";
+  const countdown=Number.isFinite(start)&&Number.isFinite(end)
+   ?`<span class="tournament-countdown" data-start="${start}" data-end="${end}"></span>`
+   :`<span class="tournament-countdown">TBD · waiting for Epic schedule</span>`;
+  return `<article class="tournament-card"><h3>${esc(title)}</h3>
+   <div class="tournament-meta">${esc(region)}${platforms?" · "+esc(platforms):""}${roundLabel}</div>
+   <div class="tournament-window">
+    <div class="tournament-meta"><strong>Starts:</strong> ${esc(startLabel)}</div>
+    <div class="tournament-meta"><strong>Ends:</strong> ${esc(endLabel)}</div>
+    ${countdown}
+    ${leaderboardButton?`<div style="margin-top:12px">${leaderboardButton}</div>`:""}
+   </div></article>`;
  }).join("");
- list.querySelectorAll(".tournament-leaderboard-button").forEach(button=>button.addEventListener("click",()=>loadTournamentLeaderboard(button.dataset.eventId,button.dataset.windowId)));
- list.insertAdjacentHTML("beforeend",'<div id="tournamentFilterEmpty" class="tournament-empty" hidden>No tournaments in this category right now.</div>');
+ list.querySelectorAll(".tournament-leaderboard-button").forEach(button=>{
+  button.addEventListener("click",()=>loadTournamentLeaderboard(button.dataset.eventId,button.dataset.windowId));
+ });
  updateTournamentCountdowns();
  tournamentTimer=setInterval(updateTournamentCountdowns,1000);
- setTournamentFilter(tournamentFilter);
   return;
  }
  list.innerHTML=(events||[]).map(event=>{
   const title=[event.name_line1,event.name_line2].filter(Boolean).join(" · ")||event.eventName||event.name||event.eventType||"Fortnite tournament";
-  const schedule=event.schedule?'<div class="tournament-meta">'+esc(event.schedule)+'</div>':"";
-  const description=event.description?'<div class="tournament-meta">'+esc(event.description)+'</div>':"";
+  const schedule=event.schedule?`<div class="tournament-meta">${esc(event.schedule)}</div>`:"";
+  const description=event.description?`<div class="tournament-meta">${esc(event.description)}</div>`:"";
   const poster=safeUrl(event.poster);
-  return '<article class="tournament-card" data-status="upcoming"><span class="tournament-status upcoming">UPCOMING</span>'+(poster?'<img src="'+esc(poster)+'" alt="" style="width:100%;max-height:150px;object-fit:cover;border-radius:9px;margin-bottom:10px" loading="lazy">':"")+'<h3>'+esc(title)+'</h3>'+schedule+description+'<div class="tournament-window"><a class="small" href="https://www.fortnite.com/competitive/schedule?region='+encodeURIComponent(event.region||"EU")+'" target="_blank" rel="noopener noreferrer">Open official cup schedule ↗</a></div></article>';
+  return `<article class="tournament-card">${poster?`<img src="${esc(poster)}" alt="" style="width:100%;max-height:190px;object-fit:cover;border-radius:9px;margin-bottom:12px" loading="lazy">`:""}<h3>${esc(title)}</h3>${schedule}${description}<div class="tournament-window"><a class="small" href="https://www.fortnite.com/competitive/schedule?region=${encodeURIComponent(event.region||"EU")}" target="_blank" rel="noopener noreferrer">Open official cup schedule ↗</a></div></article>`;
  }).join("");
- setTournamentFilter(tournamentFilter);
 }
-ot affiliated with Epic Games.
-  </div>
- </div>
-</section>
-
-<section id="players" class="page">
- <div class="section-title"><h2>Find players</h2></div>
- <div class="card"><label>Search YOUR STATS profiles</label><input id="searchName" placeholder="Enter Epic username"><button onclick="searchPlayers()">SEARCH PROFILES</button></div>
- <div id="searchResults" class="card">Search for a player.</div>
- <div class="section-title"><h2>All registered players</h2><button class="secondary" onclick="loadPlayers()">REFRESH</button></div>
- <div class="card" id="allPlayers">Loading…</div>
-</section>
-
-<section id="leaderboard" class="page">
- <div class="section-title"><h2>Lifetime leaderboard</h2><button class="secondary" onclick="loadLeaderboard()">REFRESH</button></div>
- <div class="card">
-  <div class="mode-tabs">
-   <button class="selected" id="lbCombined" onclick="setLeaderboardMode('combined')">Combined</button>
-   <button class="secondary" id="lbBR" onclick="setLeaderboardMode('br')">Battle Royale</button>
-   <button class="secondary" id="lbZB" onclick="setLeaderboardMode('zb')">Zero Build</button>
-  </div>
-  <div class="table-wrap"><table><thead><tr><th>#</th><th>Player</th><th>Matches</th><th>Wins</th><th>Kills</th><th>K/D</th><th>Win rate</th></tr></thead><tbody id="leaderboardBody"><tr><td colspan="7">Loading…</td></tr></tbody></table></div>
- </div>
-</section>
-
-<section id="submit" class="page">
- <div class="section-title"><h2>Tournament PR submission</h2></div>
- <div class="card">
-  <form id="submissionForm">
-   <label>Epic username</label><input id="prEpic" required>
-   <label>Event name</label><input id="prEvent" required>
-   <div class="form-grid">
-    <div><label>Region</label><select id="prRegion"><option>EU</option><option>NAC</option><option>NAW</option><option>BR</option><option>ASIA</option><option>ME</option><option>OCE</option></select></div>
-    <div><label>Placement</label><input id="prPlacement" type="number" min="1" required></div>
-   </div>
-   <label>PR claimed</label><input id="prValue" type="number" min="0" required>
-   <label>Proof link</label><input id="prEvidence" type="url" required>
-   <button type="submit">SUBMIT FOR REVIEW</button><div id="prMessage"></div>
-  </form>
- </div>
- <div class="card" id="mySubmissions">Sign in to see your submissions.</div>
-</section>
-
-<section id="community" class="page">
- <div class="section-title"><h2>Community</h2></div>
- <div class="card">
-  <form id="postForm">
-   <label>Post category</label><select id="postType"><option value="discussion">Discussion</option><option value="question">Question</option><option value="looking_for_team">Looking for team</option></select>
-   <label>Title</label><input id="postTitle" required>
-   <label>Message</label><textarea id="postBody" required></textarea>
-   <button>PUBLISH POST</button><div id="postMessage"></div>
-  </form>
- </div>
- <div class="card" id="communityFeed">Loading community…</div>
-</section>
-
-<section id="news" class="page">
- <div class="section-title"><h2>Fortnite news</h2><button class="secondary" onclick="loadNews()">REFRESH</button></div>
- <div class="card" id="newsFeed">Loading news…</div>
-</section>
-
-<section id="account" class="page">
- <div class="section-title"><h2>Account</h2></div>
- <div class="card">
-  <h3>Continue with</h3><div class="actions"><button class="secondary" onclick="oauthLogin('google')">GOOGLE</button><button class="secondary" onclick="oauthLogin('apple')">APPLE</button></div>
-  <p class="small">Google and Apple sign-in require their providers to be enabled in Supabase. Apple also requires Apple credentials.</p>
- </div>
- <div class="grid">
-  <div class="card"><h3>Register with email</h3><form id="registerForm"><label>Email</label><input id="registerEmail" type="email" required><label>Password</label><input id="registerPassword" type="password" minlength="8" required><button>CREATE ACCOUNT</button></form></div>
-  <div class="card"><h3>Login with email</h3><form id="loginForm"><label>Email</label><input id="loginEmail" type="email" required><label>Password</label><input id="loginPassword" type="password" required><button>LOGIN</button></form></div>
-  <div class="card"><h3>Password reset</h3><label>Email</label><input id="resetEmail" type="email"><button class="secondary" onclick="resetPassword()">SEND RESET EMAIL</button></div>
- </div>
- <div class="card"><h3>Account status</h3><div id="accountStatus">Guest</div><button id="logoutButton" class="danger hidden" onclick="logout()">LOG OUT</button><div id="accountMessage"></div></div>
-</section>
-
-<section id="admin" class="page">
- <div class="hero"><div class="eyebrow">RESTRICTED ACCESS</div><h1>ADMIN HQ</h1><span id="adminStatus" class="pill">Checking…</span></div>
- <div class="grid"><div class="card">Pending<div class="stat" id="pendingCount">—</div></div><div class="card">Approved<div class="stat" id="approvedCount">—</div></div><div class="card">Rejected<div class="stat" id="rejectedCount">—</div></div></div>
- <div class="section-title"><h2>Pending submissions</h2><button class="secondary" onclick="loadAdmin()">REFRESH</button></div>
- <div class="card" id="adminResults">Loading…</div>
- <div class="section-title"><h2>User moderation</h2></div>
- <div class="card"><label>User UUID</label><input id="modUser"><label>Action</label><select id="modAction"><option value="warning">Warning</option><option value="ban">Ban record</option><option value="unban">Remove ban record</option></select><label>Reason</label><textarea id="modReason"></textarea><button class="danger" onclick="moderateUser()">SAVE MODERATION</button><div id="modMessage"></div></div>
- <div class="card"><h3>Activity log</h3><div id="activityFeed">Loading…</div></div>
-</section>
-</main>
-
-<footer>YOUR STATS · Christmas Edition · Independent Fortnite community platform · Not affiliated with Epic Games</footer>
-
-<script>
-"use strict";
-
-const SUPABASE_URL="https://tlbbclagtyjwceqyvhtg.supabase.co";
-const SUPABASE_KEY="sb_publishable_4TfLb-2nruQyldRt1ryF0A_it36wyEP";
-const FORTNITE_FUNCTION=SUPABASE_URL+"/functions/v1/Fortnite-player-stats-";
-const RELOAD_FUNCTION=SUPABASE_URL+"/functions/v1/fortnite-reload-stats";
-const ITEM_SHOP_API="https://itemshop.gg/api/v1/shop/fortnite";
-const ITEM_SHOP_CACHE_KEY="yourstats_fortnite_itemshop_v1";
-const ITEM_SHOP_CACHE_TIME=5*60*1000;
-const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
-
-let currentUser=null,isAdmin=false,leaderboardMode="combined",lastImported=null,lastReloadStats=null;
-let tournamentTimer=null,tournamentRequestId=0,tournamentLeaderboardTimer=null,tournamentLeaderboardRequestId=0,epicLoginPollTimer=null;
-let shopLoading=false,shopTimer=null;
-const $=id=>document.getElementById(id);
-const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const safeUrl=value=>{
- try{const u=new URL(String(value||""));return u.protocol==="https:"?u.href:""}catch(e){return ""}
-};
-
-function createSnow(){
- const snow=$("snow");if(!snow)return;
- const symbols=["❄","❅","❆","·"];
- for(let i=0;i<34;i++){
-  const f=document.createElement("span");f.className="snowflake";
-  f.textContent=symbols[Math.floor(Math.random()*symbols.length)];
-  f.style.left=Math.random()*100+"%";f.style.fontSize=(8+Math.random()*13)+"px";
-  f.style.animationDuration=(9+Math.random()*15)+"s";f.style.animationDelay=(-Math.random()*20)+"s";
-  snow.appendChild(f);
+async function updateEpicLoginStatus(){
+ const status=$("epicLoginStatus"),button=$("epicLoginButton"),details=$("epicLoginDetails");
+ try{
+  const response=await fetch("/api/epic-login",{headers:{Accept:"application/json"}});
+  const result=await response.json();
+  if(!response.ok||!result.configured){
+   status.textContent="Epic sign-in needs server setup in Vercel and the Supabase table.";
+   button.textContent="EPIC SETUP REQUIRED";button.disabled=true;
+   details.hidden=true;
+   return false;
+  }
+  if(result.connected){
+   status.textContent="Epic account connected by the site admin. Leaderboards are available to everyone.";
+   button.textContent=isAdmin?"RECONNECT EPIC ACCOUNT":"EPIC ACCOUNT CONNECTED";
+   button.disabled=!isAdmin;
+   button.onclick=isAdmin?startEpicLogin:null;
+   details.hidden=true;
+   return true;
+  }
+  status.textContent=isAdmin?"Connect the site's Epic service account once to enable public live leaderboards.":"The site admin needs to connect Epic before live leaderboards are available.";
+  button.textContent=isAdmin?"CONNECT EPIC ACCOUNT":"WAITING FOR SITE ADMIN";
+  button.disabled=!isAdmin;button.onclick=isAdmin?startEpicLogin:null;
+  return false;
+ }catch(error){
+  status.textContent="Epic sign-in is temporarily unavailable.";
+  button.disabled=true;
+  return false;
  }
 }
-createSnow();
-
-function num(v){const n=typeof v==="number"?v:Number(String(v??"").replace(/,/g,""));return Number.isFinite(n)?n:0}
-function round(n,d=2){n=Number(n);return Number.isFinite(n)?Number(n.toFixed(d)):null}
-function fmt(n){if(n===null||n===undefined||n==="")return "—";const v=Number(n);return Number.isFinite(v)?v.toLocaleString("en-US"):"—"}
-function hasNumber(v){return v!==null&&v!==undefined&&v!==""&&Number.isFinite(Number(v))}
-function safeRate(w,m){return m>0?round(w/m*100):0}
-function note(id,message,ok=false){const el=$(id);if(el)el.innerHTML='<div class="notice '+(ok?'success':'error')+'">'+esc(message)+'</div>'}
-
-function showPage(id){
- if(id==="admin"&&!isAdmin){alert("Admin access required.");return}
- if(id!=="schedule"&&tournamentTimer){clearInterval(tournamentTimer);tournamentTimer=null}
- if(id!=="schedule"&&tournamentLeaderboardTimer){clearInterval(tournamentLeaderboardTimer);tournamentLeaderboardTimer=null}
- document.querySelectorAll(".page").forEach(x=>x.classList.toggle("active",x.id===id));
- document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("active",x.dataset.page===id));
- const actions={players:loadPlayers,schedule:loadTournamentSchedule,leaderboard:loadLeaderboard,profile:loadProfile,stats:loadStats,shop:loadItemShop,submit:loadSubmissions,community:loadCommunity,news:loadNews,admin:loadAdmin};
- if(actions[id])Promise.resolve().then(actions[id]).catch(console.error);
- window.scrollTo(0,0);
+async function epicAdminHeaders(){
+ if(!isAdmin)throw Error("Sign in to your YOUR STATS admin account to connect Epic.");
+ const {data,error}=await db.auth.getSession();
+ if(error)throw error;
+ const token=data?.session?.access_token;
+ if(!token)throw Error("Your YOUR STATS admin session expired. Sign in again.");
+ return {Accept:"application/json",Authorization:"Bearer "+token};
 }
-function tournamentCountdown(start,end){
- const remaining=Math.max(0,Math.floor(((Date.now()<start?start:end)-Date.now())/1000));
- const days=Math.floor(remaining/86400),hours=Math.floor(remaining%86400/3600),
-  minutes=Math.floor(remaining%3600/60),seconds=remaining%60;
- const parts=[];
- if(days)parts.push(days+"d");
- if(hours||days)parts.push(hours+"h");
- if(minutes||hours||days)parts.push(minutes+"m");
- parts.push(seconds+"s");
- return Date.now()<start?"Starts in "+parts.join(" "):"LIVE · ends in "+parts.join(" ");
-}
-function formatTournamentDate(value){
- if(!Number.isFinite(value))return "Time to be announced";
- return new Intl.DateTimeFormat(undefined,{
-  weekday:"short",day:"numeric",month:"short",year:"numeric",
-  hour:"2-digit",minute:"2-digit",timeZoneName:"short"
- }).format(new Date(value));
-}
-let tournamentFilter="upcoming";
-function setTournamentFilter(filter){
- tournamentFilter=filter;
- document.querySelectorAll("[data-tournament-filter]").forEach(button=>button.classList.toggle("active",button.dataset.tournamentFilter===filter));
- applyTournamentFilter();
-}
-function applyTournamentFilter(){
- const cards=[...document.querySelectorAll("#tournamentScheduleList .tournament-card")];
- const counts={all:cards.length,live:0,upcoming:0,completed:0};
- cards.forEach(card=>{
-  const start=card.dataset.start ? Number(card.dataset.start) : NaN;
-  const end=card.dataset.end ? Number(card.dataset.end) : NaN;
-  const now=Date.now();let status="upcoming";
-  if(Number.isFinite(end)&&end>0&&end<=now)status="completed";
-  else if(Number.isFinite(start)&&start<=now&&(!Number.isFinite(end)||end>now))status="live";
-  card.dataset.status=status;counts[status]++;
-  const badge=card.querySelector(".tournament-status");
-  if(badge){badge.className="tournament-status "+status;badge.textContent=status.toUpperCase();}
-  card.hidden=tournamentFilter!=="all"&&status!==tournamentFilter;
- });
- ["all","live","upcoming","completed"].forEach(key=>{const el=$("tournamentCount"+key[0].toUpperCase()+key.slice(1));if(el)el.textContent=counts[key]});
- const visible=cards.some(card=>!card.hidden),empty=$("tournamentFilterEmpty");if(empty)empty.hidden=visible;
-}
-function updateTournamentCountdowns(){
- const now=Date.now();
- document.querySelectorAll(".tournament-countdown").forEach(el=>{
-  const start=Number(el.dataset.start),end=Number(el.dataset.end);
-  if(!Number.isFinite(start)||!Number.isFinite(end))return;
-  if(now<start){el.classList.remove("live");el.textContent=tournamentCountdown(start,end)}
-  else if(now<end){el.classList.add("live");el.textContent=tournamentCountdown(start,end)}
-  else{el.classList.remove("live");el.textContent="Finished"}
- });
- applyTournamentFilter();
-}
-function renderTournamentSchedule(events){
- const now=Date.now(),windows=[];
- if(tournamentTimer){clearInterval(tournamentTimer);tournamentTimer=null}
- (events||[]).forEach(event=>{
-  if(!event||typeof event!=="object")return;
-  const items=Array.isArray(event.windows)&&event.windows.length?event.windows:[event];
-  items.forEach(item=>{
-   if(!item||typeof item!=="object")return;
-   const start=Date.parse(item.beginTime||item.startTime||item.eventStart||event.beginTime||event.startTime),
-    end=Date.parse(item.endTime||item.eventEnd||event.endTime);
-   if(item.isTBD||(!Number.isFinite(start)&&!Number.isFinite(end)))windows.push({event,item,start:NaN,end:NaN});
-   else if(Number.isFinite(start))windows.push({event,item,start,end});
-  });
- });
- const statusOf=w=>Number.isFinite(w.end)&&w.end<=now?"completed":Number.isFinite(w.start)&&w.start<=now&&(!Number.isFinite(w.end)||w.end>now)?"live":"upcoming";
- windows.sort((a,b)=>{const order={live:0,upcoming:1,completed:2},diff=order[statusOf(a)]-order[statusOf(b)];if(diff)return diff;if(statusOf(a)==="completed")return(b.end||0)-(a.end||0);if(!Number.isFinite(a.start))return 1;if(!Number.isFinite(b.start))return-1;return a.start-b.start});
- const list=$("tournamentScheduleList");
- if(!windows.length&&!(events&&events.length)){list.innerHTML='<div class="tournament-empty">No tournament listings were returned for this region.</div>';return}
- if(windows.length){
- list.innerHTML=windows.map(({event,item,start,end})=>{
-  const title=[event.name_line1,event.name_line2].filter(Boolean).join(" · ")||event.eventName||event.name||event.eventType||"Fortnite tournament";
-  const region=event.region||$("cupScheduleRegion").value,platforms=Array.isArray(event.platforms)?event.platforms.join(", "):event.platforms;
-  const leaderboardButton=event.eventId&&item.id?'<button class="secondary tournament-leaderboard-button" type="button" data-event-id="'+esc(event.eventId)+'" data-window-id="'+esc(item.id)+'">VIEW LEADERBOARD</button>':"";
-  const startLabel=Number.isFinite(start)?formatTournamentDate(start):"Time to be announced",endLabel=Number.isFinite(end)?formatTournamentDate(end):"Time to be announced";
-  const roundLabel=item.round?' · Round '+esc(item.round):"",status=statusOf({start,end});
-  const countdown=Number.isFinite(start)&&Number.isFinite(end)?'<span class="tournament-countdown" data-start="'+start+'" data-end="'+end+'"></span>':'<span class="tournament-countdown">TBD · waiting for Epic schedule</span>';
-  return '<article class="tournament-card" data-start="'+(Number.isFinite(start)?start:"")+'" data-end="'+(Number.isFinite(end)?end:"")+'" data-status="'+status+'"><span class="tournament-status '+status+'">'+status.toUpperCase()+'</span><h3>'+esc(title)+'</h3><div class="tournament-meta">'+esc(region)+(platforms?' · '+esc(platforms):"")+roundLabel+'</div><div class="tournament-window"><div class="tournament-meta"><strong>Starts:</strong> '+esc(startLabel)+'</div><div class="tournament-meta"><strong>Ends:</strong> '+esc(endLabel)+'</div>'+countdown+(leaderboardButton?'<div style="margin-top:9px">'+leaderboardButton+'</div>':"")+'</div></article>';
- }).join("");
- list.querySelectorAll(".tournament-leaderboard-button").forEach(button=>button.addEventListener("click",()=>loadTournamentLeaderboard(button.dataset.eventId,button.dataset.windowId)));
- list.insertAdjacentHTML("beforeend",'<div id="tournamentFilterEmpty" class="tournament-empty" hidden>No tournaments in this category right now.</div>');
- updateTournamentCountdowns();tournamentTimer=setInterval(updateTournamentCountdowns,1000);setTournamentFilter(tournamentFilter);return;
- }
- list.innerHTML=(events||[]).map(event=>{
-  const title=[event.name_line1,event.name_line2].filter(Boolean).join(" · ")||event.eventName||event.name||event.eventType||"Fortnite tournament";
-  const schedule=event.schedule?'<div class="tournament-meta">'+esc(event.schedule)+'</div>':"",description=event.description?'<div class="tournament-meta">'+esc(event.description)+'</div>':"",poster=safeUrl(event.poster);
-  return '<article class="tournament-card" data-status="upcoming"><span class="tournament-status upcoming">UPCOMING</span>'+(poster?'<img src="'+esc(poster)+'" alt="" style="width:100%;max-height:150px;object-fit:cover;border-radius:9px;margin-bottom:10px" loading="lazy">':"")+'<h3>'+esc(title)+'</h3>'+schedule+description+'<div class="tournament-window"><a class="small" href="https://www.fortnite.com/competitive/schedule?region='+encodeURIComponent(event.region||"EU")+'" target="_blank" rel="noopener noreferrer">Open official cup schedule ↗</a></div></article>';
- }).join("");setTournamentFilter(tournamentFilter);
-}
-alue?Number(v):null};
- const profile=parseEpicName($("reloadProfileUrl").value);
- if(!profile){note("reloadSourceMessage","Enter a valid Fortnite Tracker or Epic username.");return false}
- $("reloadSourceMessage").textContent="Fetching Reload statistics…";
+async function startEpicLogin(){
+ const button=$("epicLoginButton"),status=$("epicLoginStatus"),details=$("epicLoginDetails");
+ button.disabled=true;button.textContent="CONNECTING…";
  try{
-  const result=await ysCall(RELOAD_FUNCTION,{epicUsername:profile,platform:$("reloadPlatform").value,region:$("reloadRegion").value},"Could not fetch Reload stats.");
-  const reload=findReloadData(result,extractRawStats(result));
-  if(!reload||!Object.keys(reload).length)throw Error("No Reload statistics were returned.");
-  lastReloadStats=reload;
-  renderSpecialStats(reload,findRankedData(result));
-  note("reloadSourceMessage","Reload statistics loaded successfully.",true);
-  return true;
- }catch(e){note("reloadSourceMessage",e.message||"Could not fetch Reload stats.");return false}
-}
-
-async function loadStats(){
- if(!currentUser){$("statsContent").innerHTML='<p class="small">Log in to view your saved Fortnite statistics.</p>';return}
- $("statsContent").innerHTML="Loading your statistics…";
- const {data,error}=await db.from("player_stats").select("*").eq("user_id",currentUser.id).maybeSingle();
- if(error){$("statsContent").textContent=error.message;return}
- if(!data){$("statsContent").innerHTML='<p class="small">No saved statistics yet. Fetch your stats below.</p>';return}
- lastImported=data;
- $("statsContent").innerHTML=statCards(data)+modeTable("Battle Royale",data.br||{})+modeTable("Zero Build",data.zb||{});
- if(data.reload_stats||data.ranked_stats)renderSpecialStats(data.reload_stats,data.ranked_stats);
-}
-async function fetchPlayerStats(){
- if(!currentUser)return note("statsMessage","Log in first.");
- const epic=$("statsEpic").value.trim();
- if(!epic)return note("statsMessage","Enter an Epic username.");
- const platform=$("statsPlatform").value,region=$("statsRegion").value;
- $("fetchStatsButton").disabled=true;$("fetchStatsButton").textContent="FETCHING…";
- $("statsMessage").textContent="Contacting Fortnite stats service…";
- try{
-  const result=await ysCall(FORTNITE_FUNCTION,{epicUsername:epic,platform,region},"Could not fetch Fortnite stats.");
-  const stats=extractStats(result);
-  const ranked=findRankedData(result),reload=findReloadData(result,stats.rawStats);
-  const record={
-   user_id:currentUser.id,epic_username:epic,platform,region,
-   total_matches:stats.totalMatches,total_wins:stats.totalWins,
-   total_kills:stats.totalKills,total_deaths:stats.totalDeaths,
-   kd_ratio:stats.totalKD,play_hours:stats.playHours,
-   br:stats.br,zb:stats.zb,
-   ranked_stats:ranked||null,reload_stats:reload||null,
-   updated_at:new Date().toISOString()
-  };
-  const {error}=await db.from("player_stats").upsert(record,{onConflict:"user_id"});
-  if(error)throw error;
-  lastImported=record;lastReloadStats=reload;
-  $("statsContent").innerHTML=statCards(record)+modeTable("Battle Royale",record.br)+modeTable("Zero Build",record.zb);
-  renderSpecialStats(reload,ranked);
-  note("statsMessage","Statistics fetched and saved successfully.",true);
-  await logActivity("stats_updated",{epic_username:epic});
-  await loadLeaderboard();await loadHome();
- }catch(e){
-  note("statsMessage",e.message||"Could not fetch statistics.");
- }finally{
-  $("fetchStatsButton").disabled=false;$("fetchStatsButton").textContent="FETCH FORTNITE STATS";
+  const response=await fetch("/api/epic-login",{method:"POST",headers:await epicAdminHeaders()});
+  const result=await response.json();
+  if(!response.ok){
+   const messages={epic_client_not_configured:"Epic sign-in needs OAuth client settings in Vercel.",epic_storage_not_configured:"Add the Supabase service-role key in Vercel.",epic_storage_unavailable:"The Epic token table is not ready in Supabase.",site_admin_required:"Only a YOUR STATS admin can connect Epic.",epic_auth_unavailable:"Could not start Epic sign-in. Try again shortly.",epic_device_login_unavailable:"Epic could not create a sign-in code right now."};
+   throw Error(messages[result.error]||"Could not start Epic sign-in.");
+  }
+  $("epicLoginLink").href=result.verificationUri;
+  $("epicLoginCode").textContent=result.userCode;
+  details.hidden=false;
+  status.textContent="Open Epic sign-in, enter the code, approve access, then return here.";
+  button.textContent="WAITING FOR EPIC…";
+  pollEpicLogin(result.interval||5,Date.now()+(result.expiresIn||600)*1000);
+ }catch(error){
+  status.textContent=error.message||"Could not start Epic sign-in.";
+  button.textContent="LOG IN WITH EPIC";
+  button.disabled=false;
  }
 }
-function setLeaderboardMode(mode){
- leaderboardMode=mode;
- $("lbCombined").classList.toggle("selected",mode==="combined");
- $("lbBR").classList.toggle("selected",mode==="br");
- $("lbZB").classList.toggle("selected",mode==="zb");
- loadLeaderboard();
-}
-async function loadLeaderboard(){
- const body=$("leaderboardBody");if(!body)return;
- body.innerHTML='<tr><td colspan="7">Loading leaderboard…</td></tr>';
- try{
-  const {data,error}=await db.from("player_stats").select("*").order("total_wins",{ascending:false}).limit(100);
-  if(error)throw error;
-  if(!data?.length){body.innerHTML='<tr><td colspan="7">No player statistics available yet.</td></tr>';return}
-  const rows=data.map(p=>{
-   let m=num(p.total_matches),w=num(p.total_wins),k=num(p.total_kills),d=num(p.total_deaths);
-   if(leaderboardMode==="br"||leaderboardMode==="zb"){
-    const mode=p[leaderboardMode]||{};
-    m=Object.values(mode).reduce((a,x)=>a+num(x.matches),0);
-    w=Object.values(mode).reduce((a,x)=>a+num(x.wins),0);
-    k=Object.values(mode).reduce((a,x)=>a+num(x.kills),0);
-    d=Object.values(mode).reduce((a,x)=>a+num(x.deaths),0);
+function pollEpicLogin(interval,expiresAt){
+ if(epicLoginPollTimer)clearTimeout(epicLoginPollTimer);
+ if(Date.now()>=expiresAt){
+  $("epicLoginStatus").textContent="Epic sign-in code expired. Start again to get a new code.";
+  $("epicLoginButton").textContent="LOG IN WITH EPIC";$("epicLoginButton").disabled=false;
+  return;
+ }
+ epicLoginPollTimer=setTimeout(async()=>{
+  try{
+   const response=await fetch("/api/epic-login-poll",{method:"POST",headers:await epicAdminHeaders()});
+   const result=await response.json();
+   if(response.status===202){pollEpicLogin(result.interval||interval,expiresAt);return}
+   if(!response.ok){
+    const messages={epic_device_code_expired:"Epic sign-in code expired. Start again.",epic_storage_unavailable:"Could not save the Epic connection. Check Supabase setup.",site_admin_required:"Only a YOUR STATS admin can connect Epic."};
+    throw Error(messages[result.error]||"Epic sign-in was not completed.");
    }
-   return {...p,m,w,k,d,kd:d>0?round(k/d):"—",wr:safeRate(w,m)};
-  }).sort((a,b)=>b.w-a.w||b.k-a.k);
-  body.innerHTML=rows.map((p,i)=>`<tr><td>${i+1}</td><td>${esc(p.epic_username)}</td><td>${fmt(p.m)}</td><td>${fmt(p.w)}</td><td>${fmt(p.k)}</td><td>${p.kd==="—"?"—":p.kd}</td><td>${p.wr}%</td></tr>`).join("");
- }catch(e){body.innerHTML=`<tr><td colspan="7">${esc(e.message||"Could not load leaderboard.")}</td></tr>`}
+   $("epicLoginDetails").hidden=true;
+   $("epicLoginButton").disabled=false;
+   await updateEpicLoginStatus();
+   $("epicLoginStatus").textContent="Epic account connected. Loading tournament data…";
+   await loadTournamentSchedule();
+  }catch(error){
+   $("epicLoginStatus").textContent=error.message||"Could not complete Epic sign-in.";
+   $("epicLoginButton").textContent="LOG IN WITH EPIC";$("epicLoginButton").disabled=false;
+  }
+ },Math.max(5,interval)*1000);
 }
-async function loadPlayers(){
- const target=$("allPlayers");if(!target)return;
- target.textContent="Loading players…";
- try{
-  const {data,error}=await db.from("player_profiles").select("user_id,epic_username,platform,region,bio,updated_at").order("updated_at",{ascending:false}).limit(100);
-  if(error)throw error;
-  if(!data?.length){target.textContent="No player profiles have been created yet.";return}
-  target.innerHTML=data.map(p=>`<div class="feed-item"><strong>${esc(p.epic_username)}</strong><span class="pill">${esc(p.region||"EU")} · ${esc(p.platform||"PC")}</span><p class="small">${esc(p.bio||"No biography.")}</p></div>`).join("");
- }catch(e){target.textContent=e.message||"Could not load players."}
+async function logoutEpic(){
+ if(epicLoginPollTimer){clearTimeout(epicLoginPollTimer);epicLoginPollTimer=null}
+ const response=await fetch("/api/epic-login",{method:"DELETE",headers:await epicAdminHeaders()});
+ if(!response.ok){$("epicLoginStatus").textContent="Could not disconnect the Epic account.";return}
+ $("epicLoginButton").disabled=false;
+ $("tournamentLeaderboardPanel").hidden=true;
+ await updateEpicLoginStatus();
+ await loadTournamentSchedule();
 }
-async function searchPlayers(){
- const q=$("searchName").value.trim();if(!q)return;
- const target=$("searchResults");target.textContent="Searching…";
- try{
-  const {data,error}=await db.from("player_profiles").select("user_id,epic_username,platform,region,bio").ilike("epic_username","%"+q+"%").limit(20);
-  if(error)throw error;
-  target.innerHTML=data?.length?data.map(p=>`<div class="feed-item"><strong>${esc(p.epic_username)}</strong><span class="pill">${esc(p.region)} · ${esc(p.platform)}</span><p class="small">${esc(p.bio||"")}</p></div>`).join(""):"No matching players found.";
- }catch(e){target.textContent=e.message||"Search failed."}
-}
-
-/* Tournament PR submissions */
-$("submissionForm").onsubmit=async e=>{
- e.preventDefault();
- if(!currentUser)return note("prMessage","Log in before submitting a result.");
- const record={
-  user_id:currentUser.id,epic_username:$("prEpic").value.trim(),
-  event_name:$("prEvent").value.trim(),region:$("prRegion").value,
-  placement:num($("prPlacement").value),pr_value:num($("prValue").value),
-  evidence_url:$("prEvidence").value.trim(),status:"pending"
+async function loadTournamentLeaderboard(eventId,windowId,title){
+ const panel=$("tournamentLeaderboardPanel"),status=$("tournamentLeaderboardStatus"),
+  list=$("tournamentLeaderboardList"),button=$("tournamentLeaderboardRefresh"),
+  requestId=++tournamentLeaderboardRequestId;
+ if(!panel||!status||!list)return;
+ panel.hidden=false;
+ $("tournamentLeaderboardTitle").textContent=title?title+" · live leaderboard":"Live leaderboard";
+ status.textContent="Loading live leaderboard…";
+ if(button){button.disabled=true;button.textContent="LOADING…"}
+ if(tournamentLeaderboardTimer){clearInterval(tournamentLeaderboardTimer);tournamentLeaderboardTimer=null}
+ const load=async()=>{
+  try{
+   const response=await fetch("/api/fortnite-leaderboard?eventId="+encodeURIComponent(eventId)+"&windowId="+encodeURIComponent(windowId)+"&page=0",{headers:{Accept:"application/json"}});
+   let result;
+   try{result=await response.json()}catch(error){throw Error("Epic returned an invalid leaderboard response.")}
+   if(requestId!==tournamentLeaderboardRequestId)return;
+   if(!response.ok){
+    const messages={
+     epic_account_not_connected:"The site admin needs to connect Epic before live leaderboards are available.",
+     epic_rate_limited:"Epic is temporarily limiting leaderboard requests.",
+     leaderboard_request_failed:"Epic could not return this leaderboard.",
+     leaderboard_unreachable:"Could not connect to Epic's leaderboard service."
+    };
+    throw Error(messages[result?.error]||"Could not load the live leaderboard.");
+   }
+   if(!Array.isArray(result.entries))throw Error("Epic returned an invalid leaderboard.");
+   if(!result.entries.length){list.innerHTML='<div class="notice">No leaderboard entries are available yet.</div>';status.textContent="Waiting for scores · "+new Date(result.fetchedAt||Date.now()).toLocaleTimeString();return}
+   list.innerHTML=`<table class="leaderboard-table"><thead><tr><th>Rank</th><th>Player/team</th><th>Points</th><th>Kills</th><th>Matches</th><th>Wins</th></tr></thead><tbody>${result.entries.slice(0,100).map(entry=>`<tr><td>${esc(entry.rank)}</td><td>${esc(entry.teamName||entry.teamAccountIds?.join(" · ")||"Unknown")}</td><td>${esc(entry.points==null?"—":entry.points)}</td><td>${esc(entry.kills==null?"—":entry.kills)}</td><td>${esc(entry.matches==null?"—":entry.matches)}</td><td>${esc(entry.wins==null?"—":entry.wins)}</td></tr>`).join("")}</tbody></table>`;
+   status.textContent="Updated "+new Date(result.updatedTime||result.fetchedAt||Date.now()).toLocaleTimeString()+" · Live Epic data";
+  }catch(error){
+   if(requestId!==tournamentLeaderboardRequestId)return;
+   status.textContent=error.message||"Could not load the live leaderboard.";
+   list.innerHTML='<div class="notice error">'+esc(error.message||"Could not load the live leaderboard.")+"</div>";
+  }finally{
+   if(requestId===tournamentLeaderboardRequestId&&button){button.disabled=false;button.textContent="↻ REFRESH"}
+  }
  };
- try{
-  const {error}=await db.from("tournament_submissions").insert(record);
-  if(error)throw error;
-  note("prMessage","Your result has been submitted for review.",true);
-  $("submissionForm").reset();await loadSubmissions();
- }catch(err){note("prMessage",err.message||"Submission failed.")}
-};
-async function loadSubmissions(){
- const target=$("mySubmissions");if(!target)return;
- if(!currentUser){target.textContent="Log in to see your submissions.";return}
- try{
-  const {data,error}=await db.from("tournament_submissions").select("*").eq("user_id",currentUser.id).order("created_at",{ascending:false}).limit(30);
-  if(error)throw error;
-  target.innerHTML=data?.length?data.map(x=>`<div class="feed-item"><strong>${esc(x.event_name)}</strong><span class="pill">${esc(x.status)}</span><p class="small">${esc(x.epic_username)} · ${esc(x.region)} · Place ${fmt(x.placement)} · PR ${fmt(x.pr_value)}</p>${x.admin_note?`<p class="small">${esc(x.admin_note)}</p>`:""}</div>`).join(""):"No submissions yet.";
- }catch(e){target.textContent=e.message||"Could not load submissions."}
+ await load();
+ tournamentLeaderboardTimer=setInterval(load,30000);
+ if(button)button.onclick=load;
+ panel.scrollIntoView({behavior:"smooth",block:"nearest"});
 }
-
-/* Community posts */
-$("postForm").onsubmit=async e=>{
- e.preventDefault();if(!currentUser)return note("postMessage","Log in to publish a post.");
- const record={user_id:currentUser.id,category:$("postType").value,title:$("postTitle").value.trim(),body:$("postBody").value.trim()};
+async function loadTournamentSchedule(){
+ const region=$("cupScheduleRegion")?.value||"EU",status=$("tournamentScheduleStatus"),
+  list=$("tournamentScheduleList"),button=$("tournamentScheduleRefreshButton"),
+  requestId=++tournamentRequestId;
+ if(!status||!list)return;
+ updateEpicLoginStatus();
+ status.textContent="Loading the "+region+" tournament schedule…";
+ if(button){button.disabled=true;button.textContent="LOADING…"}
  try{
-  const {error}=await db.from("community_posts").insert(record);if(error)throw error;
-  note("postMessage","Your post is live.",true);$("postForm").reset();await loadCommunity();
- }catch(err){note("postMessage",err.message||"Could not publish post.")}
-};
-async function loadCommunity(){
- const target=$("communityFeed");if(!target)return;
- target.textContent="Loading community…";
- try{
-  const {data,error}=await db.from("community_posts").select("id,user_id,category,title,body,created_at").order("created_at",{ascending:false}).limit(50);
-  if(error)throw error;
-  target.innerHTML=data?.length?data.map(p=>`<article class="feed-item"><span class="pill">${esc(p.category)}</span><h3>${esc(p.title)}</h3><p>${esc(p.body)}</p><p class="small">${new Date(p.created_at).toLocaleString()}</p>${currentUser?.id===p.user_id?`<button class="danger" onclick="deletePost('${esc(p.id)}')">DELETE</button>`:""}</article>`).join(""):"No community posts yet. Start a discussion!";
- }catch(e){target.textContent=e.message||"Could not load community."}
-}
-async function deletePost(id){
- if(!currentUser||!confirm("Delete this post?"))return;
- try{const {error}=await db.from("community_posts").delete().eq("id",id).eq("user_id",currentUser.id);if(error)throw error;await loadCommunity()}
- catch(e){alert(e.message||"Could not delete post.")}
-}
-async function loadNews(){
- const target=$("newsFeed");if(!target)return;
- target.textContent="Loading Fortnite news…";
- try{
-  const response=await fetch("https://www.fortnite.com/news",{headers:{Accept:"text/html"}});
-  if(!response.ok)throw Error("Fortnite news could not be reached.");
-  target.innerHTML='<p class="small">Visit the official Fortnite News page for the latest updates.</p><a href="https://www.fortnite.com/news" target="_blank" rel="noopener">OPEN FORTNITE NEWS ↗</a>';
- }catch(e){
-  target.innerHTML='<p class="small">Open the official Fortnite News page for updates.</p><a href="https://www.fortnite.com/news" target="_blank" rel="noopener">FORTNITE NEWS ↗</a>';
+  const response=await fetch("/api/fortnite-events?region="+encodeURIComponent(region),{headers:{Accept:"application/json"}});
+  let result;
+  try{result=await response.json()}catch(error){throw Error("The tournament service returned an invalid response.")}
+  if(requestId!==tournamentRequestId)return;
+  if(!response.ok){
+   const messages={
+    provider_rate_limited:"Epic's tournament service is temporarily busy. Try again later.",
+    provider_request_failed:"Epic's tournament service could not be reached.",
+    provider_invalid_response:"Epic returned tournament data in an unexpected format.",
+    provider_unreachable:"Could not connect to Epic's tournament service."
+   };
+   throw Error(messages[result?.error]||"Could not load the tournament schedule. Try again later.");
+  }
+  if(!Array.isArray(result.events))throw Error("The tournament service returned an invalid event list.");
+  renderTournamentSchedule(result.events);
+  status.textContent="Updated "+new Date(result.fetchedAt||Date.now()).toLocaleTimeString()+" · Source: "+(result.source||"Epic Games tournament content");
+ }catch(error){
+  if(requestId!==tournamentRequestId)return;
+  if(tournamentTimer){clearInterval(tournamentTimer);tournamentTimer=null}
+  const message=error.message||"Could not load the tournament schedule.";
+  status.textContent=message;
+  const notice=document.createElement("div");notice.className="notice error";notice.textContent=message;
+  list.replaceChildren(notice);
+ }finally{
+  if(requestId===tournamentRequestId&&button){button.disabled=false;button.textContent="↻ REFRESH SCHEDULE"}
  }
 }
-v===""?null:Number(v)};
+
+async function logActivity(action,details={}){
+ if(!currentUser)return;
+ try{const {error}=await db.rpc("log_site_activity",{p_action:action,p_details:details});if(error)console.warn(error.message)}
+ catch(e){console.warn(e)}
+}
+async function checkAdmin(){
+ if(!currentUser){isAdmin=false;return}
+ try{const {data,error}=await db.rpc("is_site_admin");isAdmin=!error&&data===true}
+ catch(e){isAdmin=false}
+}
+async function refresh(){
+ try{
+  const {data,error}=await db.auth.getSession();if(error)throw error;
+  currentUser=data.session?.user||null;await checkAdmin();
+  $("userLabel").textContent=currentUser?(currentUser.email||"Signed in"):"Guest";
+  $("accountState").textContent=currentUser?"Member":"Guest";
+  $("accountStatus").textContent=currentUser?(currentUser.email||"Signed in")+(isAdmin?" · ADMIN VERIFIED":" · Member"):"Not logged in";
+  $("adminNav").classList.toggle("hidden",!isAdmin);$("logoutButton").classList.toggle("hidden",!currentUser);
+  await loadHome();
+ }catch(e){console.error(e);note("accountMessage",e.message||"Could not refresh account status.")}
+}
+db.auth.onAuthStateChange((event,session)=>{
+ currentUser=session?.user||null;
+ setTimeout(async()=>{await refresh();if(event==="SIGNED_IN")await logActivity("login",{method:"authentication"})},0);
+});
+async function oauthLogin(provider){
+ try{const {error}=await db.auth.signInWithOAuth({provider,options:{redirectTo:location.origin}});if(error)note("accountMessage",error.message)}
+ catch(e){note("accountMessage",e.message||"Sign-in could not be started.")}
+}
+$("registerForm").onsubmit=async e=>{
+ e.preventDefault();
+ try{
+  const {data,error}=await db.auth.signUp({email:$("registerEmail").value.trim(),password:$("registerPassword").value});
+  if(error)return note("accountMessage",error.message);
+  note("accountMessage",data.session?"Account created.":"Check your email to confirm your account.",true);
+  if(data.user)await logActivity("registration",{method:"email"});await refresh();
+ }catch(err){note("accountMessage",err.message||"Registration failed.")}
+};
+$("loginForm").onsubmit=async e=>{
+ e.preventDefault();
+ try{
+  const {error}=await db.auth.signInWithPassword({email:$("loginEmail").value.trim(),password:$("loginPassword").value});
+  if(error)return note("accountMessage",error.message);
+  note("accountMessage","Successfully logged in.",true);await refresh();
+ }catch(err){note("accountMessage",err.message||"Login failed.")}
+};
+async function logout(){
+ try{
+  await logActivity("logout",{method:"user_action"});
+  const {error}=await db.auth.signOut();if(error)return alert(error.message);
+  currentUser=null;isAdmin=false;await refresh();showPage("home");
+ }catch(e){alert(e.message||"Could not log out.")}
+}
+async function resetPassword(){
+ const email=$("resetEmail").value.trim();if(!email)return note("accountMessage","Enter your email first.");
+ try{const {error}=await db.auth.resetPasswordForEmail(email,{redirectTo:location.origin});note("accountMessage",error?.message||"Password reset email requested.",!error)}
+ catch(e){note("accountMessage",e.message||"Password reset failed.")}
+}
+async function loadHome(){
+ const [{data:profiles,error:profileErr},{data:results,error:resultErr}]=await Promise.all([
+  db.from("player_profiles").select("user_id"),db.from("approved_results").select("id")
+ ]);
+ $("totalPlayers").textContent=profileErr?"—":profiles?.length??"—";
+ $("totalResults").textContent=resultErr?"—":results?.length??0;
+ const {data,error}=await db.from("player_stats").select("epic_username,total_matches,total_wins,total_kills").order("total_wins",{ascending:false}).limit(5);
+ $("homePlayers").innerHTML=error?"Could not load players: "+esc(error.message):data?.length?
+ data.map((p,i)=>`<div class="feed-item"><strong>#${i+1} ${esc(p.epic_username)}</strong><p class="small">${fmt(p.total_matches)} matches · ${fmt(p.total_wins)} wins · ${fmt(p.total_kills)} eliminations</p></div>`).join(""):"No player stats uploaded yet.";
+}
+$("profileForm").onsubmit=async e=>{
+ e.preventDefault();if(!currentUser)return note("profileMessage","Log in first.");
+ const epic=$("profileEpic").value.trim();if(!epic)return note("profileMessage","Enter an Epic username.");
+ try{
+  const record={user_id:currentUser.id,epic_username:epic,platform:$("profilePlatform").value,region:$("profileRegion").value,bio:$("profileBio").value.trim(),updated_at:new Date().toISOString()};
+  const {error}=await db.from("player_profiles").upsert(record,{onConflict:"user_id"});if(error)return note("profileMessage",error.message);
+  await logActivity("profile_updated",{epic_username:epic});note("profileMessage","Your player profile has been saved.",true);
+  await loadProfile();await loadHome();
+ }catch(err){note("profileMessage",err.message||"Profile save failed.")}
+};
+async function loadProfile(){
+ if(!currentUser){$("ownProfilePreview").textContent="Log in to create your profile.";return}
+ const {data,error}=await db.from("player_profiles").select("*").eq("user_id",currentUser.id).maybeSingle();
+ if(error){$("ownProfilePreview").textContent=error.message;return}
+ if(!data){$("ownProfilePreview").textContent="You haven't created a profile yet.";return}
+ $("profileEpic").value=data.epic_username||"";$("profilePlatform").value=data.platform||"PC";
+ $("profileRegion").value=data.region||"EU";$("profileBio").value=data.bio||"";
+ $("ownProfilePreview").innerHTML=`<h2>${esc(data.epic_username)}</h2><span class="pill">${esc(data.region)} · ${esc(data.platform)}</span><p>${esc(data.bio||"No biography added.")}</p>`;
+}
+
+/* Fortnite Tracker URL recognition */
+function parseEpicName(input){
+ const value=String(input||"").trim();if(!value)return "";
+ if(/^https?:\/\//i.test(value)){
+  try{
+   const u=new URL(value);
+   const host=u.hostname.toLowerCase();
+   const validHost=host==="fortnitetracker.com"||host.endsWith(".fortnitetracker.com")||host==="tracker.gg"||host.endsWith(".tracker.gg");
+   if(!validHost)return "";
+   const p=u.pathname.split("/").filter(Boolean);
+   const i=p.findIndex(x=>x.toLowerCase()==="profile");
+   if(i<0||p[i+1]?.toLowerCase()!=="epic"||!p[i+2])return "";
+   return decodeURIComponent(p[i+2]).trim();
+  }catch(e){return ""}
+ }
+ if(value.includes("/")||value.includes("?")||value.includes("#"))return "";
+ return value;
+}
+
+const PLAYLISTS={
+ br:{solo:"defaultsolo",duo:"defaultduo",trio:"trios",squad:"defaultsquad"},
+ zb:{solo:"nobuildbr_solo",duo:"nobuildbr_duo",trio:"nobuildbr_trio",squad:"nobuildbr_squad"}
+};
+function playlistStat(raw,metric,playlist){
+ const prefix=("br_"+metric+"_").toLowerCase(),marker=("_m0_playlist_"+playlist).toLowerCase();
+ let total=0,matchedKeys=0;
+ for(const [key,value] of Object.entries(raw)){const k=String(key).toLowerCase();if(k.startsWith(prefix)&&k.includes(marker)){total+=num(value);matchedKeys++}}
+ return {value:total,matchedKeys};
+}
+function extractMode(raw,playlist){
+ const m=playlistStat(raw,"matchesplayed",playlist),w=playlistStat(raw,"placetop1",playlist),
+ k=playlistStat(raw,"kills",playlist),d=playlistStat(raw,"deaths",playlist),t=playlistStat(raw,"minutesplayed",playlist);
+ return {matches:m.value,wins:w.value,kills:k.value,deaths:d.value,minutes:t.value,kd:d.value>0?round(k.value/d.value):null,winRate:safeRate(w.value,m.value),keysFound:m.matchedKeys};
+}
+function extractRawStats(response){
+ return response?.stats?.stats||response?.data?.stats?.stats||response?.stats||{};
+}
+function extractStats(response){
+ const raw=extractRawStats(response);
+ if(!raw||typeof raw!=="object"||Array.isArray(raw))throw Error("The API response did not contain a valid stats object.");
+ const modes=["solo","duo","trio","squad"],br={},zb={};
+ modes.forEach(m=>{br[m]=extractMode(raw,PLAYLISTS.br[m]);zb[m]=extractMode(raw,PLAYLISTS.zb[m])});
+ const all=[...modes.map(m=>br[m]),...modes.map(m=>zb[m])];
+ const totalMatches=all.reduce((a,x)=>a+x.matches,0),totalWins=all.reduce((a,x)=>a+x.wins,0),
+ totalKills=all.reduce((a,x)=>a+x.kills,0),totalDeaths=all.reduce((a,x)=>a+x.deaths,0),
+ totalMinutes=all.reduce((a,x)=>a+x.minutes,0),matchedPlaylists=all.filter(x=>x.keysFound>0).length;
+ if(!matchedPlaylists)throw Error("No supported lifetime Build or Zero Build playlist statistics were found. Nothing was saved.");
+ if(!totalMatches&&!totalWins&&!totalKills)throw Error("The API returned no lifetime match data. Nothing was saved.");
+ return {br,zb,totalMatches,totalWins,totalKills,totalDeaths,totalKD:totalDeaths>0?round(totalKills/totalDeaths):null,playHours:round(totalMinutes/60),matchedPlaylists,rawStats:raw};
+}
+function statCards(d){
+ const wr=safeRate(num(d.totalWins),num(d.totalMatches))+"%",kd=hasNumber(d.kdRatio)?round(d.kdRatio):"N/A",pt=hasNumber(d.playHours)?fmt(d.playHours)+"h":"N/A";
+ return `<div class="stat-grid">${[["Matches",d.totalMatches],["Wins",d.totalWins],["Kills",d.totalKills],["K/D",kd],["Win rate",wr],["Playtime",pt]].map(([k,v])=>`<div class="stat-box"><span class="small">${k}</span><strong>${typeof v==="number"?fmt(v):esc(v)}</strong></div>`).join("")}</div>`;
+}
+function modeTable(title,obj){
+ return `<h3>${title}</h3><div class="table-wrap"><table><thead><tr><th>Mode</th><th>Matches</th><th>Wins</th><th>Kills</th><th>K/D</th><th>Win rate</th></tr></thead><tbody>
+ ${["solo","duo","trio","squad"].map(m=>{const x=obj[m]||{matches:0,wins:0,kills:0,kd:null};const kd=(num(x.matches)>0||num(x.kills)>0)&&hasNumber(x.kd)?round(x.kd):"N/A";return `<tr><td>${m.toUpperCase()}</td><td>${fmt(x.matches)}</td><td>${fmt(x.wins)}</td><td>${fmt(x.kills)}</td><td>${kd}</td><td>${safeRate(num(x.wins),num(x.matches))}%</td></tr>`}).join("")}
+ </tbody></table></div>`;
+}
+
+/* Generic API data helper */
+function flattenData(value,prefix="",out=[],depth=0){
+ if(depth>5||out.length>80)return out;
+ if(value===null||value===undefined)return out;
+ if(typeof value!=="object"){out.push([prefix||"Value",String(value)]);return out}
+ if(Array.isArray(value)){
+  value.forEach((v,i)=>flattenData(v,prefix?prefix+" · "+(i+1):"Item "+(i+1),out,depth+1));return out;
+ }
+ Object.entries(value).forEach(([k,v])=>{
+  const label=prefix?prefix+" · "+k:k;
+  if(v!==null&&typeof v==="object")flattenData(v,label,out,depth+1);
+  else out.push([label,String(v)]);
+ });
+ return out;
+}
+function genericDataPanel(data,emptyText){
+ if(!data||typeof data!=="object"||!Object.keys(data).length)return `<p class="small">${esc(emptyText)}</p>`;
+ const rows=flattenData(data);
+ if(!rows.length)return `<p class="small">${esc(emptyText)}</p>`;
+ return `<div class="table-wrap"><table><thead><tr><th>Statistic</th><th>Value</th></tr></thead><tbody>${rows.map(([k,v])=>`<tr><td>${esc(k)}</td><td>${esc(v)}</td></tr>`).join("")}</tbody></table></div>`;
+}
+
+/* Locate Reload and Ranked data across common response layouts */
+function findReloadData(response,raw){
+ const candidates=[
+  response?.reloadStats,response?.reload,response?.data?.reloadStats,
+  response?.data?.reload,response?.stats?.reloadStats,response?.stats?.reload
+ ];
+ for(const c of candidates)if(c&&typeof c==="object"&&Object.keys(c).length)return c;
+ const found={};
+ for(const [k,v] of Object.entries(raw||{}))if(/reload/i.test(k))found[k]=v;
+ return found;
+}
+function findRankedData(response){
+ const candidates=[
+  response?.ranked,response?.rankedStats,response?.data?.ranked,
+  response?.data?.rankedStats,response?.stats?.ranked
+ ];
+ for(const c of candidates)if(c&&typeof c==="object"&&Object.keys(c).length)return c;
+ return null;
+}
+
+/* Ranked mode parsing and division cards */
+function normalizedKey(value){return String(value||"").toLowerCase().replace(/[^a-z0-9]/g,"")}
+function findValue(obj,keys){
+ if(!obj||typeof obj!=="object")return null;
+ const wanted=keys.map(normalizedKey);
+ for(const [key,value] of Object.entries(obj)){
+  if(wanted.includes(normalizedKey(key))&&value!==null&&value!==undefined&&typeof value!=="object")return value;
+ }
+ return null;
+}
+const YS_RK=/(rank|division|tier|league|rating|ranked|unreal)/i;
+function findEntry(obj,keys){
+ if(!obj||typeof obj!=="object")return null;
+ const wanted=(keys||[]).map(normalizedKey);
+ for(const [key,value] of Object.entries(obj)){
+  if(wanted.length&&!wanted.includes(normalizedKey(key)))continue;
+  if(value!==null&&value!==undefined&&typeof value!=="object"){
+   return {key,value};
+  }
+ }
+ return null;
+}
+async function ysCall(url,body,label){
+ const {data:sd,error:sessionError}=await db.auth.getSession();
+ if(sessionError)throw sessionError;
+ const token=sd.session?.access_token;
+ if(!token)throw Error("Your login session has expired. Please log in again.");
+ const response=await fetch(url,{
+  method:"POST",
+  headers:{"Content-Type":"application/json","apikey":SUPABASE_KEY,"Authorization":"Bearer "+token},
+  body:JSON.stringify(body)
+ });
+ let result;
+ try{result=await response.json()}catch(e){throw Error("The stats service returned an invalid response.");}
+ if(!response.ok||result.success===false)throw Error(result.error||label||"Request failed. HTTP "+response.status);
+ return result;
+}
+function rankedModeFromPath(path){
+ const p=normalizedKey(path);
+ if(p.includes("reload"))return "reload";
+ if(p.includes("zerobuild")||p.includes("nobuild")||p.includes("zero"))return "zb";
+ if(p.includes("battleroyale")||p.includes("rankedbr")||p.includes("br"))return "br";
+ return "";
+}
+function rankedDivisionName(value){
+ if(value===null||value===undefined||value==="")return null;
+ const n=Number(value);
+ const divisions=[
+  "Bronze I","Bronze II","Bronze III",
+  "Silver I","Silver II","Silver III",
+  "Gold I","Gold II","Gold III",
+  "Platinum I","Platinum II","Platinum III",
+  "Diamond I","Diamond II","Diamond III",
+  "Elite","Champion","Unreal"
+ ];
+ if(Number.isInteger(n)&&n>=0&&n<divisions.length)return divisions[n];
+ return String(value);
+}
+function collectRankedObjects(v,path="",out=[],d=0){
+ if(d>8||!v||typeof v!=="object")return out;
+ if(Array.isArray(v)){v.forEach(x=>collectRankedObjects(x,path,out,d+1));return out}
+ if(findEntry(v,["rankName","currentRankName","currentDivisionName","divisionName","rankedTier","league","tier","rank","division","divisionIndex","currentDivision","rankPoints","rankProgress","promotionProgress","progressPercent","unrealRank","hasPlayed"])){
+  const ex=["rankingType","gameMode","mode","playlist","type","track","trackName","ruleset","name","displayName","title","label"].map(k=>{const e=findEntry(v,[k]);return e&&typeof e.value==="string"?e.value:""}).join(" ");
+  const mode=rankedModeFromPath(ex)||rankedModeFromPath(path)||"other";
+  if(!(mode==="other"&&v.hasPlayed===false)){
+   const gm=findEntry(v,["gameMode","name","displayName","title"]);
+   out.push({mode,obj:v,path,label:gm&&typeof gm.value==="string"?gm.value:ex.trim()});
+  }
+ }
+ for(const [k,x] of Object.entries(v))if(x&&typeof x==="object")collectRankedObjects(x,path+" "+k,out,d+1);
+ return out;
+}
+function rankedCard(title,it){
+ const o=it.obj,pct=(v,f)=>{let n=Number(String(v).replace("%",""));if(!Number.isFinite(n))return null;if(f&&n<=1)n*=100;return Math.max(0,Math.min(100,Math.round(n)))};
+ const nm=findEntry(o,["rankName","currentRankName","currentDivisionName","divisionName","rankedTier","league","tier","currentRank"]),
+ ix=findEntry(o,["currentDivision","divisionIndex"]),gn=findEntry(o,["division","rank"]),r=nm||ix||gn,
+ division=r?rankedDivisionName(r.value,r.key):"Rank information unavailable",
+ pts=findEntry(o,["rankPoints","points","currentPoints","score","rating","rankedRating"]),
+ pk=findEntry(o,["highestRank","highestDivision","peakDivision","peakRank"]),
+ ur=findEntry(o,["unrealRank"]),
+ pe=findEntry(o,["progressPercent","percentage","percent"]),pf=findEntry(o,["rankProgress","promotionProgress","progress","currentProgress"]),
+ progress=pe?pct(pe.value,false):pf?pct(pf.value,true):null,
+ img=safeUrl(findValue(o,["imageUrl","iconUrl","largeIcon","smallIcon","image","icon","rankImage"]));
+ return `<div class="rank-card"><h3>${esc(title)}</h3>
+ ${img?`<img class="rank-icon" src="${esc(img)}" alt="${esc(division)}" loading="lazy" decoding="async">`:""}
+ <div class="rank-name">${esc(division)}</div>
+ ${pk?`<div class="small">Peak: <strong>${esc(rankedDivisionName(pk.value,pk.key))}</strong></div>`:""}
+ ${ur?`<div class="small">Unreal rank: <strong>#${esc(fmt(ur.value))}</strong></div>`:""}
+ ${pts?`<div class="small">Rank points: <strong>${esc(fmt(pts.value))}</strong></div>`:""}
+ ${progress!==null?`<div class="rank-progress"><span style="width:${progress}%"></span></div><div class="rank-muted">${progress}% progress to next division</div>`:""}
+ <div class="rank-muted" style="margin-top:9px">Ranked mode</div></div>`;
+}
+function renderRanked(ranked,rankedError){
+ if(!ranked||typeof ranked!=="object"||!Object.keys(ranked).length){
+  return `<p class="small">${esc(rankedError||"No Ranked statistics were returned by the stats service.")}</p>`;
+ }
+ const objects=collectRankedObjects(ranked);
+ const modes={br:null,zb:null,reload:null,other:null};
+ objects.forEach(item=>{if(!modes[item.mode])modes[item.mode]=item});
+ const titles={br:"Ranked Battle Royale",zb:"Ranked Zero Build",reload:"Ranked Reload",other:"Ranked"};
+ const cards=Object.keys(modes).filter(k=>modes[k]).map(k=>rankedCard(titles[k],modes[k]));
+ if(cards.length){
+  return `<div class="rank-grid">${cards.join("")}</div><details style="margin-top:15px"><summary class="small">View full Ranked API data</summary>${genericDataPanel(ranked,"No Ranked data.")}</details>`;
+ }
+ return `<p class="notice">Ranked data was received, but the service did not provide a recognised division format. The full response is shown below.</p>${genericDataPanel(ranked,"No Ranked data.")}`;
+}
+function renderReload(reload){
+ if(!reload||typeof reload!=="object"||!Object.keys(reload).length)return `<p class="small">No Reload statistics loaded yet. Paste a profile URL above and select Fetch Reload Stats.</p>`;
+ if(Array.isArray(reload.entries)&&reload.entries.length){
+  const cards=reload.entries.map((o,i)=>{
+   const matches=findValue(o,["matches","matchesPlayed","games","gamesPlayed"]);
+   const wins=findValue(o,["wins","victories","top1"]);
+   const kills=findValue(o,["kills","eliminations"]);
+   const deaths=findValue(o,["deaths"]);
+   const kd=findValue(o,["kd","kdr","killDeathRatio"]);
+   return `<div class="rank-card"><h3>Reload statistics${reload.entries.length>1?" · "+(i+1):""}</h3><div class="stat-grid">
+    <div class="stat-box"><span class="small">Matches</span><strong>${matches===null?"—":fmt(matches)}</strong></div>
+    <div class="stat-box"><span class="small">Wins</span><strong>${wins===null?"—":fmt(wins)}</strong></div>
+    <div class="stat-box"><span class="small">Kills</span><strong>${kills===null?"—":fmt(kills)}</strong></div>
+   </div>${deaths!==null?`<p class="small">Deaths: ${fmt(deaths)}</p>`:""}${kd!==null?`<p class="small">K/D: ${esc(kd)}</p>`:""}</div>`;
+  }).join("");
+  return `<div class="rank-grid">${cards}</div><details style="margin-top:15px"><summary class="small">View full Reload page data</summary>${genericDataPanel(reload,"No Reload data.")}</details>`;
+ }
+ const candidates=[];
+ function walk(value,path="",depth=0){
+  if(depth>6||!value||typeof value!=="object")return;
+  if(Array.isArray(value)){value.forEach((v,i)=>walk(v,path+" "+i,depth+1));return}
+  const label=normalizedKey(path+" "+Object.keys(value).join(" "));
+  const looksLikeStats=Object.keys(value).some(k=>/matches|wins|kills|deaths|kd|winrate|score|games/i.test(k));
+  if(looksLikeStats)candidates.push({value,path});
+  Object.entries(value).forEach(([k,v])=>{if(v&&typeof v==="object")walk(v,path+" "+k,depth+1)});
+ }
+ walk(reload);
+ const used=new Set(),cards=[];
+ candidates.forEach(c=>{
+  const path=normalizedKey(c.path);
+  const type=path.includes("zerobuild")||path.includes("nobuild")?"Zero Build":path.includes("build")?"Build":"";
+  if(!type||used.has(type))return;
+  used.add(type);
+  const o=c.value;
+  const matches=findValue(o,["matches","matchesPlayed","games","matchesPlayedTotal"]);
+  const wins=findValue(o,["wins","victories","top1"]);
+  const kills=findValue(o,["kills","eliminations"]);
+  const deaths=findValue(o,["deaths"]);
+  const kd=findValue(o,["kd","kdr","killDeathRatio"]);
+  cards.push(`<div class="rank-card"><h3>Reload ${type}</h3>
+   <div class="stat-grid">
+    <div class="stat-box"><span class="small">Matches</span><strong>${matches===null?"—":fmt(matches)}</strong></div>
+    <div class="stat-box"><span class="small">Wins</span><strong>${wins===null?"—":fmt(wins)}</strong></div>
+    <div class="stat-box"><span class="small">Kills</span><strong>${kills===null?"—":fmt(kills)}</strong></div>
+   </div>${deaths!==null?`<p class="small">Deaths: ${fmt(deaths)}</p>`:""}
+   ${kd!==null?`<p class="small">K/D: ${esc(kd)}</p>`:""}
+  </div>`);
+ });
+ if(cards.length)return `<div class="rank-grid">${cards.join("")}</div><details style="margin-top:15px"><summary class="small">View full Reload API data</summary>${genericDataPanel(reload,"No Reload data.")}</details>`;
+ return genericDataPanel(reload,"No Reload statistics were returned by the stats service.");
+}
+function renderSpecialStats(reload,ranked,rankedError){
+ $("reloadPreview").innerHTML=renderReload(reload);
+ $("rankedPreview").innerHTML=renderRanked(ranked,rankedError);
+ const e=reload&&Array.isArray(reload.entries)?reload.entries[0]:null;
+ if(e&&$("ysRlM")&&!$("ysRlM").value)[["ysRlM","matches"],["ysRlW","wins"],["ysRlK","kills"],["ysRlD","deaths"]].forEach(([id,k])=>{if(e[k]!==undefined)$(id).value=e[k]});
+}
+
+async function fetchReloadStats(persist){
+ if(persist===false)return true;
+ if(!currentUser){note("reloadSourceMessage","Please log in before saving Reload statistics.");return false}
+ const g=id=>{const v=$(id).value.trim();return v===""?null:Number(v)};
  const stats={matches:g("ysRlM"),wins:g("ysRlW"),kills:g("ysRlK"),deaths:g("ysRlD")};
  Object.keys(stats).forEach(k=>{if(stats[k]===null||!Number.isFinite(stats[k])||stats[k]<0)delete stats[k]});
  if(stats.matches===undefined&&stats.wins===undefined&&stats.kills===undefined){note("reloadSourceMessage","Enter at least matches, wins or kills.");return false}
@@ -1259,8 +1350,186 @@ async function reloadSavedStats(){
  }catch(error){note("reloadStatsMessage",error.message||"Could not reload statistics.")}
  finally{button.disabled=false;button.textContent="↻ RELOAD STATS"}
 }
+async function loadLeaderboard(){
+ const {data,error}=await db.from("player_stats").select("*").order("total_wins",{ascending:false}).limit(100);
+ if(error){$("leaderboardBody").innerHTML=`<tr><td colspan="7">${esc(error.message)}</td></tr>`;return}
+ const rows=(data||[]).map(p=>{
+  let matches=num(p.total_matches),wins=num(p.total_wins),kills=num(p.total_kills),kd=hasNumber(p.kd_ratio)?p.kd_ratio:"N/A";
+  if(leaderboardMode==="br"||leaderboardMode==="zb"){
+   const pre=leaderboardMode==="br"?"br_":"zb_";matches=0;wins=0;kills=0;
+   ["solo","duo","trio","squad"].forEach(m=>{matches+=num(p[pre+m+"_matches"]);wins+=num(p[pre+m+"_wins"]);kills+=num(p[pre+m+"_kills"])});
+   kd="N/A";
+  }
+  return {...p,_matches:matches,_wins:wins,_kills:kills,_kd:kd,_wr:safeRate(wins,matches)};
+ }).sort((a,b)=>b._wins-a._wins||b._kills-a._kills);
+ $("leaderboardBody").innerHTML=rows.length?rows.map((p,i)=>`<tr><td>${i+1}</td><td><strong>${esc(p.epic_username)}</strong></td><td>${fmt(p._matches)}</td><td>${fmt(p._wins)}</td><td>${fmt(p._kills)}</td><td>${p._kd==="N/A"?"N/A":esc(p._kd)}</td><td>${p._wr}%</td></tr>`).join(""):'<tr><td colspan="7">No player statistics uploaded yet.</td></tr>';
+}
+function setLeaderboardMode(mode){
+ leaderboardMode=mode;
+ ["combined","br","zb"].forEach(m=>{const id=m==="combined"?"lbCombined":m==="br"?"lbBR":"lbZB";$(id).classList.toggle("selected",mode===m);$(id).classList.toggle("secondary",mode!==m)});
+ loadLeaderboard();
+}
+async function loadPlayers(){
+ const {data,error}=await db.from("player_profiles").select("user_id,epic_username,platform,region,bio").order("epic_username").limit(100);
+ if(error){$("allPlayers").textContent=error.message;return}
+ if(!data?.length){$("allPlayers").textContent="No profiles created yet.";return}
+ $("allPlayers").innerHTML=data.map(p=>`<div class="feed-item"><strong>${esc(p.epic_username)}</strong><span class="pill">${esc(p.region||"")}</span><p class="small">${esc(p.platform||"")} · ${esc(p.bio||"")}</p><button class="secondary" onclick="viewPlayer('${esc(p.user_id)}')">VIEW PROFILE</button></div>`).join("");
+}
+async function searchPlayers(){
+ const name=$("searchName").value.trim();if(!name)return;
+ const {data,error}=await db.from("player_profiles").select("user_id,epic_username,platform,region,bio").ilike("epic_username","%"+name+"%").limit(30);
+ if(error){$("searchResults").textContent=error.message;return}
+ $("searchResults").innerHTML=data?.length?data.map(p=>`<div class="feed-item"><strong>${esc(p.epic_username)}</strong><p>${esc(p.region)} · ${esc(p.platform)}</p><button class="secondary" onclick="viewPlayer('${esc(p.user_id)}')">VIEW PROFILE</button></div>`).join(""):"No matching profiles found.";
+}
+async function viewPlayer(id){
+ const [{data:p,error},{data:s}]=await Promise.all([db.from("player_profiles").select("*").eq("user_id",id).maybeSingle(),db.from("player_stats").select("*").eq("user_id",id).maybeSingle()]);
+ if(error||!p){alert(error?.message||"Profile not found.");return}
+ let html=`<h2>${esc(p.epic_username)}</h2><span class="pill">${esc(p.region)} · ${esc(p.platform)}</span><p>${esc(p.bio||"")}</p>`;
+ if(s){
+  html+=statCards({totalMatches:s.total_matches,totalWins:s.total_wins,totalKills:s.total_kills,kdRatio:s.kd_ratio,playHours:s.play_time_hours});
+  const b={},z={};["solo","duo","trio","squad"].forEach(m=>{b[m]=savedMode(s,m,"br_");z[m]=savedMode(s,m,"zb_")});
+  html+=modeTable("Battle Royale · Build",b)+modeTable("Zero Build",z);
+  const extra=s.reload_stats||{};
+  html+="<h3>Reload statistics</h3>"+renderReload(extra.reload||{});
+  html+="<h3>Ranked statistics</h3>"+renderRanked(extra.ranked||{},extra.rankedError);
+ }else html+="<p>No lifetime stats imported.</p>";
+ $("searchResults").innerHTML=html;
+}
+$("submissionForm").onsubmit=async e=>{
+ e.preventDefault();if(!currentUser)return note("prMessage","Log in first.");
+ try{
+  const {error}=await db.from("result_submissions").insert({user_id:currentUser.id,epic_username:$("prEpic").value.trim(),event_name:$("prEvent").value.trim(),region:$("prRegion").value,placement:Number($("prPlacement").value),pr_claimed:Number($("prValue").value),evidence_url:$("prEvidence").value.trim(),status:"pending"});
+  if(error)return note("prMessage",error.message);
+  await logActivity("pr_submitted",{event:$("prEvent").value.trim()});note("prMessage","Tournament result sent for review.",true);e.target.reset();await loadSubmissions();
+ }catch(err){note("prMessage",err.message||"Submission failed.")}
+};
+async function loadSubmissions(){
+ if(!currentUser){$("mySubmissions").textContent="Log in to view submissions.";return}
+ const {data,error}=await db.from("result_submissions").select("*").eq("user_id",currentUser.id).order("created_at",{ascending:false});
+ if(error){$("mySubmissions").textContent=error.message;return}
+ $("mySubmissions").innerHTML=data?.length?data.map(r=>`<div class="feed-item"><strong>${esc(r.event_name)}</strong><p>${esc(r.epic_username)} · #${esc(r.placement)}</p><span class="pill">${esc(r.status)}</span></div>`).join(""):"No submissions yet.";
+}
+$("postForm").onsubmit=async e=>{
+ e.preventDefault();if(!currentUser)return note("postMessage","Log in first.");
+ try{
+  const {error}=await db.from("community_posts").insert({user_id:currentUser.id,author_name:(currentUser.email||"Player").split("@")[0],post_type:$("postType").value,title:$("postTitle").value.trim(),body:$("postBody").value.trim()});
+  if(error)return note("postMessage",error.message);
+  await logActivity("community_post_created",{title:$("postTitle").value});note("postMessage","Post published.",true);e.target.reset();await loadCommunity();
+ }catch(err){note("postMessage",err.message||"Post failed.")}
+};
+async function loadCommunity(){
+ const {data,error}=await db.from("community_posts").select("*").order("created_at",{ascending:false}).limit(50);
+ if(error){$("communityFeed").textContent=error.message;return}
+ $("communityFeed").innerHTML=data?.length?data.map(p=>`<div class="feed-item"><span class="pill">${esc(p.post_type)}</span><h3>${esc(p.title)}</h3><p>${esc(p.body)}</p><span class="small">By ${esc(p.author_name||"Player")} · ${p.created_at?new Date(p.created_at).toLocaleString():""}</span></div>`).join(""):"No community posts yet.";
+}
+async function loadNews(){
+ $("newsFeed").textContent="Loading…";
+ try{
+  const r=await fetch("https://fortnite-api.com/v2/news?language=en");if(!r.ok)throw Error("Provider returned "+r.status);
+  const j=await r.json(),items=[...(j.data?.br?.motds||[]),...(j.data?.stw?.motds||[])];
+  if(!items.length)throw Error("No news items available.");
+  $("newsFeed").innerHTML=items.slice(0,15).map(x=>`<div class="feed-item"><h3>${esc(x.title)}</h3><p>${esc(x.body||"")}</p>${x.image?`<img src="${esc(safeUrl(x.image))}" style="width:100%;max-height:220px;object-fit:cover;border-radius:9px" alt="">`:""}</div>`).join("");
+ }catch(e){$("newsFeed").innerHTML=`<div class="notice error">News unavailable: ${esc(e.message)}</div><a href="https://www.fortnite.com/news" target="_blank" rel="noopener">Fortnite news ↗</a>`}
+}
 
+/* ITEM SHOP */
+function getShopData(json){
+ return json?.result?.data||json?.data||json?.result||json;
+}
+function getShopSections(data){
+ if(Array.isArray(data?.sections))return data.sections;
+ if(Array.isArray(data?.items))return [{title:"Today's Items",items:data.items}];
+ if(Array.isArray(data?.entries))return [{title:"Today's Items",items:data.entries}];
+ return [];
+}
+function rarityClass(rarity){
+ const r=normalizedKey(rarity);
+ if(r.includes("mythic"))return "rarity-mythic";
+ if(r.includes("exotic"))return "rarity-exotic";
+ if(r.includes("legendary"))return "rarity-legendary";
+ if(r.includes("epic"))return "rarity-epic";
+ if(r.includes("rare"))return "rarity-rare";
+ if(r.includes("uncommon"))return "rarity-uncommon";
+ return "rarity-common";
+}
+function shopItemCard(item,sectionTitle){
+ const name=item?.name||item?.displayName||item?.title||"Unknown item";
+ const rarity=item?.rarity?.name||item?.rarity||"Fortnite item";
+ const price=item?.price?.label||(item?.price?.amount!=null?fmt(item.price.amount)+" "+(item.price.currency||"V-Bucks"):"Price unavailable");
+ const type=item?.type||item?.displayType||sectionTitle||"Cosmetic";
+ const image=safeUrl(item?.images?.card||item?.images?.render||item?.image||item?.icon||"");
+ const source=safeUrl(item?.sourceUrl||item?.url||"");
+ return `<article class="shop-item">
+  <div class="shop-item-image">${image?`<img src="${esc(image)}" alt="${esc(name)}" loading="lazy" onerror="this.style.display='none'">`:`<span class="small">Image unavailable</span>`}</div>
+  <div class="shop-item-info">
+   <div class="shop-item-name">${esc(name)}</div>
+   <div class="shop-item-rarity ${rarityClass(rarity)}">${esc(rarity)}</div>
+   <div class="shop-item-price">${esc(price)}</div>
+   <div class="shop-item-type">${esc(type)}</div>
+   ${source?`<p class="small"><a href="${esc(source)}" target="_blank" rel="noopener">Item details ↗</a></p>`:""}
+  </div>
+ </article>`;
+}
+function renderItemShop(json){
+ const data=getShopData(json);
+ const sections=getShopSections(data);
+ if(!sections.length)throw Error("The Item Shop API returned an unexpected response format.");
+ let count=0;
+ $("itemShopSections").innerHTML=sections.map(section=>{
+  const items=Array.isArray(section.items)?section.items:[];
+  count+=items.length;
+  if(!items.length)return "";
+  return `<div class="shop-section"><h3>${esc(section.title||"Featured Items")} <span class="pill">${items.length}</span></h3><div class="shop-sections">${items.map(item=>shopItemCard(item,section.title||"Item")).join("")}</div></div>`;
+ }).join("");
+ if(!count)throw Error("No shop items were found in the API response.");
+ const updated=data.updatedAt||json?.updatedAt||data.shopDate||data.date||"";
+ $("shopUpdated").textContent=(updated?"Shop data updated: "+new Date(updated).toLocaleString()+" · ":"")+count+" items shown.";
+ $("shopStatus").textContent="SHOP LOADED · "+count+" ITEMS";
+}
+function readShopCache(){
+ try{
+  const raw=localStorage.getItem(ITEM_SHOP_CACHE_KEY);
+  return raw?JSON.parse(raw):null;
+ }catch(e){return null}
+}
+function writeShopCache(json){
+ try{localStorage.setItem(ITEM_SHOP_CACHE_KEY,JSON.stringify({savedAt:Date.now(),data:json}))}catch(e){}
+}
+async function refreshItemShop(force=false){
+ if(shopLoading)return;
+ const cached=readShopCache();
+ if(!force&&cached?.savedAt&&Date.now()-cached.savedAt<ITEM_SHOP_CACHE_TIME&&cached.data){
+  try{renderItemShop(cached.data);return}catch(e){}
  }
+ shopLoading=true;
+ const button=$("shopRefreshButton");
+ if(button){button.disabled=true;button.textContent="LOADING…"}
+ $("shopStatus").textContent="UPDATING SHOP…";
+ try{
+  const response=await fetch(ITEM_SHOP_API,{method:"GET",cache:"no-store",headers:{"Accept":"application/json"}});
+  if(!response.ok)throw Error("Item Shop service returned HTTP "+response.status);
+  const json=await response.json();
+  renderItemShop(json);
+  writeShopCache(json);
+ }catch(error){
+  if(cached?.data){
+   try{
+    renderItemShop(cached.data);
+    $("shopStatus").textContent="SHOWING CACHED SHOP";
+    $("shopUpdated").textContent="Live refresh failed: "+error.message;
+   }catch(e){
+    $("itemShopSections").innerHTML=`<div class="notice error">Item Shop unavailable: ${esc(error.message)}. Visit <a href="https://itemshop.gg/fortnite" target="_blank" rel="noopener">ItemShop.gg ↗</a>.</div>`;
+    $("shopStatus").textContent="SHOP UNAVAILABLE";
+   }
+  }else{
+   $("itemShopSections").innerHTML=`<div class="notice error">Could not load the live Item Shop. ${esc(error.message)}<br><br>Open <a href="https://itemshop.gg/fortnite" target="_blank" rel="noopener">ItemShop.gg ↗</a> to view the current shop.</div>`;
+   $("shopStatus").textContent="SHOP UNAVAILABLE";
+  }
+ }finally{
+  shopLoading=false;
+  if(button){button.disabled=false;button.textContent="↻ REFRESH SHOP"}
+ }
+}
 async function loadItemShop(){
  await refreshItemShop(false);
 }
