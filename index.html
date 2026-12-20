@@ -120,6 +120,13 @@ main{position:relative;z-index:1;max-width:1450px;margin:auto;padding:32px 5% 80
 .tournament-window{border-top:1px solid #ffffff20;margin-top:13px;padding-top:12px}
 .tournament-countdown{display:inline-flex;margin-top:10px;padding:6px 9px;border:1px solid #f4c66a66;border-radius:30px;color:#f4c66a;font-size:11px;font-weight:900}
 .tournament-countdown.live{border-color:#42dca080;color:#8ef0b9}
+.leaderboard-panel{margin-top:14px;border:1px solid #ffffff20;border-radius:12px;padding:14px;background:#160c10}
+.leaderboard-toolbar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
+.leaderboard-table-wrap{overflow-x:auto}
+.leaderboard-table{width:100%;border-collapse:collapse;font-size:12px}
+.leaderboard-table th,.leaderboard-table td{text-align:left;padding:8px;border-bottom:1px solid #ffffff12;white-space:nowrap}
+.leaderboard-table th{color:#cbb9b8;text-transform:uppercase;font-size:10px}
+.leaderboard-table td:first-child{color:#f4c66a;font-weight:900}
 .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
 .card{position:relative;background:linear-gradient(145deg,#2b1019,#1b0a11);border:1px solid var(--line);border-radius:13px;padding:20px;margin-bottom:15px;box-shadow:0 7px 22px #0003;min-width:0}
 .card:hover{border-color:#a44a5b}
@@ -329,6 +336,11 @@ footer:before{content:"❄ YOUR STATS ❄";display:block;color:#f4c66a;font-size
   </div>
   <p id="tournamentScheduleStatus" class="small" role="status" aria-live="polite">Tournament schedule will load when you open this page.</p>
   <div id="tournamentScheduleList" class="tournament-list"></div>
+  <div id="tournamentLeaderboardPanel" class="leaderboard-panel" hidden>
+   <div class="leaderboard-toolbar"><strong id="tournamentLeaderboardTitle">Live leaderboard</strong><button id="tournamentLeaderboardRefresh" class="secondary" type="button">↻ REFRESH</button></div>
+   <p id="tournamentLeaderboardStatus" class="small" role="status" aria-live="polite"></p>
+   <div id="tournamentLeaderboardList" class="leaderboard-table-wrap"></div>
+  </div>
  </div>
 </section>
 
@@ -509,7 +521,7 @@ const ITEM_SHOP_CACHE_TIME=5*60*1000;
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
 let currentUser=null,isAdmin=false,leaderboardMode="combined",lastImported=null,lastReloadStats=null;
-let tournamentTimer=null,tournamentRequestId=0;
+let tournamentTimer=null,tournamentRequestId=0,tournamentLeaderboardTimer=null,tournamentLeaderboardRequestId=0;
 let shopLoading=false,shopTimer=null;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -540,6 +552,7 @@ function note(id,message,ok=false){const el=$(id);if(el)el.innerHTML='<div class
 function showPage(id){
  if(id==="admin"&&!isAdmin){alert("Admin access required.");return}
  if(id!=="schedule"&&tournamentTimer){clearInterval(tournamentTimer);tournamentTimer=null}
+ if(id!=="schedule"&&tournamentLeaderboardTimer){clearInterval(tournamentLeaderboardTimer);tournamentLeaderboardTimer=null}
  document.querySelectorAll(".page").forEach(x=>x.classList.toggle("active",x.id===id));
  document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("active",x.dataset.page===id));
  const actions={players:loadPlayers,schedule:loadTournamentSchedule,leaderboard:loadLeaderboard,profile:loadProfile,stats:loadStats,shop:loadItemShop,submit:loadSubmissions,community:loadCommunity,news:loadNews,admin:loadAdmin};
@@ -587,12 +600,14 @@ function renderTournamentSchedule(events){
   const title=[event.name_line1,event.name_line2].filter(Boolean).join(" · ")||event.eventName||event.name||event.eventType||"Fortnite tournament";
   const region=event.region||$("cupScheduleRegion").value;
   const platforms=Array.isArray(event.platforms)?event.platforms.join(", "):event.platforms;
+  const leaderboardButton=event.eventId&&item.id?`<button class="secondary" type="button" onclick="loadTournamentLeaderboard('${esc(event.eventId)}','${esc(item.id)}')">LIVE LEADERBOARD</button>`:"";
   return `<article class="tournament-card"><h3>${esc(title)}</h3>
    <div class="tournament-meta">${esc(region)}${platforms?" · "+esc(platforms):""}</div>
    <div class="tournament-window">
     <div class="tournament-meta">Starts ${esc(new Date(start).toLocaleString())}</div>
     <div class="tournament-meta">Ends ${esc(new Date(end).toLocaleString())}</div>
     <span class="tournament-countdown" data-start="${start}" data-end="${end}"></span>
+    ${leaderboardButton?`<div style="margin-top:12px">${leaderboardButton}</div>`:""}
    </div></article>`;
  }).join("");
  updateTournamentCountdowns();
@@ -606,6 +621,49 @@ function renderTournamentSchedule(events){
   const poster=safeUrl(event.poster);
   return `<article class="tournament-card">${poster?`<img src="${esc(poster)}" alt="" style="width:100%;max-height:190px;object-fit:cover;border-radius:9px;margin-bottom:12px" loading="lazy">`:""}<h3>${esc(title)}</h3>${schedule}${description}<div class="tournament-window"><a class="small" href="https://www.fortnite.com/competitive/schedule?region=${encodeURIComponent(event.region||"EU")}" target="_blank" rel="noopener noreferrer">Open official cup schedule ↗</a></div></article>`;
  }).join("");
+}
+async function loadTournamentLeaderboard(eventId,windowId,title){
+ const panel=$("tournamentLeaderboardPanel"),status=$("tournamentLeaderboardStatus"),
+  list=$("tournamentLeaderboardList"),button=$("tournamentLeaderboardRefresh"),
+  requestId=++tournamentLeaderboardRequestId;
+ if(!panel||!status||!list)return;
+ panel.hidden=false;
+ $("tournamentLeaderboardTitle").textContent=title?title+" · live leaderboard":"Live leaderboard";
+ status.textContent="Loading live leaderboard…";
+ if(button){button.disabled=true;button.textContent="LOADING…"}
+ if(tournamentLeaderboardTimer){clearInterval(tournamentLeaderboardTimer);tournamentLeaderboardTimer=null}
+ const load=async()=>{
+  try{
+   const response=await fetch("/api/fortnite-leaderboard?eventId="+encodeURIComponent(eventId)+"&windowId="+encodeURIComponent(windowId)+"&page=0",{headers:{Accept:"application/json"}});
+   let result;
+   try{result=await response.json()}catch(error){throw Error("Epic returned an invalid leaderboard response.")}
+   if(requestId!==tournamentLeaderboardRequestId)return;
+   if(!response.ok){
+    const messages={
+     epic_auth_not_configured:"Live leaderboard is not configured yet. Epic device-auth is required in Vercel.",
+     epic_auth_failed:"Epic device-auth rejected the server credentials.",
+     epic_rate_limited:"Epic is temporarily limiting leaderboard requests.",
+     leaderboard_request_failed:"Epic could not return this leaderboard.",
+     leaderboard_unreachable:"Could not connect to Epic's leaderboard service."
+    };
+    throw Error(messages[result?.error]||"Could not load the live leaderboard.");
+   }
+   if(!Array.isArray(result.entries))throw Error("Epic returned an invalid leaderboard.");
+   if(!result.entries.length){list.innerHTML='<div class="notice">No leaderboard entries are available yet.</div>';status.textContent="Waiting for scores · "+new Date(result.fetchedAt||Date.now()).toLocaleTimeString();return}
+   list.innerHTML=`<table class="leaderboard-table"><thead><tr><th>Rank</th><th>Player/team</th><th>Points</th><th>Kills</th><th>Matches</th><th>Wins</th></tr></thead><tbody>${result.entries.slice(0,100).map(entry=>`<tr><td>${esc(entry.rank)}</td><td>${esc(entry.teamName||entry.teamAccountIds?.join(" · ")||"Unknown")}</td><td>${esc(entry.points==null?"—":entry.points)}</td><td>${esc(entry.kills==null?"—":entry.kills)}</td><td>${esc(entry.matches==null?"—":entry.matches)}</td><td>${esc(entry.wins==null?"—":entry.wins)}</td></tr>`).join("")}</tbody></table>`;
+   status.textContent="Updated "+new Date(result.updatedTime||result.fetchedAt||Date.now()).toLocaleTimeString()+" · Live Epic data";
+  }catch(error){
+   if(requestId!==tournamentLeaderboardRequestId)return;
+   status.textContent=error.message||"Could not load the live leaderboard.";
+   list.innerHTML='<div class="notice error">'+esc(error.message||"Could not load the live leaderboard.")+"</div>";
+  }finally{
+   if(requestId===tournamentLeaderboardRequestId&&button){button.disabled=false;button.textContent="↻ REFRESH"}
+  }
+ };
+ await load();
+ tournamentLeaderboardTimer=setInterval(load,30000);
+ if(button)button.onclick=load;
+ panel.scrollIntoView({behavior:"smooth",block:"nearest"});
 }
 async function loadTournamentSchedule(){
  const region=$("cupScheduleRegion")?.value||"EU",status=$("tournamentScheduleStatus"),
