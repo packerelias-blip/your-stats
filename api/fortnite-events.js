@@ -36,27 +36,51 @@ function readableEventName(value) {
   return name;
 }
 
-function eventTitle(event, templates, templateIds) {
+function cleanEpicTitle(value, region) {
+  if (typeof value !== "string") return "";
+  const cleaned = value.trim()
+    .replace(/^Epicgames?\s+/i, "")
+    .replace(/^Fortnite\s+/i, "")
+    .replace(/\bS\d{1,3}\b\s*/gi, "")
+    .replace(/\bPRCup\b/gi, "PR Cup")
+    .replace(/\bCashCup\b/gi, "Cash Cup")
+    .replace(/\bWorkshopCup\b/gi, "Workshop Cup")
+    .replace(/\bBattleRoyale\b/gi, "Battle Royale")
+    .replace(/\bZeroBuild\b/gi, "Zero Build")
+    .replace(/\s+/g, " ")
+    .trim();
+  if (region) {
+    return cleaned
+      .replace(new RegExp(`\\s+${region}\\s*$`, "i"), "")
+      .replace(/\s+/g, " ")
+      .trim();
+  }
+  return cleaned;
+}
+
+function eventTitle(event, templates, templateIds, region) {
   const template = templateIds.map(id => templates.get(id)).find(Boolean);
   const metadata = event?.metadata || {};
   const templateMetadata = template?.metadata || template || {};
   const candidates = [
-    readableEventName(metadata.longName),
-    readableEventName(metadata.shortName),
-    readableEventName(metadata.eventName),
-    readableEventName(metadata.tournamentName),
-    readableEventName(metadata.title),
-    readableEventName(metadata.displayName),
-    readableEventName(metadata.name),
-    readableEventName(templateMetadata.longName),
-    readableEventName(templateMetadata.shortName),
-    readableEventName(templateMetadata.eventName),
-    readableEventName(templateMetadata.tournamentName),
-    readableEventName(templateMetadata.title),
-    readableEventName(templateMetadata.displayName),
-    readableEventName(templateMetadata.name)
+    metadata.longName,
+    metadata.shortName,
+    metadata.eventName,
+    metadata.tournamentName,
+    metadata.title,
+    metadata.displayName,
+    metadata.name,
+    metadata.webId,
+    templateMetadata.longName,
+    templateMetadata.shortName,
+    templateMetadata.eventName,
+    templateMetadata.tournamentName,
+    templateMetadata.title,
+    templateMetadata.displayName,
+    templateMetadata.name,
+    templateMetadata.webId
   ];
-  const title = candidates.find(Boolean);
+  const title = candidates.map(value => cleanEpicTitle(value, region)).find(Boolean);
   if (title) return title;
   const eventIdName = readableEventName(event?.eventId) || readableEventName(humanizeEventId(event?.eventId));
   return eventIdName || "Fortnite Competitive Cup";
@@ -98,12 +122,12 @@ module.exports = async function handler(req, res) {
             };
           }).sort((a, b) => (Date.parse(a.beginTime) || Number.MAX_SAFE_INTEGER) - (Date.parse(b.beginTime) || Number.MAX_SAFE_INTEGER));
           const templateIds = event.eventWindows.map(window => window.eventTemplateId).filter(Boolean);
-          const title = eventTitle(event, templates, templateIds);
+          const title = eventTitle(event, templates, templateIds, region);
           const subtitle = [
             event.metadata?.tournamentType,
             event.metadata?.roundType,
             event.metadata?.eventType
-          ].find(value => typeof value === "string" && value.trim());
+          ].map(value => cleanEpicTitle(value, region)).find(Boolean);
           return {
             eventId: event.eventId,
             name_line1: title,
