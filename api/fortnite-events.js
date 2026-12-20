@@ -1,48 +1,14 @@
 const regions = new Set(["EU", "NAC", "NAW", "BR", "ME", "ASIA", "OCE"]);
 const sourceUrl = "https://fortnitecontent-website-prod07.ol.epicgames.com/content/api/pages/fortnite-game";
-const epicAccountId = process.env.EPIC_DEVICE_AUTH_ACCOUNT_ID;
-const epicDeviceId = process.env.EPIC_DEVICE_AUTH_DEVICE_ID;
-const epicDeviceSecret = process.env.EPIC_DEVICE_AUTH_SECRET;
-const epicClientId = process.env.EPIC_OAUTH_CLIENT_ID;
-const epicClientSecret = process.env.EPIC_OAUTH_CLIENT_SECRET;
-let epicTokenCache = null;
+const { getEpicSession } = require("../lib/epic-auth");
 
-async function epicAccessToken() {
-  if (!epicAccountId || !epicDeviceId || !epicDeviceSecret || !epicClientId || !epicClientSecret) return null;
-  if (epicTokenCache && epicTokenCache.expiresAt > Date.now() + 30000) return epicTokenCache.token;
-
-  const body = new URLSearchParams({
-    grant_type: "device_auth",
-    account_id: epicAccountId,
-    device_id: epicDeviceId,
-    secret: epicDeviceSecret,
-    token_type: "eg1"
-  });
-  const upstream = await fetch("https://account-public-service-prod.ol.epicgames.com/account/api/oauth/token", {
-    method: "POST",
-    headers: {
-      Accept: "application/json",
-      "Content-Type": "application/x-www-form-urlencoded",
-      Authorization: "Basic " + Buffer.from(`${epicClientId}:${epicClientSecret}`).toString("base64")
-    },
-    body
-  });
-  if (!upstream.ok) return null;
-  const token = await upstream.json();
-  const expiresIn = Number(token.expires_in);
-  if (!token.access_token || !Number.isFinite(expiresIn)) return null;
-  epicTokenCache = { token: token.access_token, expiresAt: Date.now() + expiresIn * 1000 };
-  return token.access_token;
-}
-
-async function getEpicEventData(region) {
-  const token = await epicAccessToken();
-  if (!token) return null;
-  const url = new URL(`https://events-public-service-live.ol.epicgames.com/api/v1/events/Fortnite/data/${encodeURIComponent(epicAccountId)}`);
+async function getEpicEventData(region, session) {
+  if (!session) return null;
+  const url = new URL(`https://events-public-service-live.ol.epicgames.com/api/v1/events/Fortnite/data/${encodeURIComponent(session.accountId)}`);
   url.searchParams.set("region", region);
   url.searchParams.set("showPastEvents", "false");
   const upstream = await fetch(url, {
-    headers: { Accept: "application/json", Authorization: `Bearer ${token}` }
+    headers: { Accept: "application/json", Authorization: `Bearer ${session.accessToken}` }
   });
   if (!upstream.ok) return null;
   const payload = await upstream.json();
@@ -68,7 +34,8 @@ module.exports = async function handler(req, res) {
   const timeout = setTimeout(() => controller.abort(), 10000);
 
   try {
-    const epicData = await getEpicEventData(region);
+    const session = getEpicSession(req);
+    const epicData = await getEpicEventData(region, session);
     if (epicData) {
       const templates = new Map((epicData.templates || []).map(template => [template.eventTemplateId, template]));
       const events = (epicData.events || [])
@@ -96,7 +63,7 @@ module.exports = async function handler(req, res) {
         })
         .filter(event => event.windows.length);
 
-      res.setHeader("Cache-Control", "public, s-maxage=60, stale-while-revalidate=300");
+      res.setHeader("Cache-Control", "private, no-store");
       return res.status(200).json({
         events,
         fetchedAt: new Date().toISOString(),

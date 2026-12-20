@@ -127,6 +127,10 @@ main{position:relative;z-index:1;max-width:1450px;margin:auto;padding:32px 5% 80
 .leaderboard-table th,.leaderboard-table td{text-align:left;padding:8px;border-bottom:1px solid #ffffff12;white-space:nowrap}
 .leaderboard-table th{color:#cbb9b8;text-transform:uppercase;font-size:10px}
 .leaderboard-table td:first-child{color:#f4c66a;font-weight:900}
+.epic-login-panel{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;padding:14px;margin:12px 0;border:1px solid #69513a;border-radius:12px;background:#1a110e}
+.epic-login-panel p{margin:4px 0}
+.epic-login-code{font-size:20px;letter-spacing:3px;color:#f4c66a;font-weight:900}
+.epic-login-link{color:#f4c66a;font-weight:800}
 .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
 .card{position:relative;background:linear-gradient(145deg,#2b1019,#1b0a11);border:1px solid var(--line);border-radius:13px;padding:20px;margin-bottom:15px;box-shadow:0 7px 22px #0003;min-width:0}
 .card:hover{border-color:#a44a5b}
@@ -334,6 +338,10 @@ footer:before{content:"❄ YOUR STATS ❄";display:block;color:#f4c66a;font-size
    <div><label for="cupScheduleRegion">Region</label><select id="cupScheduleRegion" onchange="loadTournamentSchedule()"><option value="EU">Europe (EU)</option><option value="NAC">North America Central (NAC)</option><option value="NAW">North America West (NAW)</option><option value="BR">Brazil (BR)</option><option value="ASIA">Asia</option><option value="ME">Middle East (ME)</option><option value="OCE">Oceania (OCE)</option></select></div>
    <button id="tournamentScheduleRefreshButton" class="secondary" onclick="loadTournamentSchedule()">↻ REFRESH SCHEDULE</button>
   </div>
+  <div class="epic-login-panel">
+   <div><strong>Connect Epic account</strong><p id="epicLoginStatus" class="small">Sign in with Epic to view exact cup times and live leaderboards.</p><div id="epicLoginDetails" hidden><a id="epicLoginLink" class="epic-login-link" target="_blank" rel="noopener noreferrer">Open Epic sign-in ↗</a><p class="small">Enter this code on Epic: <span id="epicLoginCode" class="epic-login-code"></span></p></div></div>
+   <button id="epicLoginButton" class="secondary" type="button" onclick="startEpicLogin()">LOG IN WITH EPIC</button>
+  </div>
   <p id="tournamentScheduleStatus" class="small" role="status" aria-live="polite">Tournament schedule will load when you open this page.</p>
   <div id="tournamentScheduleList" class="tournament-list"></div>
   <div id="tournamentLeaderboardPanel" class="leaderboard-panel" hidden>
@@ -521,7 +529,7 @@ const ITEM_SHOP_CACHE_TIME=5*60*1000;
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
 let currentUser=null,isAdmin=false,leaderboardMode="combined",lastImported=null,lastReloadStats=null;
-let tournamentTimer=null,tournamentRequestId=0,tournamentLeaderboardTimer=null,tournamentLeaderboardRequestId=0;
+let tournamentTimer=null,tournamentRequestId=0,tournamentLeaderboardTimer=null,tournamentLeaderboardRequestId=0,epicLoginPollTimer=null;
 let shopLoading=false,shopTimer=null;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -600,7 +608,7 @@ function renderTournamentSchedule(events){
   const title=[event.name_line1,event.name_line2].filter(Boolean).join(" · ")||event.eventName||event.name||event.eventType||"Fortnite tournament";
   const region=event.region||$("cupScheduleRegion").value;
   const platforms=Array.isArray(event.platforms)?event.platforms.join(", "):event.platforms;
-  const leaderboardButton=event.eventId&&item.id?`<button class="secondary" type="button" onclick="loadTournamentLeaderboard('${esc(event.eventId)}','${esc(item.id)}')">LIVE LEADERBOARD</button>`:"";
+  const leaderboardButton=event.eventId&&item.id?`<button class="secondary tournament-leaderboard-button" type="button" data-event-id="${esc(event.eventId)}" data-window-id="${esc(item.id)}">LIVE LEADERBOARD</button>`:"";
   return `<article class="tournament-card"><h3>${esc(title)}</h3>
    <div class="tournament-meta">${esc(region)}${platforms?" · "+esc(platforms):""}</div>
    <div class="tournament-window">
@@ -610,6 +618,9 @@ function renderTournamentSchedule(events){
     ${leaderboardButton?`<div style="margin-top:12px">${leaderboardButton}</div>`:""}
    </div></article>`;
  }).join("");
+ list.querySelectorAll(".tournament-leaderboard-button").forEach(button=>{
+  button.addEventListener("click",()=>loadTournamentLeaderboard(button.dataset.eventId,button.dataset.windowId));
+ });
  updateTournamentCountdowns();
  tournamentTimer=setInterval(updateTournamentCountdowns,1000);
   return;
@@ -621,6 +632,79 @@ function renderTournamentSchedule(events){
   const poster=safeUrl(event.poster);
   return `<article class="tournament-card">${poster?`<img src="${esc(poster)}" alt="" style="width:100%;max-height:190px;object-fit:cover;border-radius:9px;margin-bottom:12px" loading="lazy">`:""}<h3>${esc(title)}</h3>${schedule}${description}<div class="tournament-window"><a class="small" href="https://www.fortnite.com/competitive/schedule?region=${encodeURIComponent(event.region||"EU")}" target="_blank" rel="noopener noreferrer">Open official cup schedule ↗</a></div></article>`;
  }).join("");
+}
+async function updateEpicLoginStatus(){
+ const status=$("epicLoginStatus"),button=$("epicLoginButton"),details=$("epicLoginDetails");
+ try{
+  const response=await fetch("/api/epic-login",{headers:{Accept:"application/json"}});
+  const result=await response.json();
+  if(result.authenticated){
+   status.textContent="Epic account connected. Session expires "+new Date(result.expiresAt).toLocaleTimeString()+".";
+   button.textContent="LOG OUT";button.onclick=logoutEpic;
+   details.hidden=true;
+   return true;
+  }
+  status.textContent="Sign in with Epic to view exact cup times and live leaderboards.";
+  button.textContent="LOG IN WITH EPIC";button.onclick=startEpicLogin;
+  return false;
+ }catch(error){
+  status.textContent="Epic sign-in is temporarily unavailable.";
+  return false;
+ }
+}
+async function startEpicLogin(){
+ const button=$("epicLoginButton"),status=$("epicLoginStatus"),details=$("epicLoginDetails");
+ button.disabled=true;button.textContent="CONNECTING…";
+ try{
+  const response=await fetch("/api/epic-login",{method:"POST",headers:{Accept:"application/json"}});
+  const result=await response.json();
+  if(!response.ok){
+   const messages={epic_client_not_configured:"Epic sign-in needs OAuth client settings in Vercel.",epic_auth_unavailable:"Could not start Epic sign-in. Try again shortly.",epic_device_login_unavailable:"Epic could not create a sign-in code right now."};
+   throw Error(messages[result.error]||"Could not start Epic sign-in.");
+  }
+  $("epicLoginLink").href=result.verificationUri;
+  $("epicLoginCode").textContent=result.userCode;
+  details.hidden=false;
+  status.textContent="Open Epic sign-in, enter the code, approve access, then return here.";
+  button.textContent="WAITING FOR EPIC…";
+  pollEpicLogin(result.interval||5,Date.now()+(result.expiresIn||600)*1000);
+ }catch(error){
+  status.textContent=error.message||"Could not start Epic sign-in.";
+  button.textContent="LOG IN WITH EPIC";
+  button.disabled=false;
+ }
+}
+function pollEpicLogin(interval,expiresAt){
+ if(epicLoginPollTimer)clearTimeout(epicLoginPollTimer);
+ if(Date.now()>=expiresAt){
+  $("epicLoginStatus").textContent="Epic sign-in code expired. Start again to get a new code.";
+  $("epicLoginButton").textContent="LOG IN WITH EPIC";$("epicLoginButton").disabled=false;
+  return;
+ }
+ epicLoginPollTimer=setTimeout(async()=>{
+  try{
+   const response=await fetch("/api/epic-login-poll",{method:"POST",headers:{Accept:"application/json"}});
+   const result=await response.json();
+   if(response.status===202){pollEpicLogin(result.interval||interval,expiresAt);return}
+   if(!response.ok)throw Error(result.error==="epic_device_code_expired"?"Epic sign-in code expired. Start again.":"Epic sign-in was not completed.");
+   $("epicLoginDetails").hidden=true;
+   $("epicLoginButton").disabled=false;
+   await updateEpicLoginStatus();
+   $("epicLoginStatus").textContent="Epic account connected. Loading tournament data…";
+   await loadTournamentSchedule();
+  }catch(error){
+   $("epicLoginStatus").textContent=error.message||"Could not complete Epic sign-in.";
+   $("epicLoginButton").textContent="LOG IN WITH EPIC";$("epicLoginButton").disabled=false;
+  }
+ },Math.max(5,interval)*1000);
+}
+async function logoutEpic(){
+ if(epicLoginPollTimer){clearTimeout(epicLoginPollTimer);epicLoginPollTimer=null}
+ await fetch("/api/epic-login",{method:"DELETE"});
+ $("epicLoginButton").disabled=false;
+ $("tournamentLeaderboardPanel").hidden=true;
+ await updateEpicLoginStatus();
+ await loadTournamentSchedule();
 }
 async function loadTournamentLeaderboard(eventId,windowId,title){
  const panel=$("tournamentLeaderboardPanel"),status=$("tournamentLeaderboardStatus"),
@@ -640,8 +724,7 @@ async function loadTournamentLeaderboard(eventId,windowId,title){
    if(requestId!==tournamentLeaderboardRequestId)return;
    if(!response.ok){
     const messages={
-     epic_auth_not_configured:"Live leaderboard is not configured yet. Epic device-auth is required in Vercel.",
-     epic_auth_failed:"Epic device-auth rejected the server credentials.",
+     epic_login_required:"Log in with Epic above to see the live leaderboard.",
      epic_rate_limited:"Epic is temporarily limiting leaderboard requests.",
      leaderboard_request_failed:"Epic could not return this leaderboard.",
      leaderboard_unreachable:"Could not connect to Epic's leaderboard service."
@@ -670,6 +753,7 @@ async function loadTournamentSchedule(){
   list=$("tournamentScheduleList"),button=$("tournamentScheduleRefreshButton"),
   requestId=++tournamentRequestId;
  if(!status||!list)return;
+ updateEpicLoginStatus();
  status.textContent="Loading the "+region+" tournament schedule…";
  if(button){button.disabled=true;button.textContent="LOADING…"}
  try{
@@ -688,7 +772,7 @@ async function loadTournamentSchedule(){
   }
   if(!Array.isArray(result.events))throw Error("The tournament service returned an invalid event list.");
   renderTournamentSchedule(result.events);
-  status.textContent="Updated "+new Date(result.fetchedAt||Date.now()).toLocaleTimeString()+" · Source: Epic Games tournament content";
+  status.textContent="Updated "+new Date(result.fetchedAt||Date.now()).toLocaleTimeString()+" · Source: "+(result.source||"Epic Games tournament content");
  }catch(error){
   if(requestId!==tournamentRequestId)return;
   if(tournamentTimer){clearInterval(tournamentTimer);tournamentTimer=null}
