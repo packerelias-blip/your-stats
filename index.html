@@ -1033,6 +1033,432 @@ async function loadActivity(){
  if(error){$("activityFeed").textContent=error.message;return}
  $("activityFeed").innerHTML=data?.length?data.map(a=>`<div class="feed-item"><strong>${esc(a.action)}</strong><p class="small">User: ${esc(a.user_id||"Unknown")} · ${esc(JSON.stringify(a.details||{}))}</p><span class="small">${a.created_at?new Date(a.created_at).toLocaleString():""}</span></div>`).join(""):"No activity yet.";
 }
+ 
+/* YOUR STATS — TOURNAMENT + EPIC CONNECTION FIX */
+const TOURNAMENT_FUNCTION =
+  SUPABASE_URL + "/functions/v1/fortnite-tournament-data";
+
+let activeTournamentLeaderboard = null;
+
+async function tournamentRequest(payload) {
+  const response = await fetch(TOURNAMENT_FUNCTION, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "apikey": SUPABASE_KEY
+    },
+    body: JSON.stringify(payload)
+  });
+
+  let result;
+  try {
+    result = await response.json();
+  } catch {
+    throw new Error("The tournament service returned an invalid response.");
+  }
+
+  if (!response.ok || !result.success) {
+    throw new Error(
+      result.error ||
+      "Tournament request failed. HTTP " + response.status
+    );
+  }
+
+  return result;
+}
+
+function tournamentEventList(payload) {
+  if (Array.isArray(payload)) return payload;
+
+  const candidates = [
+    payload?.events,
+    payload?.tournaments,
+    payload?.items,
+    payload?.results,
+    payload?.data
+  ];
+
+  return candidates.find(Array.isArray) || [];
+}
+
+function normalizeTournamentEvent(event) {
+  const windows =
+    event.windows ||
+    event.eventWindows ||
+    event.event_windows ||
+    [];
+
+  return {
+    ...event,
+    eventId:
+      event.eventId ||
+      event.event_id ||
+      event.id ||
+      "",
+    windows: windows.map(window => ({
+      ...window,
+      id:
+        window.id ||
+        window.eventWindowId ||
+        window.event_window_id ||
+        window.windowId ||
+        "",
+      beginTime:
+        window.beginTime ||
+        window.begin_time ||
+        window.startTime ||
+        window.start_time ||
+        "",
+      endTime:
+        window.endTime ||
+        window.end_time ||
+        window.eventEnd ||
+        ""
+    }))
+  };
+}
+
+/* LOAD LIVE TOURNAMENT SCHEDULE */
+async function loadTournamentSchedule() {
+  const target = $("tournamentScheduleList");
+  const status = $("tournamentScheduleStatus");
+  const button = $("tournamentScheduleRefreshButton");
+
+  if (!target) return;
+
+  const requestId = ++tournamentRequestId;
+
+  if (status) {
+    status.textContent = "Loading live Fortnite tournament data…";
+  }
+
+  if (button) {
+    button.disabled = true;
+    button.textContent = "LOADING…";
+  }
+
+  target.innerHTML =
+    '<div class="tournament-empty">Loading tournaments…</div>';
+
+  try {
+    const result = await tournamentRequest({
+      action: "schedule"
+    });
+
+    if (requestId !== tournamentRequestId) return;
+
+    const events = tournamentEventList(result.data)
+      .map(normalizeTournamentEvent);
+
+    if (!events.length) {
+      target.innerHTML =
+        '<div class="tournament-empty">' +
+        "No active or upcoming tournaments were returned. " +
+        "Try refreshing later." +
+        "</div>";
+
+      if (status) {
+        status.textContent =
+          "The tournament service responded, but no events were listed.";
+      }
+      return;
+    }
+
+    const selectedRegion =
+      $("cupScheduleRegion")?.value || "EU";
+
+    const regionAliases = {
+      EU: ["EU", "EUROPE"],
+      NAC: ["NAC", "NA-CENTRAL", "NORTH AMERICA CENTRAL"],
+      NAW: ["NAW", "NA-WEST", "NORTH AMERICA WEST"],
+      BR: ["BR", "BRAZIL"],
+      ASIA: ["ASIA"],
+      ME: ["ME", "MIDDLE EAST"],
+      OCE: ["OCE", "OCEANIA"]
+    };
+
+    const acceptedRegions =
+      regionAliases[selectedRegion] || [selectedRegion];
+
+    const matchingEvents = events.filter(event => {
+      const rawRegions = Array.isArray(event.regions)
+        ? event.regions
+        : [event.region || event.regionName || ""];
+
+      const knownRegions = rawRegions
+        .map(value => String(value).toUpperCase().trim())
+        .filter(Boolean);
+
+      return (
+        knownRegions.length === 0 ||
+        knownRegions.some(region =>
+          acceptedRegions.includes(region)
+        )
+      );
+    });
+
+    renderTournamentSchedule(matchingEvents);
+
+    if (status) {
+      status.textContent =
+        "Live tournament data loaded · " +
+        matchingEvents.length +
+        " event(s) · " +
+        selectedRegion;
+    }
+  } catch (error) {
+    if (requestId !== tournamentRequestId) return;
+
+    target.innerHTML =
+      '<div class="tournament-empty">' +
+      esc(error.message || "Could not load tournaments.") +
+      "</div>";
+
+    if (status) {
+      status.textContent =
+        "Tournament loading failed: " +
+        (error.message || "Unknown error");
+    }
+  } finally {
+    if (button) {
+      button.disabled = false;
+      button.textContent = "↻ REFRESH SCHEDULE";
+    }
+  }
+}
+
+/* LOAD EVENT-WINDOW LEADERBOARD */
+async function loadTournamentLeaderboard(eventId, windowId) {
+  const panel = $("tournamentLeaderboardPanel");
+  const target = $("tournamentLeaderboardList");
+  const status = $("tournamentLeaderboardStatus");
+  const title = $("tournamentLeaderboardTitle");
+  const refreshButton = $("tournamentLeaderboardRefresh");
+
+  if (!panel || !target || !eventId || !windowId) return;
+
+  activeTournamentLeaderboard = { eventId, windowId };
+
+  const requestId = ++tournamentLeaderboardRequestId;
+
+  panel.hidden = false;
+  panel.scrollIntoView({
+    behavior: "smooth",
+    block: "nearest"
+  });
+
+  if (title) title.textContent = "Tournament leaderboard";
+  if (status) status.textContent = "Loading live leaderboard…";
+
+  target.innerHTML =
+    '<p class="small">Fetching leaderboard entries…</p>';
+
+  if (refreshButton) {
+    refreshButton.disabled = true;
+    refreshButton.textContent = "LOADING…";
+  }
+
+  try {
+    const result = await tournamentRequest({
+      action: "leaderboard",
+      eventId,
+      windowId,
+      page: 0
+    });
+
+    if (requestId !== tournamentLeaderboardRequestId) return;
+
+    const payload = result.data || {};
+
+    const entries =
+      payload.entries ||
+      payload.leaderboard?.entries ||
+      payload.teams ||
+      payload.results ||
+      payload.items ||
+      (Array.isArray(payload) ? payload : []);
+
+    if (!Array.isArray(entries) || !entries.length) {
+      target.innerHTML =
+        '<p class="small">No leaderboard entries were returned for this event window.</p>';
+
+      if (status) {
+        status.textContent = "No leaderboard entries available.";
+      }
+      return;
+    }
+
+    const getPlayerNames = entry => {
+      const players =
+        entry.players ||
+        entry.team?.players ||
+        entry.teamAccountIds ||
+        entry.team?.accountIds ||
+        [];
+
+      if (!Array.isArray(players)) {
+        return entry.displayName ||
+          entry.name ||
+          "Unknown player";
+      }
+
+      return players.map(player => {
+        if (typeof player === "string") return player;
+
+        return (
+          player.displayName ||
+          player.epicName ||
+          player.name ||
+          player.accountId ||
+          "Player"
+        );
+      }).join(" / ") || "Unknown player";
+    };
+
+    const getStats = entry => {
+      const stats =
+        entry.trackedStats ||
+        entry.stats ||
+        {};
+
+      if (typeof stats !== "object" || !stats) return "—";
+
+      return Object.entries(stats)
+        .slice(0, 5)
+        .map(([key, value]) =>
+          esc(key) + ": " + esc(value)
+        )
+        .join(" · ") || "—";
+    };
+
+    target.innerHTML = `
+      <table class="leaderboard-table">
+        <thead>
+          <tr>
+            <th>Rank</th>
+            <th>Player / Team</th>
+            <th>Points</th>
+            <th>Tracked stats</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${entries.map((entry, index) => {
+            const rank =
+              entry.rank ??
+              entry.position ??
+              index + 1;
+
+            const points =
+              entry.points ??
+              entry.score ??
+              entry.trackedStats?.points ??
+              entry.trackedStats?.score ??
+              "—";
+
+            return `
+              <tr>
+                <td>${esc(rank)}</td>
+                <td>${esc(getPlayerNames(entry))}</td>
+                <td>${esc(points)}</td>
+                <td>${getStats(entry)}</td>
+              </tr>
+            `;
+          }).join("")}
+        </tbody>
+      </table>
+    `;
+
+    if (status) {
+      status.textContent =
+        "Leaderboard loaded · " + entries.length + " entries";
+    }
+  } catch (error) {
+    if (requestId !== tournamentLeaderboardRequestId) return;
+
+    target.innerHTML =
+      '<p class="small">' +
+      esc(error.message || "Could not load leaderboard.") +
+      "</p>";
+
+    if (status) {
+      status.textContent = "Leaderboard loading failed.";
+    }
+  } finally {
+    if (refreshButton) {
+      refreshButton.disabled = false;
+      refreshButton.textContent = "↻ REFRESH";
+    }
+  }
+}
+
+/* CHECK THE EXISTING SAVED EPIC CONNECTION */
+async function startEpicLogin() {
+  const button = $("epicLoginButton");
+  const status = $("epicLoginStatus");
+  const details = $("epicLoginDetails");
+
+  if (button) {
+    button.disabled = true;
+    button.textContent = "CHECKING…";
+  }
+
+  if (status) {
+    status.textContent = "Checking the saved Epic connection…";
+  }
+
+  if (details) details.hidden = true;
+
+  try {
+    const result = await tournamentRequest({
+      action: "status"
+    });
+
+    if (result.connected) {
+      const expiry = result.expiresAt
+        ? new Date(result.expiresAt).toLocaleString()
+        : "Unknown";
+
+      if (status) {
+        status.textContent =
+          "Epic connection is active. Token expiry: " + expiry +
+          ". Public tournament data is ready.";
+      }
+
+      if (button) button.textContent = "EPIC CONNECTED";
+    } else {
+      if (status) {
+        status.textContent =
+          "No active saved Epic connection was found. " +
+          "Public tournament schedules and event leaderboards " +
+          "can still load without a personal Epic login.";
+      }
+
+      if (button) button.textContent = "CHECK CONNECTION";
+    }
+  } catch (error) {
+    if (status) {
+      status.textContent =
+        "Could not check Epic connection: " +
+        (error.message || "Unknown error");
+    }
+
+    if (button) button.textContent = "RETRY CHECK";
+  } finally {
+    if (button) button.disabled = false;
+  }
+}
+
+/* WIRE UP THE LEADERBOARD REFRESH BUTTON */
+if ($("tournamentLeaderboardRefresh")) {
+  $("tournamentLeaderboardRefresh").addEventListener("click", () => {
+    if (activeTournamentLeaderboard) {
+      loadTournamentLeaderboard(
+        activeTournamentLeaderboard.eventId,
+        activeTournamentLeaderboard.windowId
+      );
+    }
+  });
+}
 
 /* Start the website */
 loadNews();
