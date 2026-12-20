@@ -578,6 +578,13 @@ function tournamentCountdown(start,end){
  parts.push(seconds+"s");
  return Date.now()<start?"Starts in "+parts.join(" "):"LIVE · ends in "+parts.join(" ");
 }
+function formatTournamentDate(value){
+ if(!Number.isFinite(value))return "Time to be announced";
+ return new Intl.DateTimeFormat(undefined,{
+  weekday:"short",day:"numeric",month:"short",year:"numeric",
+  hour:"2-digit",minute:"2-digit",timeZoneName:"short"
+ }).format(new Date(value));
+}
 function updateTournamentCountdowns(){
  const now=Date.now();
  document.querySelectorAll(".tournament-countdown").forEach(el=>{
@@ -597,10 +604,19 @@ function renderTournamentSchedule(events){
    if(!item||typeof item!=="object")return;
    const start=Date.parse(item.beginTime||item.startTime||item.eventStart||event.beginTime||event.startTime),
     end=Date.parse(item.endTime||item.eventEnd||event.endTime);
-   if(Number.isFinite(start)&&Number.isFinite(end)&&end>now)windows.push({event,item,start,end});
+   if(item.isTBD || (!Number.isFinite(start)&&!Number.isFinite(end))){
+    windows.push({event,item,start:NaN,end:NaN});
+   }else if(Number.isFinite(start)&&(!Number.isFinite(end)||end>now)){
+    windows.push({event,item,start,end});
+   }
   });
  });
- windows.sort((a,b)=>a.start-b.start);
+ windows.sort((a,b)=>{
+  if(!Number.isFinite(a.start)&&!Number.isFinite(b.start))return 0;
+  if(!Number.isFinite(a.start))return 1;
+  if(!Number.isFinite(b.start))return -1;
+  return a.start-b.start;
+ });
  const list=$("tournamentScheduleList");
  if(!windows.length&&!events?.length){list.innerHTML='<div class="notice">No tournament listings were returned.</div>';return}
  if(windows.length){
@@ -609,12 +625,18 @@ function renderTournamentSchedule(events){
   const region=event.region||$("cupScheduleRegion").value;
   const platforms=Array.isArray(event.platforms)?event.platforms.join(", "):event.platforms;
   const leaderboardButton=event.eventId&&item.id?`<button class="secondary tournament-leaderboard-button" type="button" data-event-id="${esc(event.eventId)}" data-window-id="${esc(item.id)}">LIVE LEADERBOARD</button>`:"";
+  const startLabel=Number.isFinite(start)?formatTournamentDate(start):"Time to be announced";
+  const endLabel=Number.isFinite(end)?formatTournamentDate(end):"Time to be announced";
+  const roundLabel=item.round?` · Round ${esc(item.round)}`:"";
+  const countdown=Number.isFinite(start)&&Number.isFinite(end)
+   ?`<span class="tournament-countdown" data-start="${start}" data-end="${end}"></span>`
+   :`<span class="tournament-countdown">TBD · waiting for Epic schedule</span>`;
   return `<article class="tournament-card"><h3>${esc(title)}</h3>
-   <div class="tournament-meta">${esc(region)}${platforms?" · "+esc(platforms):""}</div>
+   <div class="tournament-meta">${esc(region)}${platforms?" · "+esc(platforms):""}${roundLabel}</div>
    <div class="tournament-window">
-    <div class="tournament-meta">Starts ${esc(new Date(start).toLocaleString())}</div>
-    <div class="tournament-meta">Ends ${esc(new Date(end).toLocaleString())}</div>
-    <span class="tournament-countdown" data-start="${start}" data-end="${end}"></span>
+    <div class="tournament-meta"><strong>Starts:</strong> ${esc(startLabel)}</div>
+    <div class="tournament-meta"><strong>Ends:</strong> ${esc(endLabel)}</div>
+    ${countdown}
     ${leaderboardButton?`<div style="margin-top:12px">${leaderboardButton}</div>`:""}
    </div></article>`;
  }).join("");

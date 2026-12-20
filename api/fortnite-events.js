@@ -17,6 +17,41 @@ async function getEpicEventData(region) {
   return payload;
 }
 
+function humanizeEventId(value) {
+  if (typeof value !== "string") return "";
+  return value
+    .replace(/_/g, " ")
+    .replace(/([a-z])([A-Z])/g, "$1 $2")
+    .replace(/\b[a-z]/g, letter => letter.toUpperCase())
+    .trim();
+}
+
+function eventTitle(event, templates, templateIds) {
+  const template = templateIds.map(id => templates.get(id)).find(Boolean);
+  const metadata = event?.metadata || {};
+  const templateMetadata = template?.metadata || template || {};
+  const candidates = [
+    metadata.longName,
+    metadata.shortName,
+    metadata.eventName,
+    metadata.tournamentName,
+    metadata.title,
+    metadata.displayName,
+    metadata.name,
+    metadata.webId,
+    templateMetadata.longName,
+    templateMetadata.shortName,
+    templateMetadata.eventName,
+    templateMetadata.tournamentName,
+    templateMetadata.title,
+    templateMetadata.displayName,
+    templateMetadata.name,
+    templateMetadata.webId
+  ];
+  const title = candidates.find(value => typeof value === "string" && value.trim());
+  return title?.trim() || humanizeEventId(event?.eventId) || "Fortnite tournament";
+}
+
 module.exports = async function handler(req, res) {
   if (req.method !== "GET") {
     res.setHeader("Allow", "GET");
@@ -47,16 +82,22 @@ module.exports = async function handler(req, res) {
               id: window.eventWindowId,
               beginTime: window.beginTime,
               endTime: window.endTime,
-              isTBD: window.isTBD,
+              isTBD: Boolean(window.isTBD) || !window.beginTime || !window.endTime,
               round: window.round,
               playlistId: template?.playlistId || null
             };
-          }).sort((a, b) => Date.parse(a.beginTime) - Date.parse(b.beginTime));
-          const title = (event.metadata && event.metadata.webId) || event.eventId;
+          }).sort((a, b) => (Date.parse(a.beginTime) || Number.MAX_SAFE_INTEGER) - (Date.parse(b.beginTime) || Number.MAX_SAFE_INTEGER));
+          const templateIds = event.eventWindows.map(window => window.eventTemplateId).filter(Boolean);
+          const title = eventTitle(event, templates, templateIds);
+          const subtitle = [
+            event.metadata?.tournamentType,
+            event.metadata?.roundType,
+            event.metadata?.eventType
+          ].find(value => typeof value === "string" && value.trim());
           return {
             eventId: event.eventId,
             name_line1: title,
-            name_line2: event.metadata?.tournamentType || "",
+            name_line2: subtitle || "",
             region,
             windows
           };
