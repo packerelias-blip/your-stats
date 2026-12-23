@@ -962,7 +962,7 @@ async function loadStats(){
  if(error){$("statsPreview").textContent=error.message;return}
  if(!data){$("statsPreview").textContent="No statistics imported yet.";renderSpecialStats(null,null);return}
  const modes={},zb={};
- ["solo","duo","trio","squad"].forEach(m=>{modes[m]=savedMode(data,m,"br_");zb[m]=savedMode(data,m,"zb_")});
+ ["solo","duo"(,"trio","squad"].forEach(m=>{modes[m]=savedMode(data,m,"br_");zb[m]=savedMode(data,m,"zb_")});
  const selectedGame=$("savedGameMode")?.value||"br",selectedPlaylist=$("savedPlaylist")?.value||"solo",
  selectedModes=selectedGame==="zb"?zb:modes,selected=selectedModes[selectedPlaylist],
  gameLabel=selectedGame==="zb"?"Zero Build":"Battle Royale · Build";
@@ -1459,7 +1459,225 @@ if ($("tournamentLeaderboardRefresh")) {
     }
   });
 }
+/* ===== YOUR STATS: missing functions + fixes =====
+   Paste ABOVE the line "/* Start the website" in index.html. */
 
+const PLAYLISTS=["solo","duo","trio","squad"];
+const shortDate=v=>v?new Date(v).toLocaleString():"";
+
+/* ---------- account ---------- */
+let startedFor;
+async function applySession(session){
+ currentUser=session?.user||null;isAdmin=false;
+ if(currentUser){
+  const {data}=await db.from("site_admins").select("user_id").eq("user_id",currentUser.id).maybeSingle();
+  isAdmin=!!data;
+ }
+ const name=currentUser?.email||"Guest";
+ $("userLabel").textContent=name;
+ $("accountState").textContent=currentUser?(isAdmin?"Admin":"Member"):"Guest";
+ $("accountStatus").textContent=currentUser?"Logged in as "+name:"Guest";
+ $("logoutButton").classList.toggle("hidden",!currentUser);
+ $("adminNav").classList.toggle("hidden",!isAdmin);
+ $("epicLoginButton").classList.toggle("hidden",!isAdmin);
+}
+async function refresh(){
+ const {data}=await db.auth.getSession();
+ startedFor=data.session?.user?.id||null;
+ await applySession(data.session);await loadHome();
+}
+db.auth.onAuthStateChange((event,session)=>{
+ // setTimeout avoids a Supabase deadlock when querying inside this callback
+ setTimeout(async()=>{
+  if(event==="PASSWORD_RECOVERY"){
+   const password=prompt("Enter a new password (8+ characters)");
+   if(password){const {error}=await db.auth.updateUser({password});alert(error?error.message:"Password updated.")}
+  }
+  const id=session?.user?.id||null;
+  if(startedFor!==undefined&&id!==startedFor){startedFor=id;await applySession(session);await loadHome()}
+ },0);
+});
+$("registerForm").onsubmit=async e=>{
+ e.preventDefault();
+ const {error}=await db.auth.signUp({email:$("registerEmail").value.trim(),password:$("registerPassword").value,options:{emailRedirectTo:location.origin}});
+ note("accountMessage",error?error.message:"Account created. Check your email if confirmation is required.",!error);
+};
+$("loginForm").onsubmit=async e=>{
+ e.preventDefault();
+ const {error}=await db.auth.signInWithPassword({email:$("loginEmail").value.trim(),password:$("loginPassword").value});
+ note("accountMessage",error?error.message:"Logged in.",!error);
+};
+async function logout(){const {error}=await db.auth.signOut();note("accountMessage",error?error.message:"Logged out.",!error)}
+async function resetPassword(){
+ const email=$("resetEmail").value.trim();if(!email)return note("accountMessage","Enter your email.");
+ const {error}=await db.auth.resetPasswordForEmail(email,{redirectTo:location.origin});
+ note("accountMessage",error?error.message:"Reset email sent.",!error);
+}
+async function oauthLogin(provider){
+ const {error}=await db.auth.signInWithOAuth({provider,options:{redirectTo:location.origin}});
+ if(error)note("accountMessage",error.message);
+}
+
+/* ---------- home + profile ---------- */
+async function loadHome(){
+ const [players,results,latest]=await Promise.all([
+  db.from("player_profiles").select("*",{count:"exact",head:true}),
+  db.from("approved_results").select("*",{count:"exact",head:true}),
+  db.from("player_stats").select("epic_username,total_wins").order("total_wins",{ascending:false}).limit(5)
+ ]);
+ $("totalPlayers").textContent=players.error?"—":players.count;
+ $("totalResults").textContent=results.error?"—":results.count;
+ $("homePlayers").innerHTML=latest.data?.length?latest.data.map((p,i)=>`<div class="feed-item"><strong>${i+1}. ${esc(p.epic_username)}</strong> <span class="pill">${fmt(p.total_wins)} wins</span></div>`).join(""):"No players yet. Be the first!";
+}
+function showProfile(p){
+ $("ownProfilePreview").innerHTML=`<h2>${esc(p.epic_username)}</h2><span class="pill">${esc(p.region)} · ${esc(p.platform)}</span><p>${esc(p.bio||"")}</p>`;
+}
+async function loadProfile(){
+ if(!currentUser){$("ownProfilePreview").textContent="Log in to set up your profile.";return}
+ const {data}=await db.from("player_profiles").select("*").eq("user_id",currentUser.id).maybeSingle();
+ if(!data)return;
+ $("profileEpic").value=data.epic_username||"";$("profilePlatform").value=data.platform||"PC";
+ $("profileRegion").value=data.region||"EU";$("profileBio").value=data.bio||"";showProfile(data);
+}
+$("profileForm").onsubmit=async e=>{
+ e.preventDefault();if(!currentUser)return note("profileMessage","Log in first.");
+ const record={user_id:currentUser.id,epic_username:$("profileEpic").value.trim(),platform:$("profilePlatform").value,region:$("profileRegion").value,bio:$("profileBio").value.trim(),updated_at:new Date().toISOString()};
+ const {error}=await db.from("player_profiles").upsert(record,{onConflict:"user_id"});
+ note("profileMessage",error?error.message:"Profile saved.",!error);
+ if(!error){showProfile(record);loadHome()}
+};
+async function logActivity(action,details){
+ if(currentUser)await db.from("site_activity_log").insert({actor_id:currentUser.id,action,details});
+}
+
+/* ---------- stats ---------- */
+function parseEpicName(input){
+ const raw=String(input||"").trim();
+ const m=raw.match(/profile\/[^/]+\/([^/?#]+)/i);
+ try{return m?decodeURIComponent(m[1]).replace(/\+/g," ").trim():raw}catch(e){return raw}
+}
+async function ysCall(url,body,failText){
+ const {data}=await db.auth.getSession();
+ const r=await fetch(url,{method:"POST",headers:{"Content-Type":"application/json",apikey:SUPABASE_KEY,Authorization:"Bearer "+data.session?.access_token},body:JSON.stringify(body)});
+ const result=await r.json().catch(()=>({}));
+ if(!r.ok||!result.success)throw Error(result.error||failText);
+ return result;
+}
+function extractStats(result){
+ const empty=()=>Object.fromEntries(PLAYLISTS.map(p=>[p,{matches:0,wins:0,kills:0,deaths:0,kd:0,winRate:0}]));
+ const br=empty(),zb=empty(),total={matches:0,wins:0,kills:0,minutes:0};
+ const fields={matchesplayed:"matches",placetop1:"wins",kills:"kills",minutesplayed:"minutes"};
+ let found=false;
+ (function walk(obj){
+  if(!obj||typeof obj!=="object")return;
+  for(const [key,value] of Object.entries(obj)){
+   const m=key.toLowerCase().match(/^br_([a-z0-9]+)_[a-z]+_m\d+_playlist_(.+)$/);
+   if(!m){walk(value);continue}
+   const field=fields[m[1]];if(!field)continue;
+   found=true;total[field]+=num(value);
+   const list=m[2].match(/^(nobuildbr_)?(?:habanero_?)?(?:default)?(solo|duo|trio|squad)s?$/);
+   if(list&&field!=="minutes")(list[1]?zb:br)[list[2]][field]+=num(value);
+  }
+ })(result.stats);
+ if(!found)throw Error("Unknown stats format. Fields received: "+Object.keys(result.stats||{}).slice(0,8).join(", "));
+ [br,zb].forEach(g=>Object.values(g).forEach(x=>{x.deaths=Math.max(0,x.matches-x.wins);x.kd=x.deaths?round(x.kills/x.deaths):0;x.winRate=safeRate(x.wins,x.matches)}));
+ const deaths=Math.max(0,total.matches-total.wins);
+ return {totalMatches:total.matches,totalWins:total.wins,totalKills:total.kills,totalDeaths:deaths,totalKD:deaths?round(total.kills/deaths):0,playHours:round(total.minutes/60,1),br,zb,rawStats:result.stats};
+}
+function findRankedData(result){return result?.ranked||null}
+const statBox=(label,value)=>`<div class="stat-box"><span class="small">${label}</span><strong>${value}</strong></div>`;
+function statCards(d){
+ return '<div class="stat-grid">'+statBox("Matches",fmt(d.totalMatches))+statBox("Wins",fmt(d.totalWins))+statBox("Kills",fmt(d.totalKills))+statBox("K/D",fmt(d.kdRatio))+statBox("Win rate",safeRate(num(d.totalWins),num(d.totalMatches))+"%")+(hasNumber(d.playHours)?statBox("Hours",fmt(d.playHours)):"")+"</div>";
+}
+function modeTable(title,modes){
+ return `<h3>${esc(title)}</h3><div class="table-wrap"><table><thead><tr><th>Playlist</th><th>Matches</th><th>Wins</th><th>Kills</th><th>K/D</th></tr></thead><tbody>${PLAYLISTS.map(p=>{const x=modes?.[p]||{};return `<tr><td>${p.toUpperCase()}</td><td>${fmt(x.matches)}</td><td>${fmt(x.wins)}</td><td>${fmt(x.kills)}</td><td>${fmt(x.kd)}</td></tr>`}).join("")}</tbody></table></div>`;
+}
+function renderReload(data){
+ const e=data?.entries?.[0];
+ return e?statCards({totalMatches:e.matches,totalWins:e.wins,totalKills:e.kills,kdRatio:e.kd}):"No Reload statistics saved yet.";
+}
+function renderSpecialStats(reload,ranked,rankedError){
+ $("reloadPreview").innerHTML=renderReload(reload);
+ const found=[];
+ (function walk(o){
+  if(Array.isArray(o))return o.forEach(walk);
+  if(!o||typeof o!=="object")return;
+  if("currentDivision" in o||"division" in o||"rankName" in o)found.push(o);
+  else Object.values(o).forEach(walk);
+ })(ranked);
+ $("rankedPreview").innerHTML=found.length?'<div class="rank-grid">'+found.map(r=>{
+  const progress=num(r.promotionProgress??r.progress);
+  const pct=Math.min(100,Math.round(progress<=1?progress*100:progress));
+  return `<div class="rank-card"><h3>${esc(r.rankingType||r.gameMode||r.trackguid||"Ranked")}</h3><div class="rank-name">${esc(r.rankName||"Division "+(r.currentDivision??r.division))}</div><div class="rank-progress"><span style="width:${pct}%"></span></div><span class="rank-muted">${pct}% to next</span></div>`;
+ }).join("")+"</div>":esc(rankedError?.message||"No ranked data available.");
+}
+async function loadLeaderboard(){
+ const body=$("leaderboardBody");
+ const {data,error}=await db.from("player_stats").select("*").limit(100);
+ if(error||!data?.length){body.innerHTML=`<tr><td colspan="7">${esc(error?.message||"No statistics yet.")}</td></tr>`;return}
+ const rows=data.map(p=>{
+  let m=num(p.total_matches),w=num(p.total_wins),k=num(p.total_kills),d=num(p.total_deaths);
+  if(leaderboardMode!=="combined"){
+   const sum=f=>PLAYLISTS.reduce((a,l)=>a+num(p[leaderboardMode+"_"+l+"_"+f]),0);
+   m=sum("matches");w=sum("wins");k=sum("kills");d=m-w;
+  }
+  return {name:p.epic_username,m,w,k,kd:d>0?round(k/d):"—"};
+ }).sort((a,b)=>b.w-a.w||b.k-a.k);
+ body.innerHTML=rows.map((p,i)=>`<tr><td>${i+1}</td><td>${esc(p.name)}</td><td>${fmt(p.m)}</td><td>${fmt(p.w)}</td><td>${fmt(p.k)}</td><td>${p.kd}</td><td>${safeRate(p.w,p.m)}%</td></tr>`).join("");
+}
+
+/* ---------- item shop ---------- */
+async function refreshItemShop(force){
+ if(shopLoading)return;shopLoading=true;
+ try{
+  let cache=null;try{cache=JSON.parse(localStorage.getItem(ITEM_SHOP_CACHE_KEY))}catch(e){}
+  if(force||!cache||Date.now()-cache.time>ITEM_SHOP_CACHE_TIME){
+   const r=await fetch(ITEM_SHOP_API);if(!r.ok)throw Error("Item Shop unavailable ("+r.status+")");
+   cache={time:Date.now(),data:await r.json()};
+   try{localStorage.setItem(ITEM_SHOP_CACHE_KEY,JSON.stringify(cache))}catch(e){}
+  }
+  const items=[];
+  (function walk(o){
+   if(!o||typeof o!=="object")return;
+   if(!Array.isArray(o)&&(o.name||o.title)&&(o.price!==undefined||o.finalPrice!==undefined))items.push(o);
+   else Object.values(o).forEach(walk);
+  })(cache.data);
+  if(!items.length)throw Error("No shop items found.");
+  $("itemShopSections").innerHTML='<div class="shop-sections">'+items.map(x=>{
+   const image=safeUrl(x.image||x.imageUrl||x.icon||x.images?.icon);
+   const price=x.finalPrice??x.price?.finalPrice??x.price;
+   return `<div class="shop-item"><div class="shop-item-image">${image?`<img loading="lazy" src="${esc(image)}" alt="">`:""}</div><div class="shop-item-info"><div class="shop-item-name">${esc(x.name||x.title)}</div><div class="shop-item-price">${fmt(price)} V-Bucks</div></div></div>`;
+  }).join("")+"</div>";
+  $("shopStatus").textContent=items.length+" items";
+  $("shopUpdated").textContent="Updated "+shortDate(cache.time);
+ }catch(e){
+  $("shopStatus").textContent="Shop unavailable";
+  $("itemShopSections").innerHTML='<div class="notice error">'+esc(e.message)+"</div>";
+ }finally{shopLoading=false}
+}
+
+/* ---------- fixes: PR submissions + community ---------- */
+$("submissionForm").onsubmit=async e=>{
+ e.preventDefault();if(!currentUser)return note("prMessage","Log in first.");
+ const {error}=await db.from("result_submissions").insert({user_id:currentUser.id,epic_username:$("prEpic").value.trim(),event_name:$("prEvent").value.trim(),region:$("prRegion").value,placement:num($("prPlacement").value),pr_claimed:num($("prValue").value),evidence_url:$("prEvidence").value.trim(),status:"pending"});
+ note("prMessage",error?error.message:"Submitted for review.",!error);
+ if(!error){$("submissionForm").reset();loadSubmissions()}
+};
+async function loadSubmissions(){
+ const target=$("mySubmissions");
+ if(!currentUser){target.textContent="Log in to see your submissions.";return}
+ const {data,error}=await db.from("result_submissions").select("*").eq("user_id",currentUser.id).order("created_at",{ascending:false}).limit(30);
+ target.innerHTML=error?esc(error.message):data.length?data.map(x=>`<div class="feed-item"><strong>${esc(x.event_name)}</strong> <span class="pill">${esc(x.status)}</span><p class="small">Place ${fmt(x.placement)} · PR ${fmt(x.pr_claimed)}</p></div>`).join(""):"No submissions yet.";
+}
+$("postForm").onsubmit=async e=>{
+ e.preventDefault();if(!currentUser)return note("postMessage","Log in first.");
+ const {data:p}=await db.from("player_profiles").select("epic_username").eq("user_id",currentUser.id).maybeSingle();
+ const type=$("postType").value;
+ const {error}=await db.from("community_posts").insert({user_id:currentUser.id,author_name:p?.epic_username||"Player",post_type:type,category:type,title:$("postTitle").value.trim(),body:$("postBody").value.trim()});
+ note("postMessage",error?error.message:"Your post is live.",!error);
+ if(!error){$("postForm").reset();loadCommunity()}
+};
+  
 /* Start the website */
 loadNews();
 refresh();
